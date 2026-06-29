@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net">
   <diagram name="Page-1" id="MErC0YQYQtX5i3QHcG5P">
-    <mxGraphModel dx="1144" dy="634" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel dx="1030" dy="571" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -10,19 +10,19 @@
         <mxCell id="4VVI1LUCmUzeZadKl-1o-6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&lt;div&gt;DC/DC&lt;/div&gt;&lt;div&gt;24V/3V3&lt;/div&gt;" vertex="1">
           <mxGeometry height="55" width="120" x="160" y="300" as="geometry" />
         </mxCell>
-        <mxCell id="4VVI1LUCmUzeZadKl-1o-7" edge="1" parent="1" source="4VVI1LUCmUzeZadKl-1o-1" style="endArrow=classic;html=1;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;fontColor=light-dark(#000000,#FF0000);strokeColor=light-dark(#000000,#FF0000);" target="4VVI1LUCmUzeZadKl-1o-6" value="&lt;div&gt;power supply&lt;/div&gt;">
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-7" edge="1" parent="1" source="4VVI1LUCmUzeZadKl-1o-1" style="endArrow=classic;html=1;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;fontColor=light-dark(#000000,#FF0000);strokeColor=light-dark(#000000,#FF0000);" target="4VVI1LUCmUzeZadKl-1o-6" value="&lt;div&gt;24V&lt;/div&gt;">
           <mxGeometry height="50" relative="1" width="50" as="geometry">
             <mxPoint x="360" y="260" as="sourcePoint" />
             <mxPoint x="410" y="210" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="4VVI1LUCmUzeZadKl-1o-9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="STM32" vertex="1">
-          <mxGeometry height="60" width="120" x="370" y="300" as="geometry" />
+          <mxGeometry height="620" width="120" x="360" y="300" as="geometry" />
         </mxCell>
-        <mxCell id="4VVI1LUCmUzeZadKl-1o-10" edge="1" parent="1" source="4VVI1LUCmUzeZadKl-1o-6" style="endArrow=classic;html=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=light-dark(#000000,#FF0000);fontColor=light-dark(#000000,#FF0000);" target="4VVI1LUCmUzeZadKl-1o-9" value="&lt;div&gt;power supply&lt;/div&gt;">
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-10" edge="1" parent="1" source="4VVI1LUCmUzeZadKl-1o-6" style="endArrow=classic;html=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;strokeColor=light-dark(#000000,#FF0000);fontColor=light-dark(#000000,#FF0000);entryX=0.004;entryY=0.045;entryDx=0;entryDy=0;entryPerimeter=0;" target="4VVI1LUCmUzeZadKl-1o-9" value="3V3">
           <mxGeometry height="50" relative="1" width="50" as="geometry">
             <mxPoint x="410" y="330" as="sourcePoint" />
-            <mxPoint x="460" y="280" as="targetPoint" />
+            <mxPoint x="330" y="300" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="4VVI1LUCmUzeZadKl-1o-14" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="LED Red" vertex="1">
@@ -61,16 +61,16 @@
         <mxCell id="4VVI1LUCmUzeZadKl-1o-26" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&lt;div&gt;LED driver&lt;/div&gt;" vertex="1">
           <mxGeometry height="60" width="120" x="720" y="365" as="geometry" />
         </mxCell>
-        <mxCell id="4VVI1LUCmUzeZadKl-1o-27" edge="1" parent="1" source="4VVI1LUCmUzeZadKl-1o-1" style="endArrow=none;html=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;fontColor=light-dark(#000000,#FF0000);strokeColor=light-dark(#000000,#FF0000);" value="&lt;div&gt;power supply&lt;/div&gt;">
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-27" edge="1" parent="1" source="4VVI1LUCmUzeZadKl-1o-1" style="endArrow=none;html=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;fontColor=light-dark(#000000,#FF0000);strokeColor=light-dark(#000000,#FF0000);" value="24V">
           <mxGeometry height="50" relative="1" width="50" as="geometry">
             <mxPoint x="720" y="300" as="sourcePoint" />
             <mxPoint x="600" y="220" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="4VVI1LUCmUzeZadKl-1o-43" edge="1" parent="1" source="4VVI1LUCmUzeZadKl-1o-9" style="endArrow=none;html=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;strokeColor=light-dark(#000000,#FFFF00);" value="&lt;span style=&quot;color: light-dark(rgb(0, 0, 0), rgb(255, 255, 0));&quot;&gt;PWM controll&lt;/span&gt;">
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-43" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;strokeColor=light-dark(#000000,#FFFF00);" value="&lt;span style=&quot;color: light-dark(rgb(0, 0, 0), rgb(255, 255, 0));&quot;&gt;PWM controll&lt;/span&gt;">
           <mxGeometry height="50" relative="1" width="50" as="geometry">
-            <mxPoint x="540" y="330" as="sourcePoint" />
-            <mxPoint x="590" y="330" as="targetPoint" />
+            <mxPoint x="480" y="340" as="sourcePoint" />
+            <mxPoint x="590" y="340" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="4VVI1LUCmUzeZadKl-1o-44" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;edgeStyle=orthogonalEdgeStyle;fontColor=light-dark(#000000,#FF0000);strokeColor=light-dark(#000000,#FF0000);" target="4VVI1LUCmUzeZadKl-1o-21" value="">
@@ -185,6 +185,196 @@
             </Array>
             <mxPoint x="590" y="130" as="sourcePoint" />
             <mxPoint x="700" y="90" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-58" edge="1" parent="1" source="4VVI1LUCmUzeZadKl-1o-21" style="endArrow=classic;html=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=light-dark(#000000,#FFFF00);fontColor=light-dark(#000000,#FFFF00);" target="4VVI1LUCmUzeZadKl-1o-16" value="PWM supply">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="650" y="270" as="sourcePoint" />
+            <mxPoint x="700" y="220" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-59" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=light-dark(#000000,#FFFF00);fontColor=light-dark(#000000,#FFFF00);" value="PWM supply">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="840" y="114.68" as="sourcePoint" />
+            <mxPoint x="960" y="114.68" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-60" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=light-dark(#000000,#FFFF00);fontColor=light-dark(#000000,#FFFF00);" value="PWM supply">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="840" y="254.52" as="sourcePoint" />
+            <mxPoint x="960" y="254.52" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-61" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=light-dark(#000000,#FFFF00);fontColor=light-dark(#000000,#FFFF00);" value="PWM supply">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="840" y="184.84" as="sourcePoint" />
+            <mxPoint x="960" y="184.84" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-62" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=light-dark(#000000,#FFFF00);fontColor=light-dark(#000000,#FFFF00);" value="PWM supply">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="840" y="394.68" as="sourcePoint" />
+            <mxPoint x="960" y="394.68" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-63" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=light-dark(#000000,#FFFF00);fontColor=light-dark(#000000,#FFFF00);" value="PWM supply">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="840" y="324.68" as="sourcePoint" />
+            <mxPoint x="960" y="324.68" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-66" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&lt;div&gt;ESP32&lt;/div&gt;&lt;div&gt;for wireless communication&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="120" x="360" y="1000" as="geometry" />
+        </mxCell>
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-67" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;exitX=0;exitY=0.25;exitDx=0;exitDy=0;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="359.9999999999998" y="782.5000000000002" as="sourcePoint" />
+            <mxPoint x="280" y="783" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-68" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&lt;div&gt;DEMO&lt;/div&gt;&lt;div&gt;button&lt;/div&gt;" vertex="1">
+          <mxGeometry height="55" width="120" x="160" y="755" as="geometry" />
+        </mxCell>
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-69" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Mist maker driver" vertex="1">
+          <mxGeometry height="60" width="120" x="720" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-70" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;edgeStyle=orthogonalEdgeStyle;fontColor=light-dark(#000000,#FF0000);strokeColor=light-dark(#000000,#FF0000);" target="4VVI1LUCmUzeZadKl-1o-69" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <Array as="points">
+              <mxPoint x="640" y="485" />
+            </Array>
+            <mxPoint x="640" y="220" as="sourcePoint" />
+            <mxPoint x="720" y="500" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-72" edge="1" parent="1" source="4VVI1LUCmUzeZadKl-1o-9" style="endArrow=classic;html=1;rounded=0;entryX=0;entryY=0.75;entryDx=0;entryDy=0;edgeStyle=orthogonalEdgeStyle;strokeColor=light-dark(#000000,#FFFF00);exitX=0.994;exitY=0.13;exitDx=0;exitDy=0;exitPerimeter=0;fontColor=light-dark(#000000,#FFFF00);" target="4VVI1LUCmUzeZadKl-1o-69" value="Mist maker controll">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <Array as="points">
+              <mxPoint x="550" y="381" />
+              <mxPoint x="550" y="515" />
+            </Array>
+            <mxPoint x="550" y="530" as="sourcePoint" />
+            <mxPoint x="680" y="530" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-73" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&lt;div&gt;Water pump driver&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="120" x="720" y="570" as="geometry" />
+        </mxCell>
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-74" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&lt;div&gt;Mist maker&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="120" x="960" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-75" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Water pump" vertex="1">
+          <mxGeometry height="60" width="120" x="960" y="570" as="geometry" />
+        </mxCell>
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-76" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=light-dark(#000000,#FFFF00);fontColor=light-dark(#000000,#FFFF00);" value="M.M. supply">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="840" y="499.58000000000004" as="sourcePoint" />
+            <mxPoint x="960" y="499.58000000000004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-77" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=light-dark(#000000,#FFFF00);fontColor=light-dark(#000000,#FFFF00);" value="W.P. supply">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="840" y="599.6600000000001" as="sourcePoint" />
+            <mxPoint x="960" y="599.6600000000001" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-79" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;edgeStyle=orthogonalEdgeStyle;fontColor=light-dark(#000000,#FF0000);strokeColor=light-dark(#000000,#FF0000);" target="4VVI1LUCmUzeZadKl-1o-73" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <Array as="points">
+              <mxPoint x="640" y="585" />
+            </Array>
+            <mxPoint x="640" y="340" as="sourcePoint" />
+            <mxPoint x="720" y="605" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-80" edge="1" parent="1" source="4VVI1LUCmUzeZadKl-1o-9" style="endArrow=classic;html=1;rounded=0;exitX=0.994;exitY=0.617;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.75;entryDx=0;entryDy=0;fontColor=light-dark(#000000,#FFFF00);strokeColor=light-dark(#000000,#FFFF00);edgeStyle=orthogonalEdgeStyle;" target="4VVI1LUCmUzeZadKl-1o-73" value="Water pump controll">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <Array as="points">
+              <mxPoint x="550" y="683" />
+              <mxPoint x="550" y="615" />
+            </Array>
+            <mxPoint x="590" y="510" as="sourcePoint" />
+            <mxPoint x="640" y="460" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-81" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Temperature and humidity sensor" vertex="1">
+          <mxGeometry height="60" width="120" x="720" y="750" as="geometry" />
+        </mxCell>
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-82" edge="1" parent="1" source="4VVI1LUCmUzeZadKl-1o-81" style="endArrow=classic;html=1;rounded=0;exitX=0;exitY=0.75;exitDx=0;exitDy=0;strokeColor=light-dark(#000000,#33FF33);fontColor=light-dark(#000000,#33FF33);entryX=1.001;entryY=0.796;entryDx=0;entryDy=0;entryPerimeter=0;" value="Data">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="720" y="790" as="sourcePoint" />
+            <mxPoint x="480.1200000000001" y="795.96" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-83" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&lt;div&gt;DC/DC&lt;/div&gt;&lt;div&gt;Heater supply&lt;/div&gt;" vertex="1">
+          <mxGeometry height="55" width="120" x="160" y="85" as="geometry" />
+        </mxCell>
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-84" edge="1" parent="1" source="4VVI1LUCmUzeZadKl-1o-1" style="endArrow=classic;html=1;rounded=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;fontColor=light-dark(#000000,#FF0000);strokeColor=light-dark(#000000,#FF0000);edgeStyle=orthogonalEdgeStyle;exitX=0.5;exitY=0;exitDx=0;exitDy=0;" target="4VVI1LUCmUzeZadKl-1o-83" value="&lt;div&gt;24V&lt;/div&gt;">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <Array as="points">
+              <mxPoint x="220" y="160" />
+              <mxPoint x="220" y="160" />
+            </Array>
+            <mxPoint x="120" y="230" as="sourcePoint" />
+            <mxPoint x="59.71" y="300" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-89" edge="1" parent="1" source="4VVI1LUCmUzeZadKl-1o-83" style="endArrow=classic;html=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;strokeColor=light-dark(#000000,#FF0000);fontColor=light-dark(#000000,#FF0000);edgeStyle=orthogonalEdgeStyle;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="4VVI1LUCmUzeZadKl-1o-91" value="&lt;div&gt;&lt;br&gt;&lt;/div&gt;">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <Array as="points">
+              <mxPoint x="630" y="112" />
+              <mxPoint x="630" y="700" />
+            </Array>
+            <mxPoint x="300" y="112.5" as="sourcePoint" />
+            <mxPoint x="740" y="700" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-90" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;exitX=1;exitY=0.25;exitDx=0;exitDy=0;strokeColor=light-dark(#000000,#FF0000);fontColor=light-dark(#000000,#FF0000);entryX=0;entryY=0.25;entryDx=0;entryDy=0;edgeStyle=orthogonalEdgeStyle;" value="3V3">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <Array as="points">
+              <mxPoint x="320" y="314" />
+              <mxPoint x="320" y="260" />
+              <mxPoint x="620" y="260" />
+              <mxPoint x="620" y="765" />
+            </Array>
+            <mxPoint x="280" y="313.75" as="sourcePoint" />
+            <mxPoint x="720" y="765" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-91" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Heater driver" vertex="1">
+          <mxGeometry height="60" width="120" x="720" y="670" as="geometry" />
+        </mxCell>
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-96" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Heater" vertex="1">
+          <mxGeometry height="60" width="120" x="960" y="670" as="geometry" />
+        </mxCell>
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-98" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=light-dark(#000000,#FFFF00);fontColor=light-dark(#000000,#FFFF00);" value="Heater supply">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="840" y="699.7" as="sourcePoint" />
+            <mxPoint x="960" y="699.7" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-99" edge="1" parent="1" source="4VVI1LUCmUzeZadKl-1o-66" style="endArrow=none;dashed=1;html=1;dashPattern=1 3;strokeWidth=2;rounded=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="4VVI1LUCmUzeZadKl-1o-9" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="630" y="960" as="sourcePoint" />
+            <mxPoint x="680" y="910" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-100" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Fan" vertex="1">
+          <mxGeometry height="60" width="120" x="720" y="850" as="geometry" />
+        </mxCell>
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-102" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;entryX=0;entryY=0.75;entryDx=0;entryDy=0;strokeColor=light-dark(#000000,#FFFF00);fontColor=light-dark(#000000,#FFFF00);" target="4VVI1LUCmUzeZadKl-1o-100" value="PWM controll">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="480" y="895" as="sourcePoint" />
+            <mxPoint x="620" y="840" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="4VVI1LUCmUzeZadKl-1o-103" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;edgeStyle=orthogonalEdgeStyle;fontColor=light-dark(#000000,#FF0000);strokeColor=light-dark(#000000,#FF0000);" target="4VVI1LUCmUzeZadKl-1o-100" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <Array as="points">
+              <mxPoint x="640" y="865" />
+            </Array>
+            <mxPoint x="640" y="580" as="sourcePoint" />
+            <mxPoint x="620" y="875" as="targetPoint" />
           </mxGeometry>
         </mxCell>
       </root>
