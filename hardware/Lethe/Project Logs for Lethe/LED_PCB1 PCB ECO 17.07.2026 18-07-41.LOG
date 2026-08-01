@@ -1,0 +1,396 @@
+Added Component: Designator=C1A(1206_CAPACITOR)
+Added Component: Designator=C1B(1206_CAPACITOR)
+Added Component: Designator=C1C(1206_CAPACITOR)
+Added Component: Designator=C1D(1206_CAPACITOR)
+Added Component: Designator=C1E(1206_CAPACITOR)
+Added Component: Designator=D1A(SS16)
+Added Component: Designator=D1B(SS16)
+Added Component: Designator=D1C(SS16)
+Added Component: Designator=D1D(SS16)
+Added Component: Designator=D1E(SS16)
+Added Component: Designator=D2(SMD3535-3P)
+Added Component: Designator=D3(SMD3535-3P)
+Added Component: Designator=D4(SMD3535-3P)
+Added Component: Designator=D5(SMD3535-3P)
+Added Component: Designator=D6(SMD3535-3P)
+Added Component: Designator=D7(SMD3535-3P)
+Added Component: Designator=D8(SMD3535-3P)
+Added Component: Designator=D9(SMD3535-3P)
+Added Component: Designator=D10(SMD3535-3P)
+Added Component: Designator=D11(SMD3535-3P)
+Added Component: Designator=D12(SMD3535-3P)
+Added Component: Designator=D13(SMD3535-3P)
+Added Component: Designator=D14(SMD3535-3P)
+Added Component: Designator=D15(SMD3535-3P)
+Added Component: Designator=D16(white_LED)
+Added Component: Designator=D17(white_LED)
+Added Component: Designator=D18(white_LED)
+Added Component: Designator=D19(white_LED)
+Added Component: Designator=D20(white_LED)
+Added Component: Designator=D21(white_LED)
+Added Component: Designator=D22(white_LED)
+Added Component: Designator=D23(white_LED)
+Added Component: Designator=D24(white_LED)
+Added Component: Designator=D25(white_LED)
+Added Component: Designator=D26(white_LED)
+Added Component: Designator=D27(white_LED)
+Added Component: Designator=D28(white_LED)
+Added Component: Designator=D29(white_LED)
+Added Component: Designator=L1A(FP-NR8040-H_4_0-MFG)
+Add component (AddParameter): Name = "Case/Package"; Value = "Nonstandard"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Core Material"; Value = "Ferrite"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Current Rating"; Value = "1A"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "DC Resistance (DCR)"; Value = "364mR"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Height - Seated (Max)"; Value = "0.157inch"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Inductance"; Value = "100uH"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Length"; Value = "0.315inch"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Max Operating Temperature"; Value = "125°C"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Min Operating Temperature"; Value = "-40°C"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Mount"; Value = "Surface Mount"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Packaging"; Value = "Tape and Reel"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Resistor Type"; Value = "Wirewound"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "RoHS Compliant"; Value = "Yes"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Saturation Current"; Value = "1.1A"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Self Resonant Frequency"; Value = "6MHz"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Shielding"; Value = "Shielded"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Test Frequency"; Value = "100kHz"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Tolerance"; Value = "20%"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Width"; Value = "0.315inch"; VariantName = "[No Variations]"
+Added Component: Designator=L1B(FP-NR8040-H_4_0-MFG)
+Add component (AddParameter): Name = "Case/Package"; Value = "Nonstandard"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Core Material"; Value = "Ferrite"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Current Rating"; Value = "1A"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "DC Resistance (DCR)"; Value = "364mR"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Height - Seated (Max)"; Value = "0.157inch"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Inductance"; Value = "100uH"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Length"; Value = "0.315inch"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Max Operating Temperature"; Value = "125°C"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Min Operating Temperature"; Value = "-40°C"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Mount"; Value = "Surface Mount"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Packaging"; Value = "Tape and Reel"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Resistor Type"; Value = "Wirewound"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "RoHS Compliant"; Value = "Yes"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Saturation Current"; Value = "1.1A"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Self Resonant Frequency"; Value = "6MHz"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Shielding"; Value = "Shielded"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Test Frequency"; Value = "100kHz"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Tolerance"; Value = "20%"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Width"; Value = "0.315inch"; VariantName = "[No Variations]"
+Added Component: Designator=L1C(FP-NR8040-H_4_0-MFG)
+Add component (AddParameter): Name = "Case/Package"; Value = "Nonstandard"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Core Material"; Value = "Ferrite"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Current Rating"; Value = "1A"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "DC Resistance (DCR)"; Value = "364mR"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Height - Seated (Max)"; Value = "0.157inch"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Inductance"; Value = "100uH"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Length"; Value = "0.315inch"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Max Operating Temperature"; Value = "125°C"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Min Operating Temperature"; Value = "-40°C"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Mount"; Value = "Surface Mount"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Packaging"; Value = "Tape and Reel"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Resistor Type"; Value = "Wirewound"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "RoHS Compliant"; Value = "Yes"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Saturation Current"; Value = "1.1A"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Self Resonant Frequency"; Value = "6MHz"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Shielding"; Value = "Shielded"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Test Frequency"; Value = "100kHz"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Tolerance"; Value = "20%"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Width"; Value = "0.315inch"; VariantName = "[No Variations]"
+Added Component: Designator=L1D(FP-NR8040-H_4_0-MFG)
+Add component (AddParameter): Name = "Case/Package"; Value = "Nonstandard"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Core Material"; Value = "Ferrite"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Current Rating"; Value = "1A"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "DC Resistance (DCR)"; Value = "364mR"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Height - Seated (Max)"; Value = "0.157inch"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Inductance"; Value = "100uH"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Length"; Value = "0.315inch"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Max Operating Temperature"; Value = "125°C"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Min Operating Temperature"; Value = "-40°C"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Mount"; Value = "Surface Mount"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Packaging"; Value = "Tape and Reel"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Resistor Type"; Value = "Wirewound"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "RoHS Compliant"; Value = "Yes"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Saturation Current"; Value = "1.1A"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Self Resonant Frequency"; Value = "6MHz"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Shielding"; Value = "Shielded"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Test Frequency"; Value = "100kHz"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Tolerance"; Value = "20%"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Width"; Value = "0.315inch"; VariantName = "[No Variations]"
+Added Component: Designator=L1E(FP-NR8040-H_4_0-MFG)
+Add component (AddParameter): Name = "Case/Package"; Value = "Nonstandard"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Core Material"; Value = "Ferrite"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Current Rating"; Value = "1A"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "DC Resistance (DCR)"; Value = "364mR"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Height - Seated (Max)"; Value = "0.157inch"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Inductance"; Value = "100uH"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Length"; Value = "0.315inch"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Max Operating Temperature"; Value = "125°C"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Min Operating Temperature"; Value = "-40°C"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Mount"; Value = "Surface Mount"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Packaging"; Value = "Tape and Reel"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Resistor Type"; Value = "Wirewound"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "RoHS Compliant"; Value = "Yes"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Saturation Current"; Value = "1.1A"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Self Resonant Frequency"; Value = "6MHz"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Shielding"; Value = "Shielded"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Test Frequency"; Value = "100kHz"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Tolerance"; Value = "20%"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Width"; Value = "0.315inch"; VariantName = "[No Variations]"
+Added Component: Designator=R1A(0603_resistor)
+Added Component: Designator=R1B(0603_resistor)
+Added Component: Designator=R1C(0603_resistor)
+Added Component: Designator=R1D(0603_resistor)
+Added Component: Designator=R1E(0603_resistor)
+Added Component: Designator=R2A(0603_resistor)
+Added Component: Designator=R2B(0603_resistor)
+Added Component: Designator=R2C(0603_resistor)
+Added Component: Designator=R2D(0603_resistor)
+Added Component: Designator=R2E(0603_resistor)
+Added Component: Designator=R3(0805_RESISTOR)
+Added Component: Designator=R4(0805_RESISTOR)
+Added Component: Designator=R5(0805_RESISTOR)
+Added Component: Designator=R6(0805_RESISTOR)
+Added Component: Designator=R7(0805_RESISTOR)
+Added Component: Designator=U1A(TSOT25)
+Added Component: Designator=U1B(TSOT25)
+Added Component: Designator=U1C(TSOT25)
+Added Component: Designator=U1D(TSOT25)
+Added Component: Designator=U1E(TSOT25)
+Added Component: Designator=U(LQFP100)
+Added Pin To Net: NetName=+24V Pin=C1A-2
+Added Pin To Net: NetName=+24V Pin=C1B-2
+Added Pin To Net: NetName=+24V Pin=C1C-2
+Added Pin To Net: NetName=+24V Pin=C1D-2
+Added Pin To Net: NetName=+24V Pin=C1E-2
+Added Pin To Net: NetName=+24V Pin=D1A-1
+Added Pin To Net: NetName=+24V Pin=D1B-1
+Added Pin To Net: NetName=+24V Pin=D1C-1
+Added Pin To Net: NetName=+24V Pin=D1D-1
+Added Pin To Net: NetName=+24V Pin=D1E-1
+Added Pin To Net: NetName=+24V Pin=R1A-1
+Added Pin To Net: NetName=+24V Pin=R1B-1
+Added Pin To Net: NetName=+24V Pin=R1C-1
+Added Pin To Net: NetName=+24V Pin=R1D-1
+Added Pin To Net: NetName=+24V Pin=R1E-1
+Added Pin To Net: NetName=+24V Pin=U1A-5
+Added Pin To Net: NetName=+24V Pin=U1B-5
+Added Pin To Net: NetName=+24V Pin=U1C-5
+Added Pin To Net: NetName=+24V Pin=U1D-5
+Added Pin To Net: NetName=+24V Pin=U1E-5
+Added Net: Name=+24V
+Added Pin To Net: NetName=BLUE_LED_A Pin=D9-2
+Added Pin To Net: NetName=BLUE_LED_A Pin=R1B-2
+Added Pin To Net: NetName=BLUE_LED_A Pin=U1B-4
+Added Net: Name=BLUE_LED_A
+Added Pin To Net: NetName=BLUE_LED_C Pin=D15-1
+Added Pin To Net: NetName=BLUE_LED_C Pin=L1B-1
+Added Net: Name=BLUE_LED_C
+Added Pin To Net: NetName=BLUE_LED_PWM Pin=R5-1
+Added Pin To Net: NetName=BLUE_LED_PWM Pin=U-59
+Added Net: Name=BLUE_LED_PWM
+Added Pin To Net: NetName=GND Pin=C1A-1
+Added Pin To Net: NetName=GND Pin=C1B-1
+Added Pin To Net: NetName=GND Pin=C1C-1
+Added Pin To Net: NetName=GND Pin=C1D-1
+Added Pin To Net: NetName=GND Pin=C1E-1
+Added Pin To Net: NetName=GND Pin=D2-3
+Added Pin To Net: NetName=GND Pin=D3-3
+Added Pin To Net: NetName=GND Pin=D4-3
+Added Pin To Net: NetName=GND Pin=D5-3
+Added Pin To Net: NetName=GND Pin=D6-3
+Added Pin To Net: NetName=GND Pin=D7-3
+Added Pin To Net: NetName=GND Pin=D8-3
+Added Pin To Net: NetName=GND Pin=D9-3
+Added Pin To Net: NetName=GND Pin=D10-3
+Added Pin To Net: NetName=GND Pin=D11-3
+Added Pin To Net: NetName=GND Pin=D12-3
+Added Pin To Net: NetName=GND Pin=D13-3
+Added Pin To Net: NetName=GND Pin=D14-3
+Added Pin To Net: NetName=GND Pin=D15-3
+Added Pin To Net: NetName=GND Pin=D16-3
+Added Pin To Net: NetName=GND Pin=D17-3
+Added Pin To Net: NetName=GND Pin=D18-3
+Added Pin To Net: NetName=GND Pin=D19-3
+Added Pin To Net: NetName=GND Pin=D20-3
+Added Pin To Net: NetName=GND Pin=D21-3
+Added Pin To Net: NetName=GND Pin=D22-3
+Added Pin To Net: NetName=GND Pin=D23-3
+Added Pin To Net: NetName=GND Pin=D24-3
+Added Pin To Net: NetName=GND Pin=D25-3
+Added Pin To Net: NetName=GND Pin=D26-3
+Added Pin To Net: NetName=GND Pin=D27-3
+Added Pin To Net: NetName=GND Pin=D28-3
+Added Pin To Net: NetName=GND Pin=D29-3
+Added Pin To Net: NetName=GND Pin=U1A-2
+Added Pin To Net: NetName=GND Pin=U1B-2
+Added Pin To Net: NetName=GND Pin=U1C-2
+Added Pin To Net: NetName=GND Pin=U1D-2
+Added Pin To Net: NetName=GND Pin=U1E-2
+Added Net: Name=GND
+Added Pin To Net: NetName=GREEN_LED_A Pin=D6-2
+Added Pin To Net: NetName=GREEN_LED_A Pin=R1C-2
+Added Pin To Net: NetName=GREEN_LED_A Pin=U1C-4
+Added Net: Name=GREEN_LED_A
+Added Pin To Net: NetName=GREEN_LED_C Pin=D8-1
+Added Pin To Net: NetName=GREEN_LED_C Pin=L1C-1
+Added Net: Name=GREEN_LED_C
+Added Pin To Net: NetName=GREEN_LED_PWM Pin=R4-1
+Added Pin To Net: NetName=GREEN_LED_PWM Pin=U-90
+Added Net: Name=GREEN_LED_PWM
+Added Pin To Net: NetName=IsensA Pin=D16-2
+Added Pin To Net: NetName=IsensA Pin=R1A-2
+Added Pin To Net: NetName=IsensA Pin=U1A-4
+Added Net: Name=IsensA
+Added Pin To Net: NetName=IsensD Pin=D2-2
+Added Pin To Net: NetName=IsensD Pin=R1D-2
+Added Pin To Net: NetName=IsensD Pin=U1D-4
+Added Net: Name=IsensD
+Added Pin To Net: NetName=IsensE Pin=D23-2
+Added Pin To Net: NetName=IsensE Pin=R1E-2
+Added Pin To Net: NetName=IsensE Pin=U1E-4
+Added Net: Name=IsensE
+Added Pin To Net: NetName=LED-A Pin=D22-1
+Added Pin To Net: NetName=LED-A Pin=L1A-1
+Added Net: Name=LED-A
+Added Pin To Net: NetName=LED-D Pin=D5-1
+Added Pin To Net: NetName=LED-D Pin=L1D-1
+Added Net: Name=LED-D
+Added Pin To Net: NetName=LED-E Pin=D29-1
+Added Pin To Net: NetName=LED-E Pin=L1E-1
+Added Net: Name=LED-E
+Added Pin To Net: NetName=LxA Pin=D1A-2
+Added Pin To Net: NetName=LxA Pin=L1A-2
+Added Pin To Net: NetName=LxA Pin=U1A-1
+Added Net: Name=LxA
+Added Pin To Net: NetName=LxB Pin=D1B-2
+Added Pin To Net: NetName=LxB Pin=L1B-2
+Added Pin To Net: NetName=LxB Pin=U1B-1
+Added Net: Name=LxB
+Added Pin To Net: NetName=LxC Pin=D1C-2
+Added Pin To Net: NetName=LxC Pin=L1C-2
+Added Pin To Net: NetName=LxC Pin=U1C-1
+Added Net: Name=LxC
+Added Pin To Net: NetName=LxD Pin=D1D-2
+Added Pin To Net: NetName=LxD Pin=L1D-2
+Added Pin To Net: NetName=LxD Pin=U1D-1
+Added Net: Name=LxD
+Added Pin To Net: NetName=LxE Pin=D1E-2
+Added Pin To Net: NetName=LxE Pin=L1E-2
+Added Pin To Net: NetName=LxE Pin=U1E-1
+Added Net: Name=LxE
+Added Pin To Net: NetName=NetD2_1 Pin=D2-1
+Added Pin To Net: NetName=NetD2_1 Pin=D3-2
+Added Net: Name=NetD2_1
+Added Pin To Net: NetName=NetD3_1 Pin=D3-1
+Added Pin To Net: NetName=NetD3_1 Pin=D4-2
+Added Net: Name=NetD3_1
+Added Pin To Net: NetName=NetD4_1 Pin=D4-1
+Added Pin To Net: NetName=NetD4_1 Pin=D5-2
+Added Net: Name=NetD4_1
+Added Pin To Net: NetName=NetD6_1 Pin=D6-1
+Added Pin To Net: NetName=NetD6_1 Pin=D7-2
+Added Net: Name=NetD6_1
+Added Pin To Net: NetName=NetD7_1 Pin=D7-1
+Added Pin To Net: NetName=NetD7_1 Pin=D8-2
+Added Net: Name=NetD7_1
+Added Pin To Net: NetName=NetD9_1 Pin=D9-1
+Added Pin To Net: NetName=NetD9_1 Pin=D10-2
+Added Net: Name=NetD9_1
+Added Pin To Net: NetName=NetD10_1 Pin=D10-1
+Added Pin To Net: NetName=NetD10_1 Pin=D11-2
+Added Net: Name=NetD10_1
+Added Pin To Net: NetName=NetD11_1 Pin=D11-1
+Added Pin To Net: NetName=NetD11_1 Pin=D12-2
+Added Net: Name=NetD11_1
+Added Pin To Net: NetName=NetD12_1 Pin=D12-1
+Added Pin To Net: NetName=NetD12_1 Pin=D13-2
+Added Net: Name=NetD12_1
+Added Pin To Net: NetName=NetD13_1 Pin=D13-1
+Added Pin To Net: NetName=NetD13_1 Pin=D14-2
+Added Net: Name=NetD13_1
+Added Pin To Net: NetName=NetD14_1 Pin=D14-1
+Added Pin To Net: NetName=NetD14_1 Pin=D15-2
+Added Net: Name=NetD14_1
+Added Pin To Net: NetName=NetD16_1 Pin=D16-1
+Added Pin To Net: NetName=NetD16_1 Pin=D17-2
+Added Net: Name=NetD16_1
+Added Pin To Net: NetName=NetD17_1 Pin=D17-1
+Added Pin To Net: NetName=NetD17_1 Pin=D18-2
+Added Net: Name=NetD17_1
+Added Pin To Net: NetName=NetD18_1 Pin=D18-1
+Added Pin To Net: NetName=NetD18_1 Pin=D19-2
+Added Net: Name=NetD18_1
+Added Pin To Net: NetName=NetD19_1 Pin=D19-1
+Added Pin To Net: NetName=NetD19_1 Pin=D20-2
+Added Net: Name=NetD19_1
+Added Pin To Net: NetName=NetD20_1 Pin=D20-1
+Added Pin To Net: NetName=NetD20_1 Pin=D21-2
+Added Net: Name=NetD20_1
+Added Pin To Net: NetName=NetD21_1 Pin=D21-1
+Added Pin To Net: NetName=NetD21_1 Pin=D22-2
+Added Net: Name=NetD21_1
+Added Pin To Net: NetName=NetD23_1 Pin=D23-1
+Added Pin To Net: NetName=NetD23_1 Pin=D24-2
+Added Net: Name=NetD23_1
+Added Pin To Net: NetName=NetD24_1 Pin=D24-1
+Added Pin To Net: NetName=NetD24_1 Pin=D25-2
+Added Net: Name=NetD24_1
+Added Pin To Net: NetName=NetD25_1 Pin=D25-1
+Added Pin To Net: NetName=NetD25_1 Pin=D26-2
+Added Net: Name=NetD25_1
+Added Pin To Net: NetName=NetD26_1 Pin=D26-1
+Added Pin To Net: NetName=NetD26_1 Pin=D27-2
+Added Net: Name=NetD26_1
+Added Pin To Net: NetName=NetD27_1 Pin=D27-1
+Added Pin To Net: NetName=NetD27_1 Pin=D28-2
+Added Net: Name=NetD27_1
+Added Pin To Net: NetName=NetD28_1 Pin=D28-1
+Added Pin To Net: NetName=NetD28_1 Pin=D29-2
+Added Net: Name=NetD28_1
+Added Pin To Net: NetName=NetR2A_1 Pin=R2A-1
+Added Pin To Net: NetName=NetR2A_1 Pin=R6-2
+Added Net: Name=NetR2A_1
+Added Pin To Net: NetName=NetR2B_1 Pin=R2B-1
+Added Pin To Net: NetName=NetR2B_1 Pin=R5-2
+Added Net: Name=NetR2B_1
+Added Pin To Net: NetName=NetR2C_1 Pin=R2C-1
+Added Pin To Net: NetName=NetR2C_1 Pin=R4-2
+Added Net: Name=NetR2C_1
+Added Pin To Net: NetName=NetR2D_1 Pin=R2D-1
+Added Pin To Net: NetName=NetR2D_1 Pin=R3-2
+Added Net: Name=NetR2D_1
+Added Pin To Net: NetName=NetR2E_1 Pin=R2E-1
+Added Pin To Net: NetName=NetR2E_1 Pin=R7-2
+Added Net: Name=NetR2E_1
+Added Pin To Net: NetName=RED_LED_PWM Pin=R3-1
+Added Pin To Net: NetName=RED_LED_PWM Pin=U-77
+Added Net: Name=RED_LED_PWM
+Added Pin To Net: NetName=VsetA Pin=R2A-2
+Added Pin To Net: NetName=VsetA Pin=U1A-3
+Added Net: Name=VsetA
+Added Pin To Net: NetName=VsetB Pin=R2B-2
+Added Pin To Net: NetName=VsetB Pin=U1B-3
+Added Net: Name=VsetB
+Added Pin To Net: NetName=VsetC Pin=R2C-2
+Added Pin To Net: NetName=VsetC Pin=U1C-3
+Added Net: Name=VsetC
+Added Pin To Net: NetName=VsetD Pin=R2D-2
+Added Pin To Net: NetName=VsetD Pin=U1D-3
+Added Net: Name=VsetD
+Added Pin To Net: NetName=VsetE Pin=R2E-2
+Added Pin To Net: NetName=VsetE Pin=U1E-3
+Added Net: Name=VsetE
+Added Pin To Net: NetName=WHITE_LED_PWM Pin=R6-1
+Added Pin To Net: NetName=WHITE_LED_PWM Pin=R7-1
+Added Pin To Net: NetName=WHITE_LED_PWM Pin=U-40
+Added Net: Name=WHITE_LED_PWM
+Added Class: Name=Structure
+Added Class: Name=U_LED_current_regulator1
+Added Class: Name=U_LED_current_regulator2
+Added Class: Name=U_LED_current_regulator3
+Added Class: Name=U_LED_current_regulator4
+Added Class: Name=U_LED_current_regulator5
+Added Class: Name=U_LED_panel
+Added Class: Name=LED_current_regulator
+Added Rule: Name=Schematic Supply Nets
+Added Rule: Name=Schematic Supply Nets_1

@@ -1,0 +1,479 @@
+Removed Pin From Net: NetName=GND Pin=C1A-1
+Removed Pin From Net: NetName=+24V Pin=C1A-2
+Removed Pin From Net: NetName=GND Pin=C1B-1
+Removed Pin From Net: NetName=+24V Pin=C1B-2
+Removed Pin From Net: NetName=GND Pin=C1C-1
+Removed Pin From Net: NetName=+24V Pin=C1C-2
+Removed Pin From Net: NetName=GND Pin=C1D-1
+Removed Pin From Net: NetName=+24V Pin=C1D-2
+Removed Pin From Net: NetName=GND Pin=C1E-1
+Removed Pin From Net: NetName=+24V Pin=C1E-2
+Removed Pin From Net: NetName=GND Pin=C1F-1
+Removed Pin From Net: NetName=+24V Pin=C1F-2
+Removed Pin From Net: NetName=GND Pin=C1G-1
+Removed Pin From Net: NetName=+24V Pin=C1G-2
+Removed Pin From Net: NetName=GND Pin=C1H-1
+Removed Pin From Net: NetName=+24V Pin=C1H-2
+Removed Pin From Net: NetName=GND Pin=C1I-1
+Removed Pin From Net: NetName=+24V Pin=C1I-2
+Removed Pin From Net: NetName=GND Pin=C1J-1
+Removed Pin From Net: NetName=+24V Pin=C1J-2
+Removed Pin From Net: NetName=GND Pin=C1K-1
+Removed Pin From Net: NetName=+24V Pin=C1K-2
+Removed Pin From Net: NetName=GND Pin=C1L-1
+Removed Pin From Net: NetName=+24V Pin=C1L-2
+Removed Pin From Net: NetName=GND Pin=C1M-1
+Removed Pin From Net: NetName=+24V Pin=C1M-2
+Removed Pin From Net: NetName=GND Pin=C1N-1
+Removed Pin From Net: NetName=+24V Pin=C1N-2
+Removed Pin From Net: NetName=GND Pin=C1O-1
+Removed Pin From Net: NetName=+24V Pin=C1O-2
+Removed Pin From Net: NetName=GND Pin=C1P-1
+Removed Pin From Net: NetName=+24V Pin=C1P-2
+Removed Pin From Net: NetName=GND Pin=C1Q-1
+Removed Pin From Net: NetName=+24V Pin=C1Q-2
+Removed Pin From Net: NetName=GND Pin=C1R-1
+Removed Pin From Net: NetName=+24V Pin=C1R-2
+Removed Pin From Net: NetName=GND Pin=C1S-1
+Removed Pin From Net: NetName=+24V Pin=C1S-2
+Removed Pin From Net: NetName=GND Pin=C1T-1
+Removed Pin From Net: NetName=+24V Pin=C1T-2
+Removed Pin From Net: NetName=GND Pin=C1U-1
+Removed Pin From Net: NetName=+24V Pin=C1U-2
+Removed Pin From Net: NetName=GND Pin=C1V-1
+Removed Pin From Net: NetName=+24V Pin=C1V-2
+Removed Pin From Net: NetName=GND Pin=C1W-1
+Removed Pin From Net: NetName=+24V Pin=C1W-2
+Removed Pin From Net: NetName=GND Pin=C1X-1
+Removed Pin From Net: NetName=+24V Pin=C1X-2
+Removed Pin From Net: NetName=+24V Pin=D1A-1
+Removed Pin From Net: NetName=+24V Pin=D1B-1
+Removed Pin From Net: NetName=+24V Pin=D1C-1
+Removed Pin From Net: NetName=+24V Pin=D1D-1
+Removed Pin From Net: NetName=+24V Pin=D1E-1
+Removed Pin From Net: NetName=+24V Pin=D1F-1
+Removed Pin From Net: NetName=+24V Pin=D1G-1
+Removed Pin From Net: NetName=+24V Pin=D1H-1
+Removed Pin From Net: NetName=+24V Pin=D1I-1
+Removed Pin From Net: NetName=+24V Pin=D1J-1
+Removed Pin From Net: NetName=+24V Pin=D1K-1
+Removed Pin From Net: NetName=+24V Pin=D1L-1
+Removed Pin From Net: NetName=+24V Pin=D1M-1
+Removed Pin From Net: NetName=+24V Pin=D1N-1
+Removed Pin From Net: NetName=+24V Pin=D1O-1
+Removed Pin From Net: NetName=+24V Pin=D1P-1
+Removed Pin From Net: NetName=+24V Pin=D1Q-1
+Removed Pin From Net: NetName=+24V Pin=D1R-1
+Removed Pin From Net: NetName=+24V Pin=D1S-1
+Removed Pin From Net: NetName=+24V Pin=D1T-1
+Removed Pin From Net: NetName=+24V Pin=D1U-1
+Removed Pin From Net: NetName=+24V Pin=D1V-1
+Removed Pin From Net: NetName=+24V Pin=D1W-1
+Removed Pin From Net: NetName=+24V Pin=D1X-1
+Removed Pin From Net: NetName=+24V Pin=R1A-1
+Removed Pin From Net: NetName=+24V Pin=R1B-1
+Removed Pin From Net: NetName=+24V Pin=R1C-1
+Removed Pin From Net: NetName=+24V Pin=R1D-1
+Removed Pin From Net: NetName=+24V Pin=R1E-1
+Removed Pin From Net: NetName=+24V Pin=R1F-1
+Removed Pin From Net: NetName=+24V Pin=R1G-1
+Removed Pin From Net: NetName=+24V Pin=R1H-1
+Removed Pin From Net: NetName=+24V Pin=R1I-1
+Removed Pin From Net: NetName=+24V Pin=R1J-1
+Removed Pin From Net: NetName=+24V Pin=R1K-1
+Removed Pin From Net: NetName=+24V Pin=R1L-1
+Removed Pin From Net: NetName=+24V Pin=R1M-1
+Removed Pin From Net: NetName=+24V Pin=R1N-1
+Removed Pin From Net: NetName=+24V Pin=R1O-1
+Removed Pin From Net: NetName=+24V Pin=R1P-1
+Removed Pin From Net: NetName=+24V Pin=R1Q-1
+Removed Pin From Net: NetName=+24V Pin=R1R-1
+Removed Pin From Net: NetName=+24V Pin=R1S-1
+Removed Pin From Net: NetName=+24V Pin=R1T-1
+Removed Pin From Net: NetName=+24V Pin=R1U-1
+Removed Pin From Net: NetName=+24V Pin=R1V-1
+Removed Pin From Net: NetName=+24V Pin=R1W-1
+Removed Pin From Net: NetName=+24V Pin=R1X-1
+Removed Pin From Net: NetName=GND Pin=U2A-2
+Removed Pin From Net: NetName=+24V Pin=U2A-5
+Removed Pin From Net: NetName=GND Pin=U2B-2
+Removed Pin From Net: NetName=+24V Pin=U2B-5
+Removed Pin From Net: NetName=GND Pin=U2C-2
+Removed Pin From Net: NetName=+24V Pin=U2C-5
+Removed Pin From Net: NetName=GND Pin=U2D-2
+Removed Pin From Net: NetName=+24V Pin=U2D-5
+Removed Pin From Net: NetName=GND Pin=U2E-2
+Removed Pin From Net: NetName=+24V Pin=U2E-5
+Removed Pin From Net: NetName=GND Pin=U2F-2
+Removed Pin From Net: NetName=+24V Pin=U2F-5
+Removed Pin From Net: NetName=GND Pin=U2G-2
+Removed Pin From Net: NetName=+24V Pin=U2G-5
+Removed Pin From Net: NetName=GND Pin=U2H-2
+Removed Pin From Net: NetName=+24V Pin=U2H-5
+Removed Pin From Net: NetName=GND Pin=U2I-2
+Removed Pin From Net: NetName=+24V Pin=U2I-5
+Removed Pin From Net: NetName=GND Pin=U2J-2
+Removed Pin From Net: NetName=+24V Pin=U2J-5
+Removed Pin From Net: NetName=GND Pin=U2K-2
+Removed Pin From Net: NetName=+24V Pin=U2K-5
+Removed Pin From Net: NetName=GND Pin=U2L-2
+Removed Pin From Net: NetName=+24V Pin=U2L-5
+Removed Pin From Net: NetName=GND Pin=U2M-2
+Removed Pin From Net: NetName=+24V Pin=U2M-5
+Removed Pin From Net: NetName=GND Pin=U2N-2
+Removed Pin From Net: NetName=+24V Pin=U2N-5
+Removed Pin From Net: NetName=GND Pin=U2O-2
+Removed Pin From Net: NetName=+24V Pin=U2O-5
+Removed Pin From Net: NetName=GND Pin=U2P-2
+Removed Pin From Net: NetName=+24V Pin=U2P-5
+Removed Pin From Net: NetName=GND Pin=U2Q-2
+Removed Pin From Net: NetName=+24V Pin=U2Q-5
+Removed Pin From Net: NetName=GND Pin=U2R-2
+Removed Pin From Net: NetName=+24V Pin=U2R-5
+Removed Pin From Net: NetName=GND Pin=U2S-2
+Removed Pin From Net: NetName=+24V Pin=U2S-5
+Removed Pin From Net: NetName=GND Pin=U2T-2
+Removed Pin From Net: NetName=+24V Pin=U2T-5
+Removed Pin From Net: NetName=GND Pin=U2U-2
+Removed Pin From Net: NetName=+24V Pin=U2U-5
+Removed Pin From Net: NetName=GND Pin=U2V-2
+Removed Pin From Net: NetName=+24V Pin=U2V-5
+Removed Pin From Net: NetName=GND Pin=U2W-2
+Removed Pin From Net: NetName=+24V Pin=U2W-5
+Removed Pin From Net: NetName=GND Pin=U2X-2
+Removed Pin From Net: NetName=+24V Pin=U2X-5
+Added Component: Designator=C14(CAPPRD500W60D1000H1400)
+Add component (AddParameter): Name = "Datasheet Link"; Value = "https://www.yageogroup.com/content/datasheet/asset/file/KEM_A4004_ESK"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Geometry.Height"; Value = "14mm"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Manufacturer_Name"; Value = "Yageo Group"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Manufacturer_Part_Number"; Value = "ESK227M050AH9KA"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Mouser Part Number"; Value = "80-ESK227M050AH9KA"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Mouser Price/Stock"; Value = "https://www.mouser.co.uk/ProductDetail/KEMET/ESK227M050AH9KA?qs=F5EMLAvA7IDKhvgzvmI3og%3D%3D"; VariantName = "[No Variations]"
+Added Component: Designator=C23A(CAPPRD500W60D1000H1400)
+Add component (AddParameter): Name = "Datasheet Link"; Value = "https://www.yageogroup.com/content/datasheet/asset/file/KEM_A4004_ESK"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Geometry.Height"; Value = "14mm"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Manufacturer_Name"; Value = "Yageo Group"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Manufacturer_Part_Number"; Value = "ESK227M050AH9KA"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Mouser Part Number"; Value = "80-ESK227M050AH9KA"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Mouser Price/Stock"; Value = "https://www.mouser.co.uk/ProductDetail/KEMET/ESK227M050AH9KA?qs=F5EMLAvA7IDKhvgzvmI3og%3D%3D"; VariantName = "[No Variations]"
+Added Component: Designator=C23B(CAPPRD500W60D1000H1400)
+Add component (AddParameter): Name = "Datasheet Link"; Value = "https://www.yageogroup.com/content/datasheet/asset/file/KEM_A4004_ESK"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Geometry.Height"; Value = "14mm"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Manufacturer_Name"; Value = "Yageo Group"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Manufacturer_Part_Number"; Value = "ESK227M050AH9KA"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Mouser Part Number"; Value = "80-ESK227M050AH9KA"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Mouser Price/Stock"; Value = "https://www.mouser.co.uk/ProductDetail/KEMET/ESK227M050AH9KA?qs=F5EMLAvA7IDKhvgzvmI3og%3D%3D"; VariantName = "[No Variations]"
+Added Component: Designator=C23C(CAPPRD500W60D1000H1400)
+Add component (AddParameter): Name = "Datasheet Link"; Value = "https://www.yageogroup.com/content/datasheet/asset/file/KEM_A4004_ESK"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Geometry.Height"; Value = "14mm"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Manufacturer_Name"; Value = "Yageo Group"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Manufacturer_Part_Number"; Value = "ESK227M050AH9KA"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Mouser Part Number"; Value = "80-ESK227M050AH9KA"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Mouser Price/Stock"; Value = "https://www.mouser.co.uk/ProductDetail/KEMET/ESK227M050AH9KA?qs=F5EMLAvA7IDKhvgzvmI3og%3D%3D"; VariantName = "[No Variations]"
+Added Component: Designator=C23D(CAPPRD500W60D1000H1400)
+Add component (AddParameter): Name = "Datasheet Link"; Value = "https://www.yageogroup.com/content/datasheet/asset/file/KEM_A4004_ESK"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Geometry.Height"; Value = "14mm"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Manufacturer_Name"; Value = "Yageo Group"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Manufacturer_Part_Number"; Value = "ESK227M050AH9KA"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Mouser Part Number"; Value = "80-ESK227M050AH9KA"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Mouser Price/Stock"; Value = "https://www.mouser.co.uk/ProductDetail/KEMET/ESK227M050AH9KA?qs=F5EMLAvA7IDKhvgzvmI3og%3D%3D"; VariantName = "[No Variations]"
+Added Component: Designator=C23E(CAPPRD500W60D1000H1400)
+Add component (AddParameter): Name = "Datasheet Link"; Value = "https://www.yageogroup.com/content/datasheet/asset/file/KEM_A4004_ESK"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Geometry.Height"; Value = "14mm"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Manufacturer_Name"; Value = "Yageo Group"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Manufacturer_Part_Number"; Value = "ESK227M050AH9KA"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Mouser Part Number"; Value = "80-ESK227M050AH9KA"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Mouser Price/Stock"; Value = "https://www.mouser.co.uk/ProductDetail/KEMET/ESK227M050AH9KA?qs=F5EMLAvA7IDKhvgzvmI3og%3D%3D"; VariantName = "[No Variations]"
+Added Component: Designator=F1(0300330)
+Added Component: Designator=F2A(0300330)
+Added Component: Designator=F2B(0300330)
+Added Component: Designator=F2C(0300330)
+Added Component: Designator=F2D(0300330)
+Added Component: Designator=F2E(0300330)
+Added Component: Designator=J2(ark_raster_2pin)
+Add component (AddParameter): Name = "Datasheet Link"; Value = ""; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Geometry.Height"; Value = "13mm"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Manufacturer_Name"; Value = "GCT (GLOBAL CONNECTOR TECHNOLOGY)"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Manufacturer_Part_Number"; Value = "TAH05-02-1-L-G"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "TME Electronic Components Part Number"; Value = ""; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "TME Electronic Components Price/Stock"; Value = ""; VariantName = "[No Variations]"
+Added Component: Designator=J3(TAH05031LG)
+Add component (AddParameter): Name = "Datasheet Link"; Value = ""; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Geometry.Height"; Value = "13mm"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Manufacturer_Name"; Value = "GCT (GLOBAL CONNECTOR TECHNOLOGY)"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Manufacturer_Part_Number"; Value = "TAH05-02-1-L-G"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "TME Electronic Components Part Number"; Value = ""; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "TME Electronic Components Price/Stock"; Value = ""; VariantName = "[No Variations]"
+Added Component: Designator=J4(TAH05031LG)
+Add component (AddParameter): Name = "Datasheet Link"; Value = ""; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Geometry.Height"; Value = "13mm"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Manufacturer_Name"; Value = "GCT (GLOBAL CONNECTOR TECHNOLOGY)"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Manufacturer_Part_Number"; Value = "TAH05-02-1-L-G"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "TME Electronic Components Part Number"; Value = ""; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "TME Electronic Components Price/Stock"; Value = ""; VariantName = "[No Variations]"
+Added Component: Designator=J5(ark_raster_2pin)
+Add component (AddParameter): Name = "Datasheet Link"; Value = ""; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Geometry.Height"; Value = "13mm"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Manufacturer_Name"; Value = "GCT (GLOBAL CONNECTOR TECHNOLOGY)"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Manufacturer_Part_Number"; Value = "TAH05-02-1-L-G"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "TME Electronic Components Part Number"; Value = ""; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "TME Electronic Components Price/Stock"; Value = ""; VariantName = "[No Variations]"
+Added Component: Designator=J6(ark_raster_2pin)
+Add component (AddParameter): Name = "Datasheet Link"; Value = ""; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Geometry.Height"; Value = "13mm"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Manufacturer_Name"; Value = "GCT (GLOBAL CONNECTOR TECHNOLOGY)"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Manufacturer_Part_Number"; Value = "TAH05-02-1-L-G"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "TME Electronic Components Part Number"; Value = ""; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "TME Electronic Components Price/Stock"; Value = ""; VariantName = "[No Variations]"
+Added Component: Designator=J7(ark_raster_2pin)
+Add component (AddParameter): Name = "Datasheet Link"; Value = ""; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Geometry.Height"; Value = "13mm"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Manufacturer_Name"; Value = "GCT (GLOBAL CONNECTOR TECHNOLOGY)"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Manufacturer_Part_Number"; Value = "TAH05-02-1-L-G"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "TME Electronic Components Part Number"; Value = ""; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "TME Electronic Components Price/Stock"; Value = ""; VariantName = "[No Variations]"
+Added Component: Designator=J8(ark_raster_2pin)
+Add component (AddParameter): Name = "Datasheet Link"; Value = ""; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Geometry.Height"; Value = "13mm"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Manufacturer_Name"; Value = "GCT (GLOBAL CONNECTOR TECHNOLOGY)"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Manufacturer_Part_Number"; Value = "TAH05-02-1-L-G"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "TME Electronic Components Part Number"; Value = ""; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "TME Electronic Components Price/Stock"; Value = ""; VariantName = "[No Variations]"
+Added Component: Designator=J9(ark_raster_2pin)
+Add component (AddParameter): Name = "Datasheet Link"; Value = ""; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Geometry.Height"; Value = "13mm"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Manufacturer_Name"; Value = "GCT (GLOBAL CONNECTOR TECHNOLOGY)"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "Manufacturer_Part_Number"; Value = "TAH05-02-1-L-G"; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "TME Electronic Components Part Number"; Value = ""; VariantName = "[No Variations]"
+Add component (AddParameter): Name = "TME Electronic Components Price/Stock"; Value = ""; VariantName = "[No Variations]"
+Added Component: Designator=JP1A(solder_bridge)
+Added Component: Designator=JP1B(solder_bridge)
+Added Component: Designator=JP1C(solder_bridge)
+Added Component: Designator=JP1D(solder_bridge)
+Added Component: Designator=JP1E(solder_bridge)
+Added Component: Designator=K1(OJS-SS-124HMF, 00000)
+Added Component: Designator=K2(OJS-SS-124HMF, 00000)
+Added Component: Designator=K3A(OJS-SS-124HMF, 00000)
+Added Component: Designator=K3B(OJS-SS-124HMF, 00000)
+Added Component: Designator=K3C(OJS-SS-124HMF, 00000)
+Added Component: Designator=K3D(OJS-SS-124HMF, 00000)
+Added Component: Designator=K3E(OJS-SS-124HMF, 00000)
+Added Component: Designator=Q1A(IRLML6344TRPBF)
+Added Component: Designator=Q1B(IRLML6344TRPBF)
+Added Component: Designator=Q1C(IRLML6344TRPBF)
+Added Component: Designator=Q1D(IRLML6344TRPBF)
+Added Component: Designator=Q1E(IRLML6344TRPBF)
+Added Component: Designator=Q1F(IRLML6344TRPBF)
+Added Component: Designator=Q1G(IRLML6344TRPBF)
+Added Component: Designator=R3A(0603_resistor)
+Added Component: Designator=R3B(0603_resistor)
+Added Component: Designator=R3C(0603_resistor)
+Added Component: Designator=R3D(0603_resistor)
+Added Component: Designator=R3E(0603_resistor)
+Added Component: Designator=R3F(0603_resistor)
+Added Component: Designator=R3G(0603_resistor)
+Added Component: Designator=R4A(0603_resistor)
+Added Component: Designator=R4B(0603_resistor)
+Added Component: Designator=R4C(0603_resistor)
+Added Component: Designator=R4D(0603_resistor)
+Added Component: Designator=R4E(0603_resistor)
+Added Component: Designator=R4F(0603_resistor)
+Added Component: Designator=R4G(0603_resistor)
+Added Pin To Net: NetName=GND Pin=C14-2
+Added Pin To Net: NetName=GND Pin=C23A-2
+Added Pin To Net: NetName=GND Pin=C23B-2
+Added Pin To Net: NetName=GND Pin=C23C-2
+Added Pin To Net: NetName=GND Pin=C23D-2
+Added Pin To Net: NetName=GND Pin=C23E-2
+Added Pin To Net: NetName=+24V Pin=F1-2
+Added Pin To Net: NetName=GND Pin=J2-1
+Added Pin To Net: NetName=GND Pin=J5-1
+Added Pin To Net: NetName=GND Pin=J6-1
+Added Pin To Net: NetName=GND Pin=J7-1
+Added Pin To Net: NetName=GND Pin=J8-1
+Added Pin To Net: NetName=GND Pin=J9-1
+Added Pin To Net: NetName=+24V Pin=K1-1
+Added Pin To Net: NetName=+24V Pin=K1-3
+Added Pin To Net: NetName=+24V Pin=K2-1
+Added Pin To Net: NetName=+24V Pin=K3A-1
+Added Pin To Net: NetName=+24V Pin=K3B-1
+Added Pin To Net: NetName=+24V Pin=K3C-1
+Added Pin To Net: NetName=+24V Pin=K3D-1
+Added Pin To Net: NetName=+24V Pin=K3E-1
+Added Pin To Net: NetName=GND Pin=Q1A-2
+Added Pin To Net: NetName=GND Pin=Q1B-2
+Added Pin To Net: NetName=GND Pin=Q1C-2
+Added Pin To Net: NetName=GND Pin=Q1D-2
+Added Pin To Net: NetName=GND Pin=Q1E-2
+Added Pin To Net: NetName=GND Pin=Q1F-2
+Added Pin To Net: NetName=GND Pin=Q1G-2
+Added Pin To Net: NetName=GND Pin=R4A-1
+Added Pin To Net: NetName=GND Pin=R4B-1
+Added Pin To Net: NetName=GND Pin=R4C-1
+Added Pin To Net: NetName=GND Pin=R4D-1
+Added Pin To Net: NetName=GND Pin=R4E-1
+Added Pin To Net: NetName=GND Pin=R4F-1
+Added Pin To Net: NetName=GND Pin=R4G-1
+Added Pin To Net: NetName=24V_A Pin=C14-1
+Added Pin To Net: NetName=24V_A Pin=JP1A-2
+Added Pin To Net: NetName=24V_A Pin=JP1B-2
+Added Pin To Net: NetName=24V_A Pin=JP1C-2
+Added Pin To Net: NetName=24V_A Pin=JP1D-2
+Added Pin To Net: NetName=24V_A Pin=JP1E-2
+Added Pin To Net: NetName=24V_A Pin=K1-4
+Added Net: Name=24V_A
+Added Pin To Net: NetName=24V_B Pin=C23E-1
+Added Pin To Net: NetName=24V_B Pin=K3E-4
+Added Net: Name=24V_B
+Added Pin To Net: NetName=24V_C Pin=C23D-1
+Added Pin To Net: NetName=24V_C Pin=K3D-4
+Added Net: Name=24V_C
+Added Pin To Net: NetName=24V_D Pin=C23C-1
+Added Pin To Net: NetName=24V_D Pin=K3C-4
+Added Net: Name=24V_D
+Added Pin To Net: NetName=24V_E Pin=C23B-1
+Added Pin To Net: NetName=24V_E Pin=K3B-4
+Added Net: Name=24V_E
+Added Pin To Net: NetName=24V_F Pin=C23A-1
+Added Pin To Net: NetName=24V_F Pin=K3A-4
+Added Net: Name=24V_F
+Added Pin To Net: NetName=24V_L1 Pin=K1-2
+Added Pin To Net: NetName=24V_L1 Pin=Q1G-3
+Added Net: Name=24V_L1
+Added Pin To Net: NetName=24VinA Pin=F1-1
+Added Pin To Net: NetName=24VinA Pin=J2-2
+Added Net: Name=24VinA
+Added Pin To Net: NetName=24VinB Pin=F2E-1
+Added Pin To Net: NetName=24VinB Pin=J5-2
+Added Net: Name=24VinB
+Added Pin To Net: NetName=24VinC Pin=F2D-1
+Added Pin To Net: NetName=24VinC Pin=J6-2
+Added Net: Name=24VinC
+Added Pin To Net: NetName=24VinD Pin=F2C-1
+Added Pin To Net: NetName=24VinD Pin=J7-2
+Added Net: Name=24VinD
+Added Pin To Net: NetName=24VinE Pin=F2B-1
+Added Pin To Net: NetName=24VinE Pin=J8-2
+Added Net: Name=24VinE
+Added Pin To Net: NetName=24VinF Pin=F2A-1
+Added Pin To Net: NetName=24VinF Pin=J9-2
+Added Net: Name=24VinF
+Added Pin To Net: NetName=230V_L Pin=K2-2
+Added Pin To Net: NetName=230V_L Pin=Q1F-3
+Added Net: Name=230V_L
+Added Pin To Net: NetName=EN_24VinA Pin=R3G-1
+Added Pin To Net: NetName=EN_24VinA Pin=R4G-2
+Added Net: Name=EN_24VinA
+Added Pin To Net: NetName=EN_24VinB Pin=R3E-1
+Added Pin To Net: NetName=EN_24VinB Pin=R4E-2
+Added Net: Name=EN_24VinB
+Added Pin To Net: NetName=EN_24VinC Pin=R3D-1
+Added Pin To Net: NetName=EN_24VinC Pin=R4D-2
+Added Net: Name=EN_24VinC
+Added Pin To Net: NetName=EN_24VinD Pin=R3C-1
+Added Pin To Net: NetName=EN_24VinD Pin=R4C-2
+Added Net: Name=EN_24VinD
+Added Pin To Net: NetName=EN_24VinE Pin=R3B-1
+Added Pin To Net: NetName=EN_24VinE Pin=R4B-2
+Added Net: Name=EN_24VinE
+Added Pin To Net: NetName=EN_24VinF Pin=R3A-1
+Added Pin To Net: NetName=EN_24VinF Pin=R4A-2
+Added Net: Name=EN_24VinF
+Added Pin To Net: NetName=EN_230V Pin=R3F-1
+Added Pin To Net: NetName=EN_230V Pin=R4F-2
+Added Net: Name=EN_230V
+Added Pin To Net: NetName=L_in Pin=J3-3
+Added Pin To Net: NetName=L_in Pin=K2-3
+Added Net: Name=L_in
+Added Pin To Net: NetName=L_out Pin=J4-3
+Added Pin To Net: NetName=L_out Pin=K2-4
+Added Net: Name=L_out
+Added Pin To Net: NetName=N Pin=J3-2
+Added Pin To Net: NetName=N Pin=J4-2
+Added Net: Name=N
+Added Pin To Net: NetName=NetF2A_2 Pin=F2A-2
+Added Pin To Net: NetName=NetF2A_2 Pin=JP1A-1
+Added Pin To Net: NetName=NetF2A_2 Pin=K3A-3
+Added Net: Name=NetF2A_2
+Added Pin To Net: NetName=NetF2B_2 Pin=F2B-2
+Added Pin To Net: NetName=NetF2B_2 Pin=JP1B-1
+Added Pin To Net: NetName=NetF2B_2 Pin=K3B-3
+Added Net: Name=NetF2B_2
+Added Pin To Net: NetName=NetF2C_2 Pin=F2C-2
+Added Pin To Net: NetName=NetF2C_2 Pin=JP1C-1
+Added Pin To Net: NetName=NetF2C_2 Pin=K3C-3
+Added Net: Name=NetF2C_2
+Added Pin To Net: NetName=NetF2D_2 Pin=F2D-2
+Added Pin To Net: NetName=NetF2D_2 Pin=JP1D-1
+Added Pin To Net: NetName=NetF2D_2 Pin=K3D-3
+Added Net: Name=NetF2D_2
+Added Pin To Net: NetName=NetF2E_2 Pin=F2E-2
+Added Pin To Net: NetName=NetF2E_2 Pin=JP1E-1
+Added Pin To Net: NetName=NetF2E_2 Pin=K3E-3
+Added Net: Name=NetF2E_2
+Added Pin To Net: NetName=PE Pin=J3-1
+Added Pin To Net: NetName=PE Pin=J4-1
+Added Net: Name=PE
+Added Pin To Net: NetName=Q_DRAINA Pin=K3A-2
+Added Pin To Net: NetName=Q_DRAINA Pin=Q1A-3
+Added Net: Name=Q_DRAINA
+Added Pin To Net: NetName=Q_DRAINB Pin=K3B-2
+Added Pin To Net: NetName=Q_DRAINB Pin=Q1B-3
+Added Net: Name=Q_DRAINB
+Added Pin To Net: NetName=Q_DRAINC Pin=K3C-2
+Added Pin To Net: NetName=Q_DRAINC Pin=Q1C-3
+Added Net: Name=Q_DRAINC
+Added Pin To Net: NetName=Q_DRAIND Pin=K3D-2
+Added Pin To Net: NetName=Q_DRAIND Pin=Q1D-3
+Added Net: Name=Q_DRAIND
+Added Pin To Net: NetName=Q_DRAINE Pin=K3E-2
+Added Pin To Net: NetName=Q_DRAINE Pin=Q1E-3
+Added Net: Name=Q_DRAINE
+Added Pin To Net: NetName=Q_GATEA Pin=Q1A-1
+Added Pin To Net: NetName=Q_GATEA Pin=R3A-2
+Added Net: Name=Q_GATEA
+Added Pin To Net: NetName=Q_GATEB Pin=Q1B-1
+Added Pin To Net: NetName=Q_GATEB Pin=R3B-2
+Added Net: Name=Q_GATEB
+Added Pin To Net: NetName=Q_GATEC Pin=Q1C-1
+Added Pin To Net: NetName=Q_GATEC Pin=R3C-2
+Added Net: Name=Q_GATEC
+Added Pin To Net: NetName=Q_GATED Pin=Q1D-1
+Added Pin To Net: NetName=Q_GATED Pin=R3D-2
+Added Net: Name=Q_GATED
+Added Pin To Net: NetName=Q_GATEE Pin=Q1E-1
+Added Pin To Net: NetName=Q_GATEE Pin=R3E-2
+Added Net: Name=Q_GATEE
+Added Pin To Net: NetName=Q_GATEF Pin=Q1F-1
+Added Pin To Net: NetName=Q_GATEF Pin=R3F-2
+Added Net: Name=Q_GATEF
+Added Pin To Net: NetName=Q_GATEG Pin=Q1G-1
+Added Pin To Net: NetName=Q_GATEG Pin=R3G-2
+Added Net: Name=Q_GATEG
+Added Class: Name=Supply_high_power
+Added Class: Name=U_24V_switch1
+Added Class: Name=U_24V_switch2
+Added Class: Name=U_24V_switch3
+Added Class: Name=U_24V_switch4
+Added Class: Name=U_24V_switch5
+Added Class: Name=U_PWM_SWITCH1
+Added Class: Name=U_PWM_SWITCH2
+Added Class: Name=U_PWM_SWITCH3
+Added Class: Name=U_PWM_SWITCH4
+Added Class: Name=U_PWM_SWITCH5
+Added Class: Name=U_PWM_SWITCH6
+Added Class: Name=U_PWM_SWITCH7
+Added Class: Name=24V_switch
+Added Class: Name=PWM_SWITCH
+Added Rule: Name=Schematic Supply Nets_2
+Added Rule: Name=Schematic Supply Nets_3
+Added Rule: Name=Schematic Supply Nets_4
+Added Rule: Name=Schematic Supply Nets_5
+Added Rule: Name=Schematic Supply Nets_6
+Added Rule: Name=Schematic Supply Nets_7
+Added Rule: Name=Schematic Supply Nets_8
+Added Rule: Name=Schematic Supply Nets_9
+Added Rule: Name=Schematic Supply Nets_10
+Added Rule: Name=Schematic Supply Nets_11
+Added Rule: Name=Schematic Supply Nets_12
+Added Rule: Name=Schematic Supply Nets_13

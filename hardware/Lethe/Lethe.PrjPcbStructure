@@ -1,0 +1,17 @@
+Record=TopLevelDocument|FileName=Supply_high_power.SchDoc|SheetNumber=7
+Record=SheetSymbol|SourceDocument=Supply_high_power.SchDoc|Designator=U_24V_switch|SchDesignator=U_24V_switch|FileName=24V_switch.SchDoc|SheetNumber=9|SymbolType=Normal|RawFileName=24V_switch.SchDoc|DesignItemId= |SourceLibraryName= |ObjectKind=Sheet Symbol|RevisionGUID= |ItemGUID= |VaultGUID= 
+Record=SheetSymbol|SourceDocument=Supply_high_power.SchDoc|Designator=U_24V_switch|SchDesignator=U_24V_switch|FileName=24V_switch.SchDoc|SheetNumber=9|SymbolType=Normal|RawFileName=24V_switch.SchDoc|DesignItemId= |SourceLibraryName= |ObjectKind=Sheet Symbol|RevisionGUID= |ItemGUID= |VaultGUID= 
+Record=SheetSymbol|SourceDocument=Supply_high_power.SchDoc|Designator=U_24V_switch|SchDesignator=U_24V_switch|FileName=24V_switch.SchDoc|SheetNumber=9|SymbolType=Normal|RawFileName=24V_switch.SchDoc|DesignItemId= |SourceLibraryName= |ObjectKind=Sheet Symbol|RevisionGUID= |ItemGUID= |VaultGUID= 
+Record=SheetSymbol|SourceDocument=Supply_high_power.SchDoc|Designator=U_24V_switch|SchDesignator=U_24V_switch|FileName=24V_switch.SchDoc|SheetNumber=9|SymbolType=Normal|RawFileName=24V_switch.SchDoc|DesignItemId= |SourceLibraryName= |ObjectKind=Sheet Symbol|RevisionGUID= |ItemGUID= |VaultGUID= 
+Record=SheetSymbol|SourceDocument=Supply_high_power.SchDoc|Designator=U_24V_switch|SchDesignator=U_24V_switch|FileName=24V_switch.SchDoc|SheetNumber=9|SymbolType=Normal|RawFileName=24V_switch.SchDoc|DesignItemId= |SourceLibraryName= |ObjectKind=Sheet Symbol|RevisionGUID= |ItemGUID= |VaultGUID= 
+Record=SheetSymbol|SourceDocument=Supply_high_power.SchDoc|Designator=U_PWM_SWITCH|SchDesignator=U_PWM_SWITCH|FileName=PWM_SWITCH.SchDoc|SheetNumber=8|SymbolType=Normal|RawFileName=PWM_SWITCH.SchDoc|DesignItemId= |SourceLibraryName= |ObjectKind=Sheet Symbol|RevisionGUID= |ItemGUID= |VaultGUID= 
+Record=SheetSymbol|SourceDocument=Supply_high_power.SchDoc|Designator=U_PWM_SWITCH|SchDesignator=U_PWM_SWITCH|FileName=PWM_SWITCH.SchDoc|SheetNumber=8|SymbolType=Normal|RawFileName=PWM_SWITCH.SchDoc|DesignItemId= |SourceLibraryName= |ObjectKind=Sheet Symbol|RevisionGUID= |ItemGUID= |VaultGUID= 
+Record=SheetSymbol|SourceDocument=24V_switch.SchDoc|Designator=U_PWM_SWITCH|SchDesignator=U_PWM_SWITCH|FileName=PWM_SWITCH.SchDoc|SheetNumber=8|SymbolType=Normal|RawFileName=PWM_SWITCH.SchDoc|DesignItemId= |SourceLibraryName= |ObjectKind=Sheet Symbol|RevisionGUID= |ItemGUID= |VaultGUID= 
+Record=NoMainPathDocument|SourceDocument=Supply_high_power.SchDoc|FileName=FAN_controller.SchDoc|SheetNumber=4
+Record=NoMainPathDocument|SourceDocument=Supply_high_power.SchDoc|FileName=LED_controller.SchDoc|SheetNumber=2
+Record=NoMainPathDocument|SourceDocument=Supply_high_power.SchDoc|FileName=LED_current_regulator.SchDoc|SheetNumber=3
+Record=NoMainPathDocument|SourceDocument=Supply_high_power.SchDoc|FileName=Structure.SchDoc|SheetNumber=1
+Record=NoMainPathDocument|SourceDocument=Supply_high_power.SchDoc|FileName=Supply_low_power.SchDoc|SheetNumber=11
+Record=NoMainPathDocument|SourceDocument=Supply_high_power.SchDoc|FileName=Temperature_monitor.SchDoc|SheetNumber=5
+Record=NoMainPathDocument|SourceDocument=Supply_high_power.SchDoc|FileName=User_interface.SchDoc|SheetNumber=10
+Record=NoMainPathDocument|SourceDocument=Supply_high_power.SchDoc|FileName=Water_controller.SchDoc|SheetNumber=6
