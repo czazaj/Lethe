@@ -1,0 +1,3 @@
+Core/Inc/sh1106/u8x8_selection_list.o: \
+ ../Core/Inc/sh1106/u8x8_selection_list.c ../Core/Inc/sh1106/u8x8.h
+../Core/Inc/sh1106/u8x8.h:
