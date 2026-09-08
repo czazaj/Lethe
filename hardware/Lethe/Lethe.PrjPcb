@@ -44,6 +44,7 @@ CrossRefPorts=3
 CrossRefCrossSheets=1
 CrossRefSheetEntries=0
 CrossRefFollowFromMainSettings=1
+CurrentVariant=Lethe_V1/Agata
 
 [Preferences]
 PrefsVaultGUID=
@@ -322,7 +323,24 @@ GenerateClassCluster=0
 DocumentUniqueId=
 
 [Document17]
-DocumentPath=Job1.OutJob
+DocumentPath=CAMtastic2.Cam
+AnnotationEnabled=1
+AnnotateStartValue=1
+AnnotationIndexControlEnabled=0
+AnnotateSuffix=
+AnnotateScope=All
+AnnotateOrder=-1
+DoLibraryUpdate=1
+DoDatabaseUpdate=1
+ClassGenCCAutoEnabled=1
+ClassGenCCAutoRoomEnabled=0
+ClassGenNCAutoScope=None
+DItemRevisionGUID=
+GenerateClassCluster=0
+DocumentUniqueId=
+
+[Document18]
+DocumentPath=tools\InteractiveHTMLBOM4Altium2-main\InteractiveHTMLBOM4Altium2.pas
 AnnotationEnabled=1
 AnnotateStartValue=1
 AnnotationIndexControlEnabled=0
@@ -343,7 +361,7 @@ UniqueId=a495f49e-7a7d-4d40-b233-6847a06b76b4
 Description=Lethe_V1/Agata
 AllowFabrication=1
 ParameterCount=0
-VariationCount=110
+VariationCount=156
 AllowVariationPastMask=1
 Variation1=Designator=C61|UniqueId=\EOXLPNWO\SIFOMCYV|Kind=1|AlternatePart=
 Variation2=Designator=C63|UniqueId=\EOXLPNWO\JEBHHMGL|Kind=1|AlternatePart=
@@ -452,13 +470,115 @@ Variation104=Designator=D1X|UniqueId=\RMUEDCJR\24VJGQQPPH\OAOHKXYI|Kind=1|Altern
 Variation105=Designator=L1X|UniqueId=\RMUEDCJR\24VJGQQPPH\PUBOHLZR|Kind=1|AlternatePart=
 Variation106=Designator=J5|UniqueId=\HDZUMIZF\GXYLNGTZ|Kind=1|AlternatePart=
 Variation107=Designator=J7|UniqueId=\HDZUMIZF\DBMZFYJT|Kind=1|AlternatePart=
-Variation108=Designator=J8|UniqueId=\HDZUMIZF\FXWQCSYX|Kind=1|AlternatePart=
-Variation109=Designator=J6|UniqueId=\HDZUMIZF\OMOSGZMA|Kind=1|AlternatePart=
-Variation110=Designator=J4|UniqueId=\HDZUMIZF\ZFGJRHCM|Kind=1|AlternatePart=
+Variation108=Designator=J6|UniqueId=\HDZUMIZF\OMOSGZMA|Kind=1|AlternatePart=
+Variation109=Designator=J4|UniqueId=\HDZUMIZF\ZFGJRHCM|Kind=1|AlternatePart=
+Variation110=Designator=R69|UniqueId=\LNOBEOWZ\EYODERXV|Kind=1|AlternatePart=
+Variation111=Designator=J1|UniqueId=\HDZUMIZF\DCNDPZNR|Kind=1|AlternatePart=
+Variation112=Designator=J2|UniqueId=\HDZUMIZF\JHUYVRWO|Kind=1|AlternatePart=
+Variation113=Designator=K1|UniqueId=\HDZUMIZF\TTPZQOXG|Kind=1|AlternatePart=
+Variation114=Designator=D2|UniqueId=\HDZUMIZF\NUUXBEMW|Kind=1|AlternatePart=
+Variation115=Designator=R4K|UniqueId=\HDZUMIZF\TWFCQDDO\NEXDVYJF|Kind=1|AlternatePart=
+Variation116=Designator=Q1Q|UniqueId=\HDZUMIZF\IHJWFBMN\CKJNODLL|Kind=1|AlternatePart=
+Variation117=Designator=R3Q|UniqueId=\HDZUMIZF\IHJWFBMN\MWOFKMDX|Kind=1|AlternatePart=
+Variation118=Designator=C70|UniqueId=\WFZTEJLW\UJESOTHH|Kind=1|AlternatePart=
+Variation119=Designator=R54|UniqueId=\WFZTEJLW\SQJSRBOP|Kind=1|AlternatePart=
+Variation120=Designator=R51|UniqueId=\WFZTEJLW\JHPQVGUL|Kind=1|AlternatePart=
+Variation121=Designator=D12|UniqueId=\WFZTEJLW\YRDBHIBC|Kind=1|AlternatePart=
+Variation122=Designator=D15|UniqueId=\WFZTEJLW\AJSPXPFU|Kind=1|AlternatePart=
+Variation123=Designator=C74|UniqueId=\WFZTEJLW\GNOWMXXJ|Kind=1|AlternatePart=
+Variation124=Designator=D22|UniqueId=\WFZTEJLW\CPGYAUGH|Kind=1|AlternatePart=
+Variation125=Designator=D19|UniqueId=\WFZTEJLW\KQXFUBEX|Kind=1|AlternatePart=
+Variation126=Designator=R4Q|UniqueId=\HDZUMIZF\IHJWFBMN\NEXDVYJF|Kind=1|AlternatePart=
+Variation127=Designator=C65C|UniqueId=\HDZUMIZF\LEJTCCLD\PTNHALRZ|Kind=1|AlternatePart=
+Variation128=Designator=C65D|UniqueId=\HDZUMIZF\GZUQPVZV\PTNHALRZ|Kind=1|AlternatePart=
+Variation129=Designator=C65E|UniqueId=\HDZUMIZF\VOGWZSSU\PTNHALRZ|Kind=1|AlternatePart=
+Variation130=Designator=C65F|UniqueId=\HDZUMIZF\MZORWZJW\PTNHALRZ|Kind=1|AlternatePart=
+Variation131=Designator=D4C|UniqueId=\HDZUMIZF\LEJTCCLD\UQRXJKNE|Kind=1|AlternatePart=
+Variation132=Designator=D4D|UniqueId=\HDZUMIZF\GZUQPVZV\UQRXJKNE|Kind=1|AlternatePart=
+Variation133=Designator=D4E|UniqueId=\HDZUMIZF\VOGWZSSU\UQRXJKNE|Kind=1|AlternatePart=
+Variation134=Designator=D4F|UniqueId=\HDZUMIZF\MZORWZJW\UQRXJKNE|Kind=1|AlternatePart=
+Variation135=Designator=K2C|UniqueId=\HDZUMIZF\LEJTCCLD\FFKBAICN|Kind=1|AlternatePart=
+Variation136=Designator=K2D|UniqueId=\HDZUMIZF\GZUQPVZV\FFKBAICN|Kind=1|AlternatePart=
+Variation137=Designator=K2E|UniqueId=\HDZUMIZF\VOGWZSSU\FFKBAICN|Kind=1|AlternatePart=
+Variation138=Designator=K2F|UniqueId=\HDZUMIZF\MZORWZJW\FFKBAICN|Kind=1|AlternatePart=
+Variation139=Designator=F1C|UniqueId=\HDZUMIZF\LEJTCCLD\EPJDAESI|Kind=1|AlternatePart=
+Variation140=Designator=F1D|UniqueId=\HDZUMIZF\GZUQPVZV\EPJDAESI|Kind=1|AlternatePart=
+Variation141=Designator=F1E|UniqueId=\HDZUMIZF\VOGWZSSU\EPJDAESI|Kind=1|AlternatePart=
+Variation142=Designator=F1F|UniqueId=\HDZUMIZF\MZORWZJW\EPJDAESI|Kind=1|AlternatePart=
+Variation143=Designator=R4I|UniqueId=\HDZUMIZF\VOGWZSSU\SWGQNMVB\NEXDVYJF|Kind=1|AlternatePart=
+Variation144=Designator=R4J|UniqueId=\HDZUMIZF\MZORWZJW\SWGQNMVB\NEXDVYJF|Kind=1|AlternatePart=
+Variation145=Designator=R4H|UniqueId=\HDZUMIZF\GZUQPVZV\SWGQNMVB\NEXDVYJF|Kind=1|AlternatePart=
+Variation146=Designator=R4G|UniqueId=\HDZUMIZF\LEJTCCLD\SWGQNMVB\NEXDVYJF|Kind=1|AlternatePart=
+Variation147=Designator=R3G|UniqueId=\HDZUMIZF\LEJTCCLD\SWGQNMVB\MWOFKMDX|Kind=1|AlternatePart=
+Variation148=Designator=R3H|UniqueId=\HDZUMIZF\GZUQPVZV\SWGQNMVB\MWOFKMDX|Kind=1|AlternatePart=
+Variation149=Designator=R3I|UniqueId=\HDZUMIZF\VOGWZSSU\SWGQNMVB\MWOFKMDX|Kind=1|AlternatePart=
+Variation150=Designator=R3J|UniqueId=\HDZUMIZF\MZORWZJW\SWGQNMVB\MWOFKMDX|Kind=1|AlternatePart=
+Variation151=Designator=Q1G|UniqueId=\HDZUMIZF\LEJTCCLD\SWGQNMVB\CKJNODLL|Kind=1|AlternatePart=
+Variation152=Designator=Q1H|UniqueId=\HDZUMIZF\GZUQPVZV\SWGQNMVB\CKJNODLL|Kind=1|AlternatePart=
+Variation153=Designator=Q1I|UniqueId=\HDZUMIZF\VOGWZSSU\SWGQNMVB\CKJNODLL|Kind=1|AlternatePart=
+Variation154=Designator=Q1J|UniqueId=\HDZUMIZF\MZORWZJW\SWGQNMVB\CKJNODLL|Kind=1|AlternatePart=
+Variation155=Designator=C4|UniqueId=\EOXLPNWO\PWACAVWI|Kind=1|AlternatePart=
+Variation156=Designator=JP8|UniqueId=\KWHTVUOM|Kind=1|AlternatePart=
 ParamVariationCount=0
 
 [GeneratedDocument1]
-DocumentPath=Project Outputs for Lethe\Design Rule Check - LED_PCB1.html
+DocumentPath=Project Outputs for Lethe\Lethe.EXTREP
+DItemRevisionGUID=
+
+[GeneratedDocument2]
+DocumentPath=Project Outputs for Lethe\Lethe.REP
+DItemRevisionGUID=
+
+[GeneratedDocument3]
+DocumentPath=Project Outputs for Lethe\Lethe_Copper_Signal_1.gbr
+DItemRevisionGUID=
+
+[GeneratedDocument4]
+DocumentPath=Project Outputs for Lethe\Lethe_Copper_Signal_2.gbr
+DItemRevisionGUID=
+
+[GeneratedDocument5]
+DocumentPath=Project Outputs for Lethe\Lethe_Copper_Signal_Bot.gbr
+DItemRevisionGUID=
+
+[GeneratedDocument6]
+DocumentPath=Project Outputs for Lethe\Lethe_Copper_Signal_Top.gbr
+DItemRevisionGUID=
+
+[GeneratedDocument7]
+DocumentPath=Project Outputs for Lethe\Lethe_Legend_Bot.gbr
+DItemRevisionGUID=
+
+[GeneratedDocument8]
+DocumentPath=Project Outputs for Lethe\Lethe_Legend_Top.gbr
+DItemRevisionGUID=
+
+[GeneratedDocument9]
+DocumentPath=Project Outputs for Lethe\Lethe_NPTH_Drill.gbr
+DItemRevisionGUID=
+
+[GeneratedDocument10]
+DocumentPath=Project Outputs for Lethe\Lethe_Paste_Bot.gbr
+DItemRevisionGUID=
+
+[GeneratedDocument11]
+DocumentPath=Project Outputs for Lethe\Lethe_Paste_Top.gbr
+DItemRevisionGUID=
+
+[GeneratedDocument12]
+DocumentPath=Project Outputs for Lethe\Lethe_Profile.gbr
+DItemRevisionGUID=
+
+[GeneratedDocument13]
+DocumentPath=Project Outputs for Lethe\Lethe_PTH_Drill.gbr
+DItemRevisionGUID=
+
+[GeneratedDocument14]
+DocumentPath=Project Outputs for Lethe\Lethe_Soldermask_Bot.gbr
+DItemRevisionGUID=
+
+[GeneratedDocument15]
+DocumentPath=Project Outputs for Lethe\Lethe_Soldermask_Top.gbr
 DItemRevisionGUID=
 
 [Configuration1]
@@ -709,22 +829,22 @@ Name=Fabrication Outputs
 Description=
 TargetPrinter=Microsoft Print to PDF
 PrinterOptions=Record=PrinterOptions|Copies=1|Duplex=1|TrueTypeOptions=3|Collate=1|PrintJobKind=1|PrintWhat=1
-OutputType1=Board Stack Report
-OutputName1=Report Board Stack
+OutputType1=CompositeDrill
+OutputName1=Composite Drill Drawing
 OutputDocumentPath1=
-OutputVariantName1=
+OutputVariantName1=[No Variations]
 OutputDefault1=0
 PageOptions1=Record=PageOptions|CenterHorizontal=True|CenterVertical=True|PrintScale=1.00|XCorrection=1.00|YCorrection=1.00|PrintKind=1|BorderSize=5000000|LeftOffset=0|BottomOffset=0|Orientation=2|PaperLength=1000|PaperWidth=1000|Scale=100|PaperSource=7|PrintQuality=-3|MediaType=1|DitherType=10|PrintScaleMode=1|PaperKind=A4|PaperIndex=9
-OutputType2=CompositeDrill
-OutputName2=Composite Drill Drawing
+OutputType2=Drill
+OutputName2=Drill Drawing/Guides
 OutputDocumentPath2=
 OutputVariantName2=[No Variations]
 OutputDefault2=0
 PageOptions2=Record=PageOptions|CenterHorizontal=True|CenterVertical=True|PrintScale=1.00|XCorrection=1.00|YCorrection=1.00|PrintKind=1|BorderSize=5000000|LeftOffset=0|BottomOffset=0|Orientation=2|PaperLength=1000|PaperWidth=1000|Scale=100|PaperSource=7|PrintQuality=-3|MediaType=1|DitherType=10|PrintScaleMode=1|PaperKind=A4|PaperIndex=9
-OutputType3=Drill
-OutputName3=Drill Drawing/Guides
+OutputType3=Board Stack Report
+OutputName3=Report Board Stack
 OutputDocumentPath3=
-OutputVariantName3=[No Variations]
+OutputVariantName3=
 OutputDefault3=0
 PageOptions3=Record=PageOptions|CenterHorizontal=True|CenterVertical=True|PrintScale=1.00|XCorrection=1.00|YCorrection=1.00|PrintKind=1|BorderSize=5000000|LeftOffset=0|BottomOffset=0|Orientation=2|PaperLength=1000|PaperWidth=1000|Scale=100|PaperSource=7|PrintQuality=-3|MediaType=1|DitherType=10|PrintScaleMode=1|PaperKind=A4|PaperIndex=9
 OutputType4=Final
@@ -733,47 +853,51 @@ OutputDocumentPath4=
 OutputVariantName4=[No Variations]
 OutputDefault4=0
 PageOptions4=Record=PageOptions|CenterHorizontal=True|CenterVertical=True|PrintScale=1.00|XCorrection=1.00|YCorrection=1.00|PrintKind=1|BorderSize=5000000|LeftOffset=0|BottomOffset=0|Orientation=2|PaperLength=1000|PaperWidth=1000|Scale=100|PaperSource=7|PrintQuality=-3|MediaType=1|DitherType=10|PrintScaleMode=1|PaperKind=A4|PaperIndex=9
-OutputType5=Gerber
-OutputName5=Gerber Files
+OutputType5=Gerber X2
+OutputName5=Gerber X2 Files
 OutputDocumentPath5=
 OutputVariantName5=[No Variations]
 OutputDefault5=0
-OutputType6=Gerber X2
-OutputName6=Gerber X2 Files
+Configuration5_Name1=ForceUpdateSettings
+Configuration5_Item1=False
+Configuration5_Name2=OutputConfigurationParameter1
+Configuration5_Item2=BoardID=TIPSYLME|FileComment= |FileSubject=Autodetect|GenerateDRCRulesFile=False|GenerateReports=True|GerberUnit=Metric|IncludeUnconnectedMidLayerPads=True|MergePadAndRegion=False|MinusApertureTolerance=50|NumberOfDecimals=5|OptimizeChangeLocationCommands=True|OutputFormat=Single|PlotBackDrillingPairs=False|PlotBlindViasPairs=False|PlotBoardProfile=True|PlotBoardProfileFileName= |PlotCounterHolesPairs=False|PlotDrillDrawingPairs=False|PlotDrillGuidePairs=False|PlotMicroViasPairs=False|PlotNPTHPair0_Backdrill=False|PlotNPTHPair0_Checked=True|PlotNPTHPair0_DrillType=Regular|PlotNPTHPair0_FileName= |PlotNPTHPair0_HighLayer=Top Layer|PlotNPTHPair0_LowLayer=Bottom Layer|PlotNPTHPairs=False|PlotPTHPair0_Backdrill=False|PlotPTHPair0_Checked=True|PlotPTHPair0_DrillType=Regular|PlotPTHPair0_FileName= |PlotPTHPair0_HighLayer=Top Layer|PlotPTHPair0_LowLayer=Bottom Layer|PlotPTHPairs=False|PlotViaTypeDrillDrawingPairs=False|PlotViaTypeDrillGuidePairs=False|PlotViaTypeDrillPairs=False|PlotX2.Set=SerializeLayerHash.Version~2,ClassName~TPlotLayerStateArray,16777217~1,16777218~1,16777219~1,16842751~1,16973830~1,16973831~1,16973834~1,16973835~1,16973832~1,16973833~1|PlusApertureTolerance=50|Record=GerberX2View|Sorted=False|UncheckPlotDrillDrawingPair0_Backdrill=False|UncheckPlotDrillDrawingPair0_Checked=False|UncheckPlotDrillDrawingPair0_DrillType=Regular|UncheckPlotDrillDrawingPair0_FileName= |UncheckPlotDrillDrawingPair0_HighLayer=Bottom Layer|UncheckPlotDrillDrawingPair0_LowLayer=Top Layer|UncheckPlotDrillGuidePair0_Backdrill=False|UncheckPlotDrillGuidePair0_Checked=False|UncheckPlotDrillGuidePair0_DrillType=Regular|UncheckPlotDrillGuidePair0_FileName= |UncheckPlotDrillGuidePair0_HighLayer=Bottom Layer|UncheckPlotDrillGuidePair0_LowLayer=Top Layer|DocumentPath=C:\Users\czazaj\Desktop\wszystko\projekty\lethe\hardware\Lethe\Lethe.PcbDoc
+OutputType6=ODB
+OutputName6=ODB++ Files
 OutputDocumentPath6=
 OutputVariantName6=[No Variations]
 OutputDefault6=0
-OutputType7=IPC2581
-OutputName7=IPC-2581 Files
+OutputType7=Mask
+OutputName7=Solder/Paste Mask Prints
 OutputDocumentPath7=
 OutputVariantName7=[No Variations]
 OutputDefault7=0
-OutputType8=Mask
-OutputName8=Solder/Paste Mask Prints
+PageOptions7=Record=PageOptions|CenterHorizontal=True|CenterVertical=True|PrintScale=1.00|XCorrection=1.00|YCorrection=1.00|PrintKind=1|BorderSize=5000000|LeftOffset=0|BottomOffset=0|Orientation=2|PaperLength=1000|PaperWidth=1000|Scale=100|PaperSource=7|PrintQuality=-3|MediaType=1|DitherType=10|PrintScaleMode=1|PaperKind=A4|PaperIndex=9
+OutputType8=NC Drill
+OutputName8=NC Drill Files
 OutputDocumentPath8=
-OutputVariantName8=[No Variations]
+OutputVariantName8=
 OutputDefault8=0
-PageOptions8=Record=PageOptions|CenterHorizontal=True|CenterVertical=True|PrintScale=1.00|XCorrection=1.00|YCorrection=1.00|PrintKind=1|BorderSize=5000000|LeftOffset=0|BottomOffset=0|Orientation=2|PaperLength=1000|PaperWidth=1000|Scale=100|PaperSource=7|PrintQuality=-3|MediaType=1|DitherType=10|PrintScaleMode=1|PaperKind=A4|PaperIndex=9
-OutputType9=NC Drill
-OutputName9=NC Drill Files
+OutputType9=IPC2581
+OutputName9=IPC-2581 Files
 OutputDocumentPath9=
-OutputVariantName9=
+OutputVariantName9=[No Variations]
 OutputDefault9=0
-OutputType10=ODB
-OutputName10=ODB++ Files
+OutputType10=Plane
+OutputName10=Power-Plane Prints
 OutputDocumentPath10=
 OutputVariantName10=[No Variations]
 OutputDefault10=0
-OutputType11=Plane
-OutputName11=Power-Plane Prints
+PageOptions10=Record=PageOptions|CenterHorizontal=True|CenterVertical=True|PrintScale=1.00|XCorrection=1.00|YCorrection=1.00|PrintKind=1|BorderSize=5000000|LeftOffset=0|BottomOffset=0|Orientation=2|PaperLength=1000|PaperWidth=1000|Scale=100|PaperSource=7|PrintQuality=-3|MediaType=1|DitherType=10|PrintScaleMode=1|PaperKind=A4|PaperIndex=9
+OutputType11=Test Points
+OutputName11=Test Point Report
 OutputDocumentPath11=
-OutputVariantName11=[No Variations]
+OutputVariantName11=
 OutputDefault11=0
-PageOptions11=Record=PageOptions|CenterHorizontal=True|CenterVertical=True|PrintScale=1.00|XCorrection=1.00|YCorrection=1.00|PrintKind=1|BorderSize=5000000|LeftOffset=0|BottomOffset=0|Orientation=2|PaperLength=1000|PaperWidth=1000|Scale=100|PaperSource=7|PrintQuality=-3|MediaType=1|DitherType=10|PrintScaleMode=1|PaperKind=A4|PaperIndex=9
-OutputType12=Test Points
-OutputName12=Test Point Report
+OutputType12=Gerber
+OutputName12=Gerber Files
 OutputDocumentPath12=
-OutputVariantName12=
+OutputVariantName12=[No Variations]
 OutputDefault12=0
 
 [OutputGroup6]
@@ -787,6 +911,22 @@ OutputDocumentPath1=
 OutputVariantName1=[No Variations]
 OutputDefault1=0
 PageOptions1=Record=PageOptions|CenterHorizontal=True|CenterVertical=True|PrintScale=1.00|XCorrection=1.00|YCorrection=1.00|PrintKind=1|BorderSize=5000000|LeftOffset=0|BottomOffset=0|Orientation=2|PaperLength=1000|PaperWidth=1000|Scale=100|PaperSource=7|PrintQuality=-3|MediaType=1|DitherType=10|PrintScaleMode=1|PaperKind=A4|PaperIndex=9
+Configuration1_Name1=ColumnNameFormat
+Configuration1_Item1=CaptionAsName
+Configuration1_Name2=ForceUpdateSettings
+Configuration1_Item2=False
+Configuration1_Name3=General
+Configuration1_Item3=OpenExported=False|AddToProject=False|ReportBOMViolationsInMessages=False|ForceFit=False|NotFitted=False|Database=False|DatabasePriority=False|IncludePcbData=False|IncludeVaultData=False|IncludeCloudData=False|IncludeDocumentData=False|IncludeAlternatives=True|ShowExportOptions=True|TemplateFilename=|TemplateVaultGuid=|TemplateItemGuid=|TemplateRevisionGuid=|BatchMode=3|FormWidth=1200|FormHeight=710|SupplierProdQty=1|SupplierAutoQty=True|SupplierUseCachedPricing=False|SupplierCurrency=USD|SolutionsPerItem=1|SuppliersPerSolution=1|ViewType=0|BomSetName=
+Configuration1_Name4=GroupOrder
+Configuration1_Item4=
+Configuration1_Name5=VisibleOrder
+Configuration1_Item5=Line #=52|Comment=120|Description=220|Designator=120|Revision ID=78|Revision State=102|Revision Status=97|Quantity=65|Manufacturer 1=99|Manufacturer Part Number 1=166|Manufacturer Lifecycle 1=142|Supplier 1=72|Supplier Part Number 1=138|Supplier Unit Price 1=122|Supplier Subtotal 1=116
+Configuration1_Name6=VisibleOrder_Base
+Configuration1_Item6=Line #=52|Comment=120|Description=220|Designator=120|Revision ID=78|Revision State=102|Revision Status=97|Quantity=65|Manufacturer 1=99|Manufacturer Part Number 1=166|Manufacturer Lifecycle 1=142|Supplier 1=72|Supplier Part Number 1=138|Supplier Unit Price 1=122|Supplier Subtotal 1=116
+Configuration1_Name7=VisibleOrder_Consolidated
+Configuration1_Item7=Line #=100|Comment=100|Description=100|Designator=100|Revision ID=100|Revision State=100|Revision Status=100|Quantity=100|Manufacturer 1=99|Manufacturer Part Number 1=166|Manufacturer Lifecycle 1=142|Supplier 1=72|Supplier Part Number 1=138|Supplier Unit Price 1=122|Supplier Subtotal 1=116|Quantity@Lethe_V1/Agata=100|Price@Lethe_V1/Agata=100
+Configuration1_Name8=VisibleOrder_Flat
+Configuration1_Item8=Line #=100|Comment=100|Description=100|Designator=100|Revision ID=100|Revision State=100|Revision Status=100|Manufacturer 1=99|Manufacturer Part Number 1=166|Manufacturer Lifecycle 1=142|Supplier 1=72|Supplier Part Number 1=138|Supplier Unit Price 1=122|Supplier Subtotal 1=116
 OutputType2=BOM_ReportCompare
 OutputName2=BOM Compare
 OutputDocumentPath2=
@@ -1604,7 +1744,7 @@ Net146=NetName=CH2_WHITE_LED_AB|NetColor=$006EFF6E
 Net147=NetName=CH2_WHITE_LED_C|NetColor=$0000BE00
 Net148=NetName=CH2_WHITE_LED_CA|NetColor=$0000BE00
 Net149=NetName=CH2_WHITE_LED_CB|NetColor=$006EFF6E
-Net150=NetName=EN|NetColor=$00BE35AB
+Net150=NetName=EN|NetColor=clYellow
 Net151=NetName=EN_+24V_A|NetColor=$00BE35AB
 Net152=NetName=EN_+24V_B|NetColor=$00BE35AB
 Net153=NetName=EN_230V|NetColor=$00BE35AB
@@ -1621,7 +1761,7 @@ Net163=NetName=EN_5V|NetColor=$00BE35AB
 Net164=NetName=EN_5V_A|NetColor=$00BE35AB
 Net165=NetName=EN_5V_B|NetColor=$00BE35AB
 Net166=NetName=EN_mist|NetColor=$00BE35AB
-Net167=NetName=EN_pump1|NetColor=$00BE35AB
+Net167=NetName=EN_pump1|NetColor=clYellow
 Net168=NetName=EN_pump2|NetColor=$00BE35AB
 Net169=NetName=ENA|NetColor=$00BE35AB
 Net170=NetName=ENB|NetColor=$00BE35AB
@@ -2049,7 +2189,7 @@ Net591=NetName=NetR2U_1|NetColor=clYellow
 Net592=NetName=NetR2V_1|NetColor=clYellow
 Net593=NetName=NetR2W_1|NetColor=clYellow
 Net594=NetName=NetR2X_1|NetColor=clYellow
-Net595=NetName=NetR3_1|NetColor=$00BE35AB
+Net595=NetName=NetR3_1|NetColor=clYellow
 Net596=NetName=NetR33_1|NetColor=$00BE35AB
 Net597=NetName=NetR34_1|NetColor=$00FF6EFF
 Net598=NetName=NetR35_1|NetColor=$00FF6EFF
@@ -2072,110 +2212,111 @@ Net614=NetName=NetR3R_1|NetColor=$00FF6EFF
 Net615=NetName=NetR3S_1|NetColor=$00BE35AB
 Net616=NetName=NetR3T_1|NetColor=$00BE35AB
 Net617=NetName=NetR3U_1|NetColor=$00BE35AB
-Net618=NetName=NetR40_1|NetColor=$00FF6EFF
-Net619=NetName=NetR43_1|NetColor=$00FF6EFF
-Net620=NetName=NetR44_1|NetColor=$00FF6EFF
-Net621=NetName=NetR5_1|NetColor=$000083FD
-Net622=NetName=NetR6_1|NetColor=$000083FD
-Net623=NetName=NetR63_1|NetColor=$006E6EFF
-Net624=NetName=NetR64_2|NetColor=clBlack
-Net625=NetName=NetR65_1|NetColor=$006E6EFF
-Net626=NetName=NetR66_1|NetColor=$006E6EFF
-Net627=NetName=NetR67_1|NetColor=$006E6EFF
-Net628=NetName=NetR68_1|NetColor=$006E6EFF
-Net629=NetName=NetR69_2|NetColor=$006E6EFF
-Net630=NetName=NetR7_1|NetColor=$000083FD
-Net631=NetName=NetX?_3|NetColor=$00FF6E6E
-Net632=NetName=OLED_SCL|NetColor=$00FF6EFF
-Net633=NetName=OLED_SDA|NetColor=$00FF6EFF
-Net634=NetName=PCB_NTC|NetColor=$000083FD
-Net635=NetName=Q_DRAIN|NetColor=$006E6EFF
-Net636=NetName=Q_DRAINA|NetColor=$00FFFF6E
-Net637=NetName=Q_DRAINB|NetColor=$00FFFF6E
-Net638=NetName=Q_DRAINC|NetColor=$00FFFF6E
-Net639=NetName=Q_DRAIND|NetColor=$00FFFF6E
-Net640=NetName=Q_DRAINE|NetColor=$00FFFF6E
-Net641=NetName=Q_DRAINF|NetColor=$00FFFF6E
-Net642=NetName=Q_DRAING|NetColor=$00FFFF6E
-Net643=NetName=Q_DRAINL|NetColor=$006E6EFF
-Net644=NetName=Q_DRAINM|NetColor=$006E6EFF
-Net645=NetName=Q_GATE|NetColor=$00FFFF6E
-Net646=NetName=Q_GATEA|NetColor=$00FFFF6E
-Net647=NetName=Q_GATEB|NetColor=$00FFFF6E
-Net648=NetName=Q_GATEC|NetColor=$00FFFF6E
-Net649=NetName=Q_GATED|NetColor=$00FFFF6E
-Net650=NetName=Q_GATEE|NetColor=$00FFFF6E
-Net651=NetName=Q_GATEF|NetColor=$00FFFF6E
-Net652=NetName=Q_GATEG|NetColor=$00FFFF6E
-Net653=NetName=RED_LED_PWM|NetColor=clYellow
-Net654=NetName=RED_LED_PWMA|NetColor=clYellow
-Net655=NetName=RED_LED_PWMB|NetColor=clYellow
-Net656=NetName=RGB_B|NetColor=$00FF6EFF
-Net657=NetName=RGB_B_C|NetColor=$00FF6EFF
-Net658=NetName=RGB_B_GND|NetColor=$00FF6EFF
-Net659=NetName=RGB_G|NetColor=$00FF6EFF
-Net660=NetName=RGB_G_C|NetColor=$00FF6EFF
-Net661=NetName=RGB_G_GND|NetColor=$00FF6EFF
-Net662=NetName=RGB_R|NetColor=$00FF6EFF
-Net663=NetName=RGB_R_C|NetColor=$00FF6EFF
-Net664=NetName=RGB_R_GND|NetColor=$00FF6EFF
-Net665=NetName=servo_1|NetColor=$0000DEB0
-Net666=NetName=servo_2|NetColor=$0000DEB0
-Net667=NetName=SHT41_TERR_SCL|NetColor=$00FFFF6E
-Net668=NetName=SHT41_TERR_SDA|NetColor=$00FFFF6E
-Net669=NetName=SPARE1_LED_PWM|NetColor=clYellow
-Net670=NetName=SPARE1_LED_PWMA|NetColor=clYellow
-Net671=NetName=SPARE1_LED_PWMB|NetColor=clYellow
-Net672=NetName=SPARE2_LED_PWM|NetColor=clYellow
-Net673=NetName=SPARE2_LED_PWMA|NetColor=clYellow
-Net674=NetName=SPARE2_LED_PWMB|NetColor=clYellow
-Net675=NetName=SPI1_MISO|NetColor=$00FFFF6E
-Net676=NetName=SPI1_MOSI|NetColor=$00FFFF6E
-Net677=NetName=SPI1_SCK|NetColor=$00FFFF6E
-Net678=NetName=SWDCLK|NetColor=$00FF6E6E
-Net679=NetName=SWDIO|NetColor=$00FF6E6E
-Net680=NetName=UART_RX|NetColor=$00FFFF6E
-Net681=NetName=UART_TX|NetColor=$00FFFF6E
-Net682=NetName=USART_RX|NetColor=$00FFFF6E
-Net683=NetName=USART_TX|NetColor=$00FFFF6E
-Net684=NetName=USART1_RX|NetColor=$0089007D
-Net685=NetName=USART1_TX|NetColor=$0089007D
-Net686=NetName=USART2_RX|NetColor=$0089007D
-Net687=NetName=USART2_TX|NetColor=$0089007D
-Net688=NetName=USER_POT|NetColor=$00BE35AB
-Net689=NetName=Vin|NetColor=$006E6EFF
-Net690=NetName=VinA|NetColor=$006E6EFF
-Net691=NetName=VinB|NetColor=$006E6EFF
-Net692=NetName=Vset|NetColor=clYellow
-Net693=NetName=VsetA|NetColor=clYellow
-Net694=NetName=VsetB|NetColor=clYellow
-Net695=NetName=VsetC|NetColor=clYellow
-Net696=NetName=VsetD|NetColor=clYellow
-Net697=NetName=VsetE|NetColor=clYellow
-Net698=NetName=VsetF|NetColor=clYellow
-Net699=NetName=VsetG|NetColor=clYellow
-Net700=NetName=VsetH|NetColor=clYellow
-Net701=NetName=VsetI|NetColor=clYellow
-Net702=NetName=VsetJ|NetColor=clYellow
-Net703=NetName=VsetK|NetColor=clYellow
-Net704=NetName=VsetL|NetColor=clYellow
-Net705=NetName=VsetM|NetColor=clYellow
-Net706=NetName=VsetN|NetColor=clYellow
-Net707=NetName=VsetO|NetColor=clYellow
-Net708=NetName=VsetP|NetColor=clYellow
-Net709=NetName=VsetQ|NetColor=clYellow
-Net710=NetName=VsetR|NetColor=clYellow
-Net711=NetName=VsetS|NetColor=clYellow
-Net712=NetName=VsetT|NetColor=clYellow
-Net713=NetName=VsetU|NetColor=clYellow
-Net714=NetName=VsetV|NetColor=clYellow
-Net715=NetName=VsetW|NetColor=clYellow
-Net716=NetName=VsetX|NetColor=clYellow
-Net717=NetName=water_level_sensor1|NetColor=$00BE35AB
-Net718=NetName=water_level_sensor2|NetColor=$00BE35AB
-Net719=NetName=WHITE_LED_PWM|NetColor=clYellow
-Net720=NetName=WHITE_LED_PWMA|NetColor=clYellow
-Net721=NetName=WHITE_LED_PWMB|NetColor=clYellow
+Net618=NetName=NetR3V_1|NetColor=clYellow
+Net619=NetName=NetR40_1|NetColor=$00FF6EFF
+Net620=NetName=NetR43_1|NetColor=$00FF6EFF
+Net621=NetName=NetR44_1|NetColor=$00FF6EFF
+Net622=NetName=NetR5_1|NetColor=$000083FD
+Net623=NetName=NetR6_1|NetColor=$000083FD
+Net624=NetName=NetR63_1|NetColor=$006E6EFF
+Net625=NetName=NetR64_2|NetColor=clBlack
+Net626=NetName=NetR65_1|NetColor=$006E6EFF
+Net627=NetName=NetR66_1|NetColor=$006E6EFF
+Net628=NetName=NetR67_1|NetColor=$006E6EFF
+Net629=NetName=NetR68_1|NetColor=$006E6EFF
+Net630=NetName=NetR69_2|NetColor=$006E6EFF
+Net631=NetName=NetR7_1|NetColor=$000083FD
+Net632=NetName=NetX?_3|NetColor=$00FF6E6E
+Net633=NetName=OLED_SCL|NetColor=$00FF6EFF
+Net634=NetName=OLED_SDA|NetColor=$00FF6EFF
+Net635=NetName=PCB_NTC|NetColor=$000083FD
+Net636=NetName=Q_DRAIN|NetColor=$006E6EFF
+Net637=NetName=Q_DRAINA|NetColor=$00FFFF6E
+Net638=NetName=Q_DRAINB|NetColor=$00FFFF6E
+Net639=NetName=Q_DRAINC|NetColor=$00FFFF6E
+Net640=NetName=Q_DRAIND|NetColor=$00FFFF6E
+Net641=NetName=Q_DRAINE|NetColor=$00FFFF6E
+Net642=NetName=Q_DRAINF|NetColor=$00FFFF6E
+Net643=NetName=Q_DRAING|NetColor=$00FFFF6E
+Net644=NetName=Q_DRAINL|NetColor=$006E6EFF
+Net645=NetName=Q_DRAINM|NetColor=$006E6EFF
+Net646=NetName=Q_GATE|NetColor=$00FFFF6E
+Net647=NetName=Q_GATEA|NetColor=$00FFFF6E
+Net648=NetName=Q_GATEB|NetColor=$00FFFF6E
+Net649=NetName=Q_GATEC|NetColor=$00FFFF6E
+Net650=NetName=Q_GATED|NetColor=$00FFFF6E
+Net651=NetName=Q_GATEE|NetColor=$00FFFF6E
+Net652=NetName=Q_GATEF|NetColor=$00FFFF6E
+Net653=NetName=Q_GATEG|NetColor=$00FFFF6E
+Net654=NetName=RED_LED_PWM|NetColor=clYellow
+Net655=NetName=RED_LED_PWMA|NetColor=clYellow
+Net656=NetName=RED_LED_PWMB|NetColor=clYellow
+Net657=NetName=RGB_B|NetColor=$00FF6EFF
+Net658=NetName=RGB_B_C|NetColor=$00FF6EFF
+Net659=NetName=RGB_B_GND|NetColor=$00FF6EFF
+Net660=NetName=RGB_G|NetColor=$00FF6EFF
+Net661=NetName=RGB_G_C|NetColor=$00FF6EFF
+Net662=NetName=RGB_G_GND|NetColor=$00FF6EFF
+Net663=NetName=RGB_R|NetColor=$00FF6EFF
+Net664=NetName=RGB_R_C|NetColor=$00FF6EFF
+Net665=NetName=RGB_R_GND|NetColor=$00FF6EFF
+Net666=NetName=servo_1|NetColor=$0000DEB0
+Net667=NetName=servo_2|NetColor=$0000DEB0
+Net668=NetName=SHT41_TERR_SCL|NetColor=$00FFFF6E
+Net669=NetName=SHT41_TERR_SDA|NetColor=$00FFFF6E
+Net670=NetName=SPARE1_LED_PWM|NetColor=clYellow
+Net671=NetName=SPARE1_LED_PWMA|NetColor=clYellow
+Net672=NetName=SPARE1_LED_PWMB|NetColor=clYellow
+Net673=NetName=SPARE2_LED_PWM|NetColor=clYellow
+Net674=NetName=SPARE2_LED_PWMA|NetColor=clYellow
+Net675=NetName=SPARE2_LED_PWMB|NetColor=clYellow
+Net676=NetName=SPI1_MISO|NetColor=$00FFFF6E
+Net677=NetName=SPI1_MOSI|NetColor=$00FFFF6E
+Net678=NetName=SPI1_SCK|NetColor=$00FFFF6E
+Net679=NetName=SWDCLK|NetColor=$00FF6E6E
+Net680=NetName=SWDIO|NetColor=$00FF6E6E
+Net681=NetName=UART_RX|NetColor=$00FFFF6E
+Net682=NetName=UART_TX|NetColor=$00FFFF6E
+Net683=NetName=USART_RX|NetColor=$00FFFF6E
+Net684=NetName=USART_TX|NetColor=$00FFFF6E
+Net685=NetName=USART1_RX|NetColor=$0089007D
+Net686=NetName=USART1_TX|NetColor=$0089007D
+Net687=NetName=USART2_RX|NetColor=$0089007D
+Net688=NetName=USART2_TX|NetColor=$0089007D
+Net689=NetName=USER_POT|NetColor=$00BE35AB
+Net690=NetName=Vin|NetColor=$006E6EFF
+Net691=NetName=VinA|NetColor=$006E6EFF
+Net692=NetName=VinB|NetColor=$006E6EFF
+Net693=NetName=Vset|NetColor=clYellow
+Net694=NetName=VsetA|NetColor=clYellow
+Net695=NetName=VsetB|NetColor=clYellow
+Net696=NetName=VsetC|NetColor=clYellow
+Net697=NetName=VsetD|NetColor=clYellow
+Net698=NetName=VsetE|NetColor=clYellow
+Net699=NetName=VsetF|NetColor=clYellow
+Net700=NetName=VsetG|NetColor=clYellow
+Net701=NetName=VsetH|NetColor=clYellow
+Net702=NetName=VsetI|NetColor=clYellow
+Net703=NetName=VsetJ|NetColor=clYellow
+Net704=NetName=VsetK|NetColor=clYellow
+Net705=NetName=VsetL|NetColor=clYellow
+Net706=NetName=VsetM|NetColor=clYellow
+Net707=NetName=VsetN|NetColor=clYellow
+Net708=NetName=VsetO|NetColor=clYellow
+Net709=NetName=VsetP|NetColor=clYellow
+Net710=NetName=VsetQ|NetColor=clYellow
+Net711=NetName=VsetR|NetColor=clYellow
+Net712=NetName=VsetS|NetColor=clYellow
+Net713=NetName=VsetT|NetColor=clYellow
+Net714=NetName=VsetU|NetColor=clYellow
+Net715=NetName=VsetV|NetColor=clYellow
+Net716=NetName=VsetW|NetColor=clYellow
+Net717=NetName=VsetX|NetColor=clYellow
+Net718=NetName=water_level_sensor1|NetColor=$00BE35AB
+Net719=NetName=water_level_sensor2|NetColor=$00BE35AB
+Net720=NetName=WHITE_LED_PWM|NetColor=clYellow
+Net721=NetName=WHITE_LED_PWMA|NetColor=clYellow
+Net722=NetName=WHITE_LED_PWMB|NetColor=clYellow
 
 [Comparison Options]
 ComparisonOptions0=Kind=Net|MinPercent=75|MinMatch=3|ShowMatch=0|UseName=-1|InclAllRules=0
