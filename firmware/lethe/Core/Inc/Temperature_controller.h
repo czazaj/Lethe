@@ -4,6 +4,7 @@
 #include "main.h"
 #include <stdint.h>
 
+
 /* ============================================================
  * TEMPERATURE SENSOR DEFINITIONS
  * ============================================================ */
@@ -14,6 +15,7 @@ typedef enum
     TEMPERATURE_SENSOR_LAMP2,
     TEMPERATURE_SENSOR_PCB,
     TEMPERATURE_SENSOR_COUNT
+
 } Temperature_Sensor_t;
 
 
@@ -28,6 +30,7 @@ typedef enum
     FAN_LAMP2,
     FAN_TERRARIUM,
     FAN_COUNT
+
 } Fan_Channel_t;
 
 
@@ -56,6 +59,9 @@ void Temperature_Controller_Init(void);
  * The NTC temperatures are calculated from the ADC DMA values.
  *
  * SHT41A is intentionally not used yet.
+ *
+ * This function is intended to be called periodically from
+ * the FreeRTOS temperature task.
  */
 void Temperature_Controller_Update(void);
 
@@ -87,7 +93,9 @@ int16_t Temperature_Controller_GetTemperature(
  * Convenience functions.
  */
 int16_t Temperature_Controller_GetLamp1Temperature(void);
+
 int16_t Temperature_Controller_GetLamp2Temperature(void);
+
 int16_t Temperature_Controller_GetPCBTemperature(void);
 
 
@@ -138,7 +146,6 @@ void Temperature_Controller_SetDefaultFanPWM(void);
  * DO NOT call them yet because the SHT41A circuitry is not
  * currently ready.
  */
-
 HAL_StatusTypeDef Temperature_Controller_SHT41_Init(void);
 
 HAL_StatusTypeDef Temperature_Controller_SHT41_Read(

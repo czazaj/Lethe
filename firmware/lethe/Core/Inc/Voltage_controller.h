@@ -4,6 +4,7 @@
 #include "main.h"
 
 /* Monitored voltage rails */
+
 typedef enum
 {
     VOLTAGE_RAIL_3V3 = 0,
@@ -15,10 +16,12 @@ typedef enum
     VOLTAGE_RAIL_24V_E,
     VOLTAGE_RAIL_12V_F,
     VOLTAGE_RAIL_COUNT
+
 } Voltage_Rail_t;
 
 
 /* Output connectors */
+
 typedef enum
 {
     VOLTAGE_CONNECTOR_24V_A = 0,
@@ -27,16 +30,13 @@ typedef enum
     VOLTAGE_CONNECTOR_24V_D,
     VOLTAGE_CONNECTOR_24V_E,
     VOLTAGE_CONNECTOR_12V_F,
-
     VOLTAGE_CONNECTOR_3V3_A,
     VOLTAGE_CONNECTOR_3V3_B,
-
     VOLTAGE_CONNECTOR_5V_A,
     VOLTAGE_CONNECTOR_5V_B,
-
     VOLTAGE_CONNECTOR_230V,
-
     VOLTAGE_CONNECTOR_COUNT
+
 } Voltage_Connector_t;
 
 
@@ -51,7 +51,10 @@ void Voltage_Controller_Init(void);
 
 
 /*
- * Call periodically from the main loop.
+ * Execute one voltage-monitoring update.
+ *
+ * This function should be called periodically
+ * from the FreeRTOS voltage task.
  */
 void Voltage_Controller_Update(void);
 
@@ -108,4 +111,4 @@ uint8_t Voltage_Controller_HasFault(void);
  */
 uint8_t Voltage_Controller_IsStarting(void);
 
-#endif
+#endif /* VOLTAGE_CONTROLLER_H */

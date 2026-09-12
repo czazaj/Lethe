@@ -87,8 +87,8 @@ void Error_Handler(void);
 #define MONITOR_24V_F_GPIO_Port GPIOC
 #define MONITOR_SPARE_Pin GPIO_PIN_0
 #define MONITOR_SPARE_GPIO_Port GPIOB
-#define EN_PUMP1_Pin GPIO_PIN_1
-#define EN_PUMP1_GPIO_Port GPIOB
+#define EN_sprinklers_Pin GPIO_PIN_1
+#define EN_sprinklers_GPIO_Port GPIOB
 #define EN_MIST_Pin GPIO_PIN_2
 #define EN_MIST_GPIO_Port GPIOB
 #define BUTTON1_Pin GPIO_PIN_7
@@ -157,8 +157,8 @@ void Error_Handler(void);
 #define EN_5V_GPIO_Port GPIOC
 #define EN_3V3_Pin GPIO_PIN_12
 #define EN_3V3_GPIO_Port GPIOC
-#define EN_PUMP2_Pin GPIO_PIN_0
-#define EN_PUMP2_GPIO_Port GPIOD
+#define EN_waterfall_Pin GPIO_PIN_0
+#define EN_waterfall_GPIO_Port GPIOD
 #define EN_3V3_A_Pin GPIO_PIN_1
 #define EN_3V3_A_GPIO_Port GPIOD
 #define EN_3V3_B_Pin GPIO_PIN_2

@@ -23,11 +23,11 @@ typedef enum
     ADC_CH_24V_E,
     ADC_CH_12V_F,
     ADC_CH_SPARE
+
 } ADC_Channel_t;
 
 
 void ADC_Controller_Init(void);
-void ADC_Controller_Update(void);
 
 uint16_t ADC_Controller_GetValue(ADC_Channel_t channel);
 

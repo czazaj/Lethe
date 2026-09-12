@@ -1,5 +1,4 @@
 #include "Voltage_controller.h"
-#include "User_interface.h"
 #include "ADC.h"
 
 /* ============================================================
@@ -13,6 +12,7 @@
  * 0 = normal protection operation.
  *
  * In debug mode:
+ *
  *   3V3      -> forced ON
  *   5V       -> forced ON
  *   24V      -> forced ON
@@ -129,6 +129,7 @@ typedef struct
 {
     GPIO_TypeDef *port;
     uint16_t pin;
+
 } Voltage_GPIO_t;
 
 
@@ -247,7 +248,6 @@ static void Voltage_Controller_FaultShutdown(
      * We still remember the fault so the UI/debugging code can
      * know that a fault condition exists.
      */
-
     rail_fault[rail] = 1;
     fault_timer_active[rail] = 0;
 
@@ -266,11 +266,6 @@ static void Voltage_Controller_FaultShutdown(
 
     rail_fault[rail] = 1;
     fault_timer_active[rail] = 0;
-
-    /*
-     * Show fault using RGB LED.
-     */
-    UI_RGB_SetColor(100, 0, 0);
 
 #endif
 }
@@ -352,11 +347,8 @@ void Voltage_Controller_Init(void)
     for (i = 0; i < VOLTAGE_RAIL_COUNT; i++)
     {
         measured_voltage[i] = 0;
-
         fault_start_time[i] = 0;
-
         fault_timer_active[i] = 0;
-
         rail_fault[i] = 0;
     }
 
@@ -431,7 +423,6 @@ void Voltage_Controller_Init(void)
      * Start capacitor charging period.
      */
     startup_time = HAL_GetTick();
-
     startup_active = 1;
 }
 
@@ -547,9 +538,7 @@ HAL_StatusTypeDef Voltage_Controller_ReEnableRail(
      * Clear previous fault.
      */
     rail_fault[rail] = 0;
-
     fault_timer_active[rail] = 0;
-
     fault_start_time[rail] = 0;
 
 
@@ -676,6 +665,7 @@ void Voltage_Controller_Update(void)
             );
 
 #endif
+
             return;
         }
 
@@ -697,42 +687,35 @@ void Voltage_Controller_Update(void)
             ADC_Controller_GetValue(ADC_CH_3V3)
         );
 
-
     measured_voltage[VOLTAGE_RAIL_5V] =
         Voltage_Controller_ADCToMillivolts(
             ADC_Controller_GetValue(ADC_CH_5V)
         );
-
 
     measured_voltage[VOLTAGE_RAIL_24V_MAIN] =
         Voltage_Controller_ADCToMillivolts(
             ADC_Controller_GetValue(ADC_CH_24V)
         );
 
-
     measured_voltage[VOLTAGE_RAIL_24V_B] =
         Voltage_Controller_ADCToMillivolts(
             ADC_Controller_GetValue(ADC_CH_24V_B)
         );
-
 
     measured_voltage[VOLTAGE_RAIL_24V_C] =
         Voltage_Controller_ADCToMillivolts(
             ADC_Controller_GetValue(ADC_CH_24V_C)
         );
 
-
     measured_voltage[VOLTAGE_RAIL_24V_D] =
         Voltage_Controller_ADCToMillivolts(
             ADC_Controller_GetValue(ADC_CH_24V_D)
         );
 
-
     measured_voltage[VOLTAGE_RAIL_24V_E] =
         Voltage_Controller_ADCToMillivolts(
             ADC_Controller_GetValue(ADC_CH_24V_E)
         );
-
 
     measured_voltage[VOLTAGE_RAIL_12V_F] =
         Voltage_Controller_ADCToMillivolts(
@@ -866,10 +849,10 @@ void Voltage_Controller_Update(void)
         GPIO_PIN_SET
     );
 
+
     /*
      * These must remain OFF.
      */
-
     HAL_GPIO_WritePin(
         GPIOD,
         GPIO_PIN_8,
@@ -895,7 +878,6 @@ void Voltage_Controller_Update(void)
      *
      * Safety outputs remain OFF.
      */
-
     HAL_GPIO_WritePin(
         GPIOD,
         GPIO_PIN_8,

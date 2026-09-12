@@ -1,0 +1,13 @@
+../Core/Src/Interface.c:46:6:Interface_Init	1
+../Core/Src/Interface.c:84:6:Interface_Update	1
+../Core/Src/Interface.c:95:13:Interface_UpdateButtons	2
+../Core/Src/Interface.c:107:22:Interface_ReadButton	8
+../Core/Src/Interface.c:174:13:Interface_UpdateRGB	3
+../Core/Src/Interface.c:242:13:Interface_DisplayUpdate	6
+../Core/Src/Interface.c:281:13:Interface_DisplayMain	4
+../Core/Src/Interface.c:352:13:Interface_DisplayPCBStatus	10
+../Core/Src/Interface.c:629:13:Interface_DrawVoltage	2
+../Core/Src/Interface.c:669:13:Interface_DisplayPWMStatus	1
+../Core/Src/Interface.c:710:13:Interface_DrawPWMLine	2
+../Core/Src/Interface.c:741:13:Interface_DisplayPWMEdit	5
+../Core/Src/Interface.c:814:13:Interface_DisplaySettings	1

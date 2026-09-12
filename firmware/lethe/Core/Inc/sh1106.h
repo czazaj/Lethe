@@ -4,23 +4,21 @@
 #include "main.h"
 #include "u8g2.h"
 
-
 /*
  * Global display object.
  */
 extern u8g2_t sh1106;
-
 
 /*
  * Initialize SH1106 OLED.
  */
 HAL_StatusTypeDef SH1106_Init(void);
 
-
 /*
  * Basic drawing functions.
  */
 void SH1106_Clear(void);
+
 void SH1106_SendBuffer(void);
 
 void SH1106_SetFont(const uint8_t *font);

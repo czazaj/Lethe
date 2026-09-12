@@ -1,16 +1,15 @@
 #include "Temperature_controller.h"
-
 #include "ADC.h"
 
 #include <stddef.h>
 #include <math.h>
+
 
 /* ============================================================
  * EXTERNAL PERIPHERALS
  * ============================================================ */
 
 extern TIM_HandleTypeDef htim2;
-
 extern I2C_HandleTypeDef hi2c1;
 
 
@@ -60,7 +59,6 @@ extern I2C_HandleTypeDef hi2c1;
  * 3.32 V.
  */
 #define TEMPERATURE_ADC_VREF_MV       3320UL
-
 #define TEMPERATURE_ADC_MAX_VALUE     4095UL
 
 
@@ -87,10 +85,10 @@ extern I2C_HandleTypeDef hi2c1;
 #define FAN_PCB_TIMER                 (&htim2)
 #define FAN_PCB_CHANNEL               TIM_CHANNEL_2
 
-#define FAN_LAMP1_TIMER               (&htim2)
+#define FAN_LAMP1_TIMER              (&htim2)
 #define FAN_LAMP1_CHANNEL             TIM_CHANNEL_1
 
-#define FAN_LAMP2_TIMER               (&htim2)
+#define FAN_LAMP2_TIMER              (&htim2)
 #define FAN_LAMP2_CHANNEL             TIM_CHANNEL_3
 
 #define FAN_TERRARIUM_TIMER           (&htim2)
@@ -124,7 +122,6 @@ extern I2C_HandleTypeDef hi2c1;
  *
  * The sensor is intentionally NOT initialized yet.
  */
-
 #define SHT41_I2C_ADDRESS              (0x44U << 1)
 
 
@@ -238,6 +235,7 @@ void Temperature_Controller_SetFanPWM(
     uint8_t pwm_percent)
 {
     TIM_HandleTypeDef *htim;
+
     uint32_t channel;
     uint32_t arr;
     uint32_t compare;
@@ -443,6 +441,7 @@ static int16_t Temperature_Controller_NTCToTemperature(
          * ADC is effectively at VCC.
          *
          * NTC resistance tends toward infinity.
+         *
          * This corresponds to a very low temperature.
          *
          * Return a sensible error-side value.
@@ -472,7 +471,6 @@ static int16_t Temperature_Controller_NTCToTemperature(
      *     Rntc =
      *         Rpullup * ADC /
      *         (ADCmax - ADC)
-     *
      */
     resistance =
         ((float)TEMPERATURE_NTC_PULLUP_OHM *

@@ -1,0 +1,8 @@
+../Core/Src/Menu.c:24:6:Menu_Init	1
+../Core/Src/Menu.c:42:6:Menu_Update	1
+../Core/Src/Menu.c:48:13:Menu_UpdatePCBStatus	1
+../Core/Src/Menu.c:56:13:Menu_UpdatePWMStatus	1
+../Core/Src/Menu.c:71:6:Menu_HandleButton	38
+../Core/Src/Menu.c:263:16:Menu_GetPWMValue	2
+../Core/Src/Menu.c:273:13:Menu_SetPWMValue	7
+../Core/Src/Menu.c:310:6:Menu_GetView	3

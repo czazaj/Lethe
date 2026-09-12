@@ -47,19 +47,6 @@ void ADC_Controller_Init(void)
 
 
 /**
- * @brief ADC application update.
- *
- * Nothing needs to be done here.
- *
- * ADC + DMA are running completely in hardware.
- */
-void ADC_Controller_Update(void)
-{
-    /* Nothing to do */
-}
-
-
-/**
  * @brief Get the latest ADC value.
  *
  * @param channel ADC channel/rank from ADC_Channel_t.

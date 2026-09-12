@@ -3,6 +3,7 @@
 
 #include "main.h"
 
+
 /*
  * LED channels
  *
@@ -45,6 +46,10 @@ void LED_Init(void);
 
 /*
  * Smooth transitions.
+ *
+ * These functions use the FreeRTOS delay function so that
+ * the calling task is blocked without blocking the entire
+ * MCU.
  */
 void LED_Rise(LED_Channel_t channel,
               uint32_t duration_ms);

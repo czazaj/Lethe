@@ -1,8 +1,7 @@
 #include "SH1106.h"
-
+#include "cmsis_os2.h"
 
 extern I2C_HandleTypeDef hi2c2;
-
 
 /*
  * Most SH1106 128x64 I2C modules use address 0x3C.
@@ -10,7 +9,6 @@ extern I2C_HandleTypeDef hi2c2;
  * STM32 HAL expects the 7-bit address shifted left by 1.
  */
 #define SH1106_I2C_ADDR    (0x3C << 1)
-
 
 u8g2_t sh1106;
 
@@ -32,29 +30,46 @@ static uint8_t SH1106_I2C_Callback(u8x8_t *u8x8,
     switch (msg)
     {
         case U8X8_MSG_BYTE_INIT:
+
             /*
-             * I2C1 is initialized by STM32CubeMX.
+             * I2C2 is initialized by STM32CubeMX.
              */
             break;
 
 
         case U8X8_MSG_BYTE_START_TRANSFER:
+
             buf_idx = 0;
+
             break;
 
 
         case U8X8_MSG_BYTE_SEND:
         {
             uint8_t *data = (uint8_t *)arg_ptr;
+
             while (arg_int--)
             {
-                buffer[buf_idx++] = *data++;
+                /*
+                 * U8g2 should never send more than the
+                 * available buffer size.
+                 */
+                if (buf_idx < sizeof(buffer))
+                {
+                    buffer[buf_idx++] = *data++;
+                }
             }
+
             break;
         }
 
+
         case U8X8_MSG_BYTE_END_TRANSFER:
 
+            /*
+             * Use a finite timeout so a faulty/disconnected
+             * OLED cannot block the UI task indefinitely.
+             */
             if (HAL_I2C_Master_Transmit(&hi2c2,
                                         u8x8_GetI2CAddress(u8x8),
                                         buffer,
@@ -66,7 +81,9 @@ static uint8_t SH1106_I2C_Callback(u8x8_t *u8x8,
 
             break;
 
+
         default:
+
             break;
     }
 
@@ -89,15 +106,28 @@ static uint8_t SH1106_GPIO_Callback(u8x8_t *u8x8,
     switch (msg)
     {
         case U8X8_MSG_GPIO_AND_DELAY_INIT:
+
             break;
 
 
         case U8X8_MSG_DELAY_MILLI:
-            HAL_Delay(arg_int);
+
+            /*
+             * FreeRTOS-compatible delay.
+             *
+             * This suspends only the task that is currently
+             * using the display instead of blocking the CPU.
+             *
+             * This callback must therefore only be used from
+             * task context, not from an ISR.
+             */
+            osDelay(arg_int);
+
             break;
 
 
         case U8X8_MSG_GPIO_RESET:
+
             /*
              * No external OLED reset pin is being used.
              */
@@ -105,6 +135,7 @@ static uint8_t SH1106_GPIO_Callback(u8x8_t *u8x8,
 
 
         default:
+
             break;
     }
 
@@ -126,6 +157,7 @@ HAL_StatusTypeDef SH1106_Init(void)
     );
 
     u8g2_SetI2CAddress(&sh1106, SH1106_I2C_ADDR);
+
     u8g2_InitDisplay(&sh1106);
 
     u8g2_SetPowerSave(&sh1106, 0);

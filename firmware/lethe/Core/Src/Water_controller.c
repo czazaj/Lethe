@@ -135,7 +135,6 @@ void Water_Controller_Init(void)
      * Make sure all water-related outputs are OFF
      * during initialization.
      */
-
     HAL_GPIO_WritePin(
             SPRINKLER_EN_PORT,
             SPRINKLER_EN_PIN,
@@ -324,7 +323,6 @@ void Water_Controller_Sprinklers_On(void)
             SPRINKLER_EN_PIN,
             GPIO_PIN_SET);
 
-
     sprinklers_running = 1;
 }
 
@@ -350,7 +348,6 @@ void Water_Controller_Sprinklers_Off(void)
             SPRINKLER_PWM_CHANNEL,
             0);
 
-
     sprinklers_running = 0;
 }
 
@@ -364,9 +361,9 @@ void Water_Controller_Sprinklers_SetPWM(uint8_t percent)
     /*
      * Limit value to 0-100%.
      */
-    if (percent > 100)
+    if (percent > 100U)
     {
-        percent = 100;
+        percent = 100U;
     }
 
 
@@ -389,7 +386,14 @@ void Water_Controller_Sprinklers_SetPWM(uint8_t percent)
      * 50%  -> approximately half period
      * 100% -> ARR
      */
-    compare = ((period + 1U) * percent) / 100U;
+    if (percent == 100U)
+    {
+        compare = period;
+    }
+    else
+    {
+        compare = ((uint32_t)percent * period) / 100U;
+    }
 
 
     /*
@@ -441,12 +445,10 @@ void Water_Controller_Waterfall_On(void)
      *
      * Therefore there is no water-level safety check here.
      */
-
     HAL_GPIO_WritePin(
             WATERFALL_EN_PORT,
             WATERFALL_EN_PIN,
             GPIO_PIN_SET);
-
 
     waterfall_running = 1;
 }
@@ -458,7 +460,6 @@ void Water_Controller_Waterfall_Off(void)
             WATERFALL_EN_PORT,
             WATERFALL_EN_PIN,
             GPIO_PIN_RESET);
-
 
     waterfall_running = 0;
 }
@@ -490,7 +491,6 @@ void Water_Controller_Mist_On(void)
             MIST_EN_PIN,
             GPIO_PIN_SET);
 
-
     mist_running = 1;
 }
 
@@ -501,7 +501,6 @@ void Water_Controller_Mist_Off(void)
             MIST_EN_PORT,
             MIST_EN_PIN,
             GPIO_PIN_RESET);
-
 
     mist_running = 0;
 }
