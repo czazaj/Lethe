@@ -25,56 +25,71 @@
  */
 #define VOLTAGE_CONTROLLER_DEBUG_MODE    1U
 
-
 /*
  * ADC:
  *
  * 12-bit ADC
  * VDDA = 3.3 V
  */
-#define ADC_REFERENCE_MV               3300U
-#define ADC_MAX_VALUE                  4095U
-
+#define ADC_REFERENCE_MV                 3300U
+#define ADC_MAX_VALUE                    4095U
 
 /*
  * Startup delay.
  */
-#define VOLTAGE_STARTUP_DELAY_MS       10000U
-
+#define VOLTAGE_STARTUP_DELAY_MS        4000U
 
 /*
  * Voltage must remain outside the allowed range for this
  * amount of time before a fault is declared.
  */
-#define VOLTAGE_FAULT_DELAY_MS         500U
+#define VOLTAGE_FAULT_DELAY_MS          500U
 
 
 /*
  * ------------------------------------------------------------
  * 3.3 V MONITOR
  * ------------------------------------------------------------
+ *
+ * These limits are ADC-side voltages.
+ *
+ * 1k / 1k divider:
+ *
+ * 3.3 V rail -> approximately 1.65 V ADC
  */
-#define MONITOR_3V3_LOW_MV             3000U
-#define MONITOR_3V3_HIGH_MV            3600U
+#define MONITOR_3V3_LOW_MV              1450U
+#define MONITOR_3V3_HIGH_MV             1800U
 
 
 /*
  * ------------------------------------------------------------
  * 5 V MONITOR
  * ------------------------------------------------------------
+ *
+ * These limits are ADC-side voltages.
+ *
+ * 1k / 1k divider:
+ *
+ * 5 V rail -> approximately 2.50 V ADC
  */
-#define MONITOR_5V_LOW_MV              2100U
-#define MONITOR_5V_HIGH_MV             2800U
+#define MONITOR_5V_LOW_MV               2100U
+#define MONITOR_5V_HIGH_MV              2800U
 
 
 /*
  * ------------------------------------------------------------
  * 24 V MONITORS
  * ------------------------------------------------------------
+ *
+ * These limits are ADC-side voltages.
+ *
+ * 100k / 10k divider:
+ *
+ * 24 V rail -> approximately 2.18 V ADC
  */
-#define MONITOR_24V_LOW_MV             1818U
-#define MONITOR_24V_NOMINAL_MV         2182U
-#define MONITOR_24V_HIGH_MV            2545U
+#define MONITOR_24V_LOW_MV              1818U
+#define MONITOR_24V_NOMINAL_MV          2182U
+#define MONITOR_24V_HIGH_MV             2545U
 
 
 /*
@@ -82,13 +97,15 @@
  * 12 V MONITOR
  * ------------------------------------------------------------
  *
- * 100k / 15k divider:
+ * 100k / 18k divider:
  *
- * 12 V -> approximately 1.566 V
+ * VADC = VIN * 18k / (100k + 18k)
+ *
+ * 12 V -> approximately 1.83 V ADC
  */
-#define MONITOR_12V_LOW_MV             1304U
-#define MONITOR_12V_NOMINAL_MV         1566U
-#define MONITOR_12V_HIGH_MV            1826U
+#define MONITOR_12V_LOW_MV              1304U
+#define MONITOR_12V_NOMINAL_MV          1826U
+#define MONITOR_12V_HIGH_MV             1950U
 
 
 /* ============================================================
@@ -96,7 +113,22 @@
  * ============================================================ */
 
 /*
- * Latest measured voltage for each monitored rail.
+ * Raw ADC values.
+ *
+ * These contain the original ADC readings from 0...4095.
+ *
+ * They are NOT modified by the voltage conversion.
+ */
+static uint16_t measured_adc[VOLTAGE_RAIL_COUNT];
+
+
+/*
+ * Actual measured rail voltage in millivolts.
+ *
+ * These values are calculated from measured_adc[] using the
+ * appropriate resistor divider.
+ *
+ * These values are used by the UI/display.
  */
 static uint16_t measured_voltage[VOLTAGE_RAIL_COUNT];
 
@@ -138,9 +170,9 @@ typedef struct
  */
 static const Voltage_GPIO_t rail_outputs[VOLTAGE_RAIL_COUNT] =
 {
-    { GPIOC, GPIO_PIN_12 },     /* 3V3    -> EN_3V3 */
-    { GPIOC, GPIO_PIN_11 },     /* 5V     -> EN_5V */
-    { GPIOB, GPIO_PIN_12 },     /* +24V   -> EN_+24V */
+    { GPIOC, GPIO_PIN_12 },     /* 3V3    -> EN_3V3   */
+    { GPIOC, GPIO_PIN_11 },     /* 5V     -> EN_5V    */
+    { GPIOB, GPIO_PIN_12 },     /* +24V   -> EN_24V_A */
     { GPIOB, GPIO_PIN_13 },     /* 24V_B  -> EN_24V_B */
     { GPIOB, GPIO_PIN_14 },     /* 24V_C  -> EN_24V_C */
     { GPIOB, GPIO_PIN_15 },     /* 24V_D  -> EN_24V_D */
@@ -154,13 +186,13 @@ static const Voltage_GPIO_t rail_outputs[VOLTAGE_RAIL_COUNT] =
  */
 static const Voltage_GPIO_t connector_outputs[VOLTAGE_CONNECTOR_COUNT] =
 {
-    { GPIOD, GPIO_PIN_1  },     /* 3V3_A */
-    { GPIOD, GPIO_PIN_2  },     /* 3V3_B */
-    { GPIOD, GPIO_PIN_3  },     /* 5V_A */
-    { GPIOD, GPIO_PIN_4  },     /* 5V_B */
-    { GPIOA, GPIO_PIN_12 },     /* +24V_A */
-    { GPIOB, GPIO_PIN_6  },     /* +24V_B */
-    { GPIOC, GPIO_PIN_10 }      /* 230V */
+    { GPIOD, GPIO_PIN_1  },     /* 3V3_CON_A */
+    { GPIOD, GPIO_PIN_2  },     /* 3V3_CON_B */
+    { GPIOD, GPIO_PIN_3  },     /* 5V_CON_A  */
+    { GPIOD, GPIO_PIN_4  },     /* 5V_CON_B  */
+    { GPIOA, GPIO_PIN_12 },     /* 24V_CON_A */
+    { GPIOB, GPIO_PIN_6  },     /* 24V_CON_B */
+    { GPIOC, GPIO_PIN_10 }      /* 230V_CON   */
 };
 
 
@@ -168,13 +200,88 @@ static const Voltage_GPIO_t connector_outputs[VOLTAGE_CONNECTOR_COUNT] =
  * ADC conversion
  * ============================================================ */
 
-static uint16_t Voltage_Controller_ADCToMillivolts(
-        uint16_t adc_value)
+typedef enum
 {
-    return (uint16_t)(
-        ((uint32_t)adc_value * ADC_REFERENCE_MV)
-        / ADC_MAX_VALUE
-    );
+    VOLTAGE_DIVIDER_3V3_5V,
+    VOLTAGE_DIVIDER_24V,
+    VOLTAGE_DIVIDER_12V
+
+} Voltage_DividerType;
+
+
+/*
+ * Convert raw ADC value into the actual rail voltage.
+ *
+ * IMPORTANT:
+ *
+ * This function does NOT modify the ADC value.
+ *
+ * It creates a separate calculated value in millivolts.
+ */
+static uint16_t Voltage_Controller_ADCToMillivolts(
+        uint16_t adc_value,
+        Voltage_DividerType divider)
+{
+    uint32_t voltage_mv;
+
+    switch (divider)
+    {
+        /*
+         * 1k / 1k divider
+         *
+         * VADC = VIN / 2
+         *
+         * VIN = VADC * 2
+         */
+        case VOLTAGE_DIVIDER_3V3_5V:
+
+            voltage_mv =
+                ((uint32_t)adc_value * ADC_REFERENCE_MV * 2U)
+                / ADC_MAX_VALUE;
+
+            break;
+
+
+        /*
+         * 100k / 10k divider
+         *
+         * VADC = VIN * 10k / 110k
+         *
+         * VIN = VADC * 11
+         */
+        case VOLTAGE_DIVIDER_24V:
+
+            voltage_mv =
+                ((uint32_t)adc_value * ADC_REFERENCE_MV * 11U)
+                / ADC_MAX_VALUE;
+
+            break;
+
+
+        /*
+         * 100k / 18k divider
+         *
+         * VADC = VIN * 18k / 118k
+         *
+         * VIN = VADC * 118 / 18
+         */
+        case VOLTAGE_DIVIDER_12V:
+
+            voltage_mv =
+                ((uint32_t)adc_value * ADC_REFERENCE_MV * 118U)
+                / (ADC_MAX_VALUE * 18U);
+
+            break;
+
+
+        default:
+
+            voltage_mv = 0U;
+
+            break;
+    }
+
+    return (uint16_t)voltage_mv;
 }
 
 
@@ -204,7 +311,7 @@ static uint8_t Voltage_Controller_VoltageIsGood(
             );
 
 
-        case VOLTAGE_RAIL_24V_MAIN:
+        case VOLTAGE_RAIL_24V_A:
         case VOLTAGE_RAIL_24V_B:
         case VOLTAGE_RAIL_24V_C:
         case VOLTAGE_RAIL_24V_D:
@@ -346,7 +453,9 @@ void Voltage_Controller_Init(void)
      */
     for (i = 0; i < VOLTAGE_RAIL_COUNT; i++)
     {
+        measured_adc[i] = 0;
         measured_voltage[i] = 0;
+
         fault_start_time[i] = 0;
         fault_timer_active[i] = 0;
         rail_fault[i] = 0;
@@ -357,7 +466,7 @@ void Voltage_Controller_Init(void)
      * Enable main 24 V rail first.
      */
     Voltage_Controller_SetRail(
-        VOLTAGE_RAIL_24V_MAIN,
+        VOLTAGE_RAIL_24V_A,
         1
     );
 
@@ -498,7 +607,6 @@ HAL_StatusTypeDef Voltage_Controller_SetRail(
         );
     }
 
-
     return HAL_OK;
 }
 
@@ -603,7 +711,6 @@ HAL_StatusTypeDef Voltage_Controller_SetConnector(
         );
     }
 
-
     return HAL_OK;
 }
 
@@ -628,6 +735,7 @@ void Voltage_Controller_Update(void)
     {
         if ((now - startup_time) < VOLTAGE_STARTUP_DELAY_MS)
         {
+
 #if VOLTAGE_CONTROLLER_DEBUG_MODE
 
             /*
@@ -635,7 +743,7 @@ void Voltage_Controller_Update(void)
              * capacitors are charging.
              */
             Voltage_Controller_SetRail(
-                VOLTAGE_RAIL_24V_MAIN,
+                VOLTAGE_RAIL_24V_A,
                 1
             );
 
@@ -675,51 +783,95 @@ void Voltage_Controller_Update(void)
 
     /*
      * ========================================================
-     * Read ADC values through ADC_Controller_GetValue()
+     * Read RAW ADC values
      * ========================================================
      *
      * IMPORTANT:
      *
-     * Do NOT use a local DMA buffer here.
+     * These values remain unchanged.
+     *
+     * measured_adc[] contains the actual 12-bit ADC readings.
+     */
+    measured_adc[VOLTAGE_RAIL_3V3] =
+        ADC_Controller_GetValue(ADC_CH_3V3);
+
+    measured_adc[VOLTAGE_RAIL_5V] =
+        ADC_Controller_GetValue(ADC_CH_5V);
+
+    measured_adc[VOLTAGE_RAIL_24V_A] =
+        ADC_Controller_GetValue(ADC_CH_24V_A);
+
+    measured_adc[VOLTAGE_RAIL_24V_B] =
+        ADC_Controller_GetValue(ADC_CH_24V_B);
+
+    measured_adc[VOLTAGE_RAIL_24V_C] =
+        ADC_Controller_GetValue(ADC_CH_24V_C);
+
+    measured_adc[VOLTAGE_RAIL_24V_D] =
+        ADC_Controller_GetValue(ADC_CH_24V_D);
+
+    measured_adc[VOLTAGE_RAIL_24V_E] =
+        ADC_Controller_GetValue(ADC_CH_24V_E);
+
+    measured_adc[VOLTAGE_RAIL_12V_F] =
+        ADC_Controller_GetValue(ADC_CH_12V_F);
+
+
+    /*
+     * ========================================================
+     * Calculate ACTUAL rail voltages in millivolts
+     * ========================================================
+     *
+     * These values are separate from the raw ADC values.
+     *
+     * measured_voltage[] is used by the UI/display.
      */
     measured_voltage[VOLTAGE_RAIL_3V3] =
         Voltage_Controller_ADCToMillivolts(
-            ADC_Controller_GetValue(ADC_CH_3V3)
+            measured_adc[VOLTAGE_RAIL_3V3],
+            VOLTAGE_DIVIDER_3V3_5V
         );
 
     measured_voltage[VOLTAGE_RAIL_5V] =
         Voltage_Controller_ADCToMillivolts(
-            ADC_Controller_GetValue(ADC_CH_5V)
+            measured_adc[VOLTAGE_RAIL_5V],
+            VOLTAGE_DIVIDER_3V3_5V
         );
 
-    measured_voltage[VOLTAGE_RAIL_24V_MAIN] =
+    measured_voltage[VOLTAGE_RAIL_24V_A] =
         Voltage_Controller_ADCToMillivolts(
-            ADC_Controller_GetValue(ADC_CH_24V)
+            measured_adc[VOLTAGE_RAIL_24V_A],
+            VOLTAGE_DIVIDER_24V
         );
 
     measured_voltage[VOLTAGE_RAIL_24V_B] =
         Voltage_Controller_ADCToMillivolts(
-            ADC_Controller_GetValue(ADC_CH_24V_B)
+            measured_adc[VOLTAGE_RAIL_24V_B],
+            VOLTAGE_DIVIDER_24V
         );
 
     measured_voltage[VOLTAGE_RAIL_24V_C] =
         Voltage_Controller_ADCToMillivolts(
-            ADC_Controller_GetValue(ADC_CH_24V_C)
+            measured_adc[VOLTAGE_RAIL_24V_C],
+            VOLTAGE_DIVIDER_24V
         );
 
     measured_voltage[VOLTAGE_RAIL_24V_D] =
         Voltage_Controller_ADCToMillivolts(
-            ADC_Controller_GetValue(ADC_CH_24V_D)
+            measured_adc[VOLTAGE_RAIL_24V_D],
+            VOLTAGE_DIVIDER_24V
         );
 
     measured_voltage[VOLTAGE_RAIL_24V_E] =
         Voltage_Controller_ADCToMillivolts(
-            ADC_Controller_GetValue(ADC_CH_24V_E)
+            measured_adc[VOLTAGE_RAIL_24V_E],
+            VOLTAGE_DIVIDER_24V
         );
 
     measured_voltage[VOLTAGE_RAIL_12V_F] =
         Voltage_Controller_ADCToMillivolts(
-            ADC_Controller_GetValue(ADC_CH_12V_F)
+            measured_adc[VOLTAGE_RAIL_12V_F],
+            VOLTAGE_DIVIDER_12V
         );
 
 
@@ -727,9 +879,21 @@ void Voltage_Controller_Update(void)
      * ========================================================
      * Check monitored rails
      * ========================================================
+     *
+     * IMPORTANT:
+     *
+     * Protection currently uses the ADC-side voltage limits.
+     * Therefore we calculate the ADC-side voltage directly
+     * from measured_adc[] for the protection check.
+     *
+     * The actual rail voltage in measured_voltage[] is only
+     * used for display/UI.
      */
     for (i = 0; i < VOLTAGE_RAIL_COUNT; i++)
     {
+        uint16_t monitor_voltage_mv;
+
+
         /*
          * 24V_E is intentionally unused.
          */
@@ -758,11 +922,62 @@ void Voltage_Controller_Update(void)
 
 
         /*
+         * Convert the raw ADC value to the voltage that
+         * actually appears at the ADC input.
+         *
+         * This preserves the original protection limits.
+         */
+        switch ((Voltage_Rail_t)i)
+        {
+            case VOLTAGE_RAIL_3V3:
+            case VOLTAGE_RAIL_5V:
+
+                monitor_voltage_mv =
+                    ((uint32_t)measured_adc[i] *
+                     ADC_REFERENCE_MV)
+                    / ADC_MAX_VALUE;
+
+                break;
+
+
+            case VOLTAGE_RAIL_24V_A:
+            case VOLTAGE_RAIL_24V_B:
+            case VOLTAGE_RAIL_24V_C:
+            case VOLTAGE_RAIL_24V_D:
+            case VOLTAGE_RAIL_24V_E:
+
+                monitor_voltage_mv =
+                    ((uint32_t)measured_adc[i] *
+                     ADC_REFERENCE_MV)
+                    / ADC_MAX_VALUE;
+
+                break;
+
+
+            case VOLTAGE_RAIL_12V_F:
+
+                monitor_voltage_mv =
+                    ((uint32_t)measured_adc[i] *
+                     ADC_REFERENCE_MV)
+                    / ADC_MAX_VALUE;
+
+                break;
+
+
+            default:
+
+                monitor_voltage_mv = 0;
+
+                break;
+        }
+
+
+        /*
          * Voltage is healthy.
          */
         if (Voltage_Controller_VoltageIsGood(
                 (Voltage_Rail_t)i,
-                measured_voltage[i]))
+                monitor_voltage_mv))
         {
             fault_timer_active[i] = 0;
             fault_start_time[i] = 0;
@@ -807,12 +1022,7 @@ void Voltage_Controller_Update(void)
      *
      * These are the rails that are supposed to remain ON while
      * debugging.
-     *
-     * This means even if some other part of the controller
-     * accidentally tries to shut them down, this function
-     * restores them every update.
      */
-
     HAL_GPIO_WritePin(
         GPIOC,
         GPIO_PIN_12,
@@ -912,6 +1122,15 @@ uint16_t Voltage_Controller_GetVoltage(
         return 0;
     }
 
+    /*
+     * Return ACTUAL rail voltage in millivolts.
+     *
+     * Example:
+     *
+     * ADC = approximately 2700
+     * ADC-side voltage = approximately 2.18 V
+     * Return value = approximately 21800 mV
+     */
     return measured_voltage[rail];
 }
 
@@ -923,6 +1142,9 @@ uint16_t Voltage_Controller_GetVoltage(
 uint8_t Voltage_Controller_IsHealthy(
         Voltage_Rail_t rail)
 {
+    uint16_t monitor_voltage_mv;
+
+
     if (rail >= VOLTAGE_RAIL_COUNT)
     {
         return 0;
@@ -935,9 +1157,18 @@ uint8_t Voltage_Controller_IsHealthy(
     }
 
 
+    /*
+     * Health checking uses the ADC-side voltage,
+     * because the configured limits are ADC-side limits.
+     */
+    monitor_voltage_mv =
+        ((uint32_t)measured_adc[rail] * ADC_REFERENCE_MV)
+        / ADC_MAX_VALUE;
+
+
     return Voltage_Controller_VoltageIsGood(
         rail,
-        measured_voltage[rail]
+        monitor_voltage_mv
     );
 }
 
@@ -982,3 +1213,4 @@ uint8_t Voltage_Controller_IsStarting(void)
 {
     return startup_active;
 }
+

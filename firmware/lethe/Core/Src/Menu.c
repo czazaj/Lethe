@@ -329,7 +329,7 @@ void Menu_GetView(Menu_View_t *view)
         Voltage_Controller_GetVoltage(VOLTAGE_RAIL_5V);
 
     view->voltage_24v =
-        Voltage_Controller_GetVoltage(VOLTAGE_RAIL_24V_MAIN);
+        Voltage_Controller_GetVoltage(VOLTAGE_RAIL_24V_A);
 
     view->voltage_24v_b =
         Voltage_Controller_GetVoltage(VOLTAGE_RAIL_24V_B);
@@ -353,7 +353,7 @@ void Menu_GetView(Menu_View_t *view)
         Voltage_Controller_IsHealthy(VOLTAGE_RAIL_5V);
 
     view->health_24v =
-        Voltage_Controller_IsHealthy(VOLTAGE_RAIL_24V_MAIN);
+        Voltage_Controller_IsHealthy(VOLTAGE_RAIL_24V_A);
 
     view->health_24v_b =
         Voltage_Controller_IsHealthy(VOLTAGE_RAIL_24V_B);

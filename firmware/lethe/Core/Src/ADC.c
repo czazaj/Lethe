@@ -16,7 +16,7 @@ extern ADC_HandleTypeDef hadc1;
  * [2]  PCB_NTC
  * [3]  monitor_3V3
  * [4]  monitor_5V
- * [5]  monitor_+24V
+ * [5]  monitor_24V_A
  * [6]  monitor_24V_B
  * [7]  monitor_24V_C
  * [8]  monitor_24V_D

@@ -16,7 +16,7 @@ typedef enum
     ADC_CH_PCB_NTC,
     ADC_CH_3V3,
     ADC_CH_5V,
-    ADC_CH_24V,
+    ADC_CH_24V_A,
     ADC_CH_24V_B,
     ADC_CH_24V_C,
     ADC_CH_24V_D,
