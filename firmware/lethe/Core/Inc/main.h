@@ -59,6 +59,8 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
+#define CS_Pin GPIO_PIN_2
+#define CS_GPIO_Port GPIOE
 #define NTC1_Pin GPIO_PIN_0
 #define NTC1_GPIO_Port GPIOC
 #define NTC2_Pin GPIO_PIN_1
