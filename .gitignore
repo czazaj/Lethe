@@ -5,3 +5,4 @@ hardware/**/Project Logs for Lethe/
 models/
 firmware/lethe/Debug/
 software/
+firmware/esp32/
