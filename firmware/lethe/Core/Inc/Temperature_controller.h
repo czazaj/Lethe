@@ -4,9 +4,8 @@
 #include "main.h"
 #include <stdint.h>
 
-
 /* ============================================================
- * TEMPERATURE SENSOR DEFINITIONS
+ * TEMPERATURE SENSORS
  * ============================================================ */
 
 typedef enum
@@ -14,13 +13,14 @@ typedef enum
     TEMPERATURE_SENSOR_LAMP1 = 0,
     TEMPERATURE_SENSOR_LAMP2,
     TEMPERATURE_SENSOR_PCB,
+
     TEMPERATURE_SENSOR_COUNT
 
 } Temperature_Sensor_t;
 
 
 /* ============================================================
- * FAN DEFINITIONS
+ * FAN CHANNELS
  * ============================================================ */
 
 typedef enum
@@ -29,9 +29,44 @@ typedef enum
     FAN_LAMP1,
     FAN_LAMP2,
     FAN_TERRARIUM,
+
     FAN_COUNT
 
 } Fan_Channel_t;
+
+
+/* ============================================================
+ * LIVE TEMPERATURE STATUS
+ * ============================================================ */
+
+/*
+ * All temperatures are stored as °C * 10.
+ *
+ * Example:
+ *
+ *     253 = 25.3 °C
+ *     250 = 25.0 °C
+ */
+typedef struct
+{
+    int16_t lamp1_temperature_x10;
+    int16_t lamp2_temperature_x10;
+    int16_t pcb_temperature_x10;
+
+    /*
+     * Terrarium temperature will remain 0 until the
+     * SHT41A is implemented.
+     */
+    int16_t terrarium_temperature_x10;
+
+    /*
+     * Relative humidity, %RH * 10.
+     *
+     * 0 until SHT41A is implemented.
+     */
+    uint16_t terrarium_humidity_x10;
+
+} Temperature_Controller_Status_t;
 
 
 /* ============================================================
@@ -39,51 +74,45 @@ typedef enum
  * ============================================================ */
 
 /*
- * Initialize the temperature controller.
+ * Initialize temperature controller.
  *
- * This starts all four fan PWM outputs at the default
- * 50% duty cycle.
+ * Starts all fan PWM channels and sets them to the
+ * default fan speed.
  *
- * The SHT41A is NOT initialized here yet.
+ * SHT41A is NOT initialized yet.
  */
 void Temperature_Controller_Init(void);
 
 
 /* ============================================================
- * UPDATE
+ * PERIODIC UPDATE
  * ============================================================ */
 
 /*
- * Update temperature measurements.
+ * Update all temperature measurements.
  *
- * The NTC temperatures are calculated from the ADC DMA values.
+ * Reads the latest ADC DMA values for:
  *
- * SHT41A is intentionally not used yet.
+ *     - Lamp 1 NTC
+ *     - Lamp 2 NTC
+ *     - PCB NTC
  *
- * This function is intended to be called periodically from
- * the FreeRTOS temperature task.
+ * SHT41A is currently not used.
+ *
+ * Call periodically from the temperature task.
  */
 void Temperature_Controller_Update(void);
 
 
 /* ============================================================
- * NTC TEMPERATURE READING
+ * TEMPERATURE READOUT
  * ============================================================ */
 
 /*
- * Get temperature of a selected NTC.
+ * Return temperature of selected NTC.
  *
  * Return value:
- *     Temperature in degrees Celsius * 10
- *
- * Example:
- *
- *     253 = 25.3 °C
- *     250 = 25.0 °C
- *     187 = 18.7 °C
- *
- * This format avoids using floating point in the rest
- * of the application.
+ *     °C * 10
  */
 int16_t Temperature_Controller_GetTemperature(
     Temperature_Sensor_t sensor);
@@ -98,6 +127,17 @@ int16_t Temperature_Controller_GetLamp2Temperature(void);
 
 int16_t Temperature_Controller_GetPCBTemperature(void);
 
+int16_t Temperature_Controller_GetTerrariumTemperature(void);
+
+uint16_t Temperature_Controller_GetTerrariumHumidity(void);
+
+
+/*
+ * Copy the complete live temperature state.
+ */
+void Temperature_Controller_GetStatus(
+    Temperature_Controller_Status_t *status);
+
 
 /* ============================================================
  * FAN CONTROL
@@ -106,7 +146,8 @@ int16_t Temperature_Controller_GetPCBTemperature(void);
 /*
  * Set fan PWM duty cycle.
  *
- * pwm_percent:
+ * Range:
+ *
  *     0   = OFF
  *     50  = 50%
  *     100 = 100%
@@ -124,14 +165,14 @@ uint8_t Temperature_Controller_GetFanPWM(
 
 
 /*
- * Turn a fan off.
+ * Turn fan OFF.
  */
 void Temperature_Controller_FanOff(
     Fan_Channel_t fan);
 
 
 /*
- * Set all fans to the default 50%.
+ * Set all fans to the default PWM.
  */
 void Temperature_Controller_SetDefaultFanPWM(void);
 
@@ -141,24 +182,16 @@ void Temperature_Controller_SetDefaultFanPWM(void);
  * ============================================================ */
 
 /*
- * These functions are prepared for later implementation.
+ * SHT41A support is prepared but currently disabled.
  *
- * DO NOT call them yet because the SHT41A circuitry is not
- * currently ready.
+ * Do not communicate with the sensor until its circuitry
+ * is ready.
  */
 HAL_StatusTypeDef Temperature_Controller_SHT41_Init(void);
 
 HAL_StatusTypeDef Temperature_Controller_SHT41_Read(
     int16_t *temperature_x10,
     uint16_t *humidity_x10);
-
-
-/*
- * Convenience functions for the future SHT41A sensor.
- */
-int16_t Temperature_Controller_GetTerrariumTemperature(void);
-
-uint16_t Temperature_Controller_GetTerrariumHumidity(void);
 
 
 #endif /* TEMPERATURE_CONTROLLER_H */
