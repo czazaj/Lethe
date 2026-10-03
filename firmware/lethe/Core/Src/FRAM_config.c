@@ -1,14 +1,28 @@
-#include "flash_config.h"
+#include "FRAM_config.h"
 #include "stm32f4xx_hal.h"
 #include <string.h>
-
-
+#include <stddef.h>
 /* ========================================================================= */
 /* SPI                                                                       */
 /* ========================================================================= */
 
 static SPI_HandleTypeDef hspi1;
 
+/* ========================================================================= */
+/* Runtime configuration state                                               */
+/* ========================================================================= */
+
+static uint8_t  config_initialized = 0U;
+static uint8_t  active_slot = 0U;
+static uint32_t active_sequence = 0U;
+
+/*
+ * Runtime configuration.
+ *
+ * This is the configuration used by the rest of the application.
+ * Flash_Config_GetData() returns a pointer to this structure.
+ */
+static FlashConfigData_t g_config;
 
 /* ========================================================================= */
 /* MB85RS64 commands                                                         */
@@ -21,19 +35,7 @@ static SPI_HandleTypeDef hspi1;
 #define FRAM_CMD_READ       0x03U
 #define FRAM_CMD_WRITE      0x02U
 
-
 #define FRAM_STATUS_WEL     0x02U
-
-
-/* ========================================================================= */
-/* Runtime configuration state                                               */
-/* ========================================================================= */
-
-static uint8_t  config_initialized = 0U;
-static uint8_t  active_slot = 0U;
-static uint32_t active_sequence = 0U;
-
-
 
 /* ========================================================================= */
 /* GPIO initialization                                                       */
@@ -43,22 +45,19 @@ static void FRAM_GPIO_Init(void)
 {
     GPIO_InitTypeDef GPIO_InitStruct = {0};
 
+    /* Enable GPIO clocks */
+    __HAL_RCC_GPIOA_CLK_ENABLE();
+    __HAL_RCC_GPIOB_CLK_ENABLE();
+    __HAL_RCC_GPIOD_CLK_ENABLE();
+    __HAL_RCC_GPIOE_CLK_ENABLE();
+
     /* --------------------------------------------------------------------- */
     /* FRAM CS - PE2                                                        */
     /* --------------------------------------------------------------------- */
 
-    HAL_GPIO_WritePin(
-        FRAM_CS_GPIO_Port,
-        FRAM_CS_Pin,
-        GPIO_PIN_SET
-    );
-
     GPIO_InitStruct.Pin = FRAM_CS_Pin;
-
     GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-
     GPIO_InitStruct.Pull = GPIO_NOPULL;
-
     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
 
     HAL_GPIO_Init(
@@ -66,10 +65,25 @@ static void FRAM_GPIO_Init(void)
         &GPIO_InitStruct
     );
 
+    HAL_GPIO_WritePin(
+        FRAM_CS_GPIO_Port,
+        FRAM_CS_Pin,
+        GPIO_PIN_SET
+    );
 
     /* --------------------------------------------------------------------- */
     /* FRAM power - PD2                                                     */
     /* --------------------------------------------------------------------- */
+
+    GPIO_InitStruct.Pin = FRAM_POWER_Pin;
+    GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+    GPIO_InitStruct.Pull = GPIO_NOPULL;
+    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+
+    HAL_GPIO_Init(
+        FRAM_POWER_GPIO_Port,
+        &GPIO_InitStruct
+    );
 
     HAL_GPIO_WritePin(
         FRAM_POWER_GPIO_Port,
@@ -77,20 +91,76 @@ static void FRAM_GPIO_Init(void)
         GPIO_PIN_SET
     );
 
-    GPIO_InitStruct.Pin = FRAM_POWER_Pin;
+    /* --------------------------------------------------------------------- */
+    /* SPI1 pins                                                             */
+    /*                                                                       */
+    /* PA5 = SPI1_SCK                                                        */
+    /* PB5 = SPI1_MOSI                                                       */
+    /* PB4 = SPI1_MISO                                                       */
+    /* --------------------------------------------------------------------- */
 
-    GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-
+    GPIO_InitStruct.Pin = GPIO_PIN_5;
+    GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
     GPIO_InitStruct.Pull = GPIO_NOPULL;
-
-    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+    GPIO_InitStruct.Alternate = GPIO_AF5_SPI1;
 
     HAL_GPIO_Init(
-        FRAM_POWER_GPIO_Port,
+        GPIOA,
+        &GPIO_InitStruct
+    );
+
+    GPIO_InitStruct.Pin = GPIO_PIN_4 | GPIO_PIN_5;
+
+    HAL_GPIO_Init(
+        GPIOB,
         &GPIO_InitStruct
     );
 }
 
+/* ========================================================================= */
+/* SPI1 initialization                                                       */
+/* ========================================================================= */
+
+static void FRAM_SPI1_Init(void)
+{
+    __HAL_RCC_SPI1_CLK_ENABLE();
+
+    hspi1.Instance = SPI1;
+
+    /*
+     * MB85RS64:
+     *
+     * SPI mode 0
+     * CPOL = 0
+     * CPHA = 0
+     */
+
+    hspi1.Init.Mode = SPI_MODE_MASTER;
+    hspi1.Init.Direction = SPI_DIRECTION_2LINES;
+    hspi1.Init.DataSize = SPI_DATASIZE_8BIT;
+    hspi1.Init.CLKPolarity = SPI_POLARITY_LOW;
+    hspi1.Init.CLKPhase = SPI_PHASE_1EDGE;
+    hspi1.Init.NSS = SPI_NSS_SOFT;
+
+    /*
+     * Conservative SPI clock.
+     */
+    hspi1.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_16;
+
+    hspi1.Init.FirstBit = SPI_FIRSTBIT_MSB;
+    hspi1.Init.TIMode = SPI_TIMODE_DISABLE;
+    hspi1.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
+    hspi1.Init.CRCPolynomial = 7U;
+
+    if (HAL_SPI_Init(&hspi1) != HAL_OK)
+    {
+        config_initialized = 0U;
+        return;
+    }
+
+    config_initialized = 1U;
+}
 
 /* ========================================================================= */
 /* CS control                                                                */
@@ -105,7 +175,6 @@ static void FRAM_CS_Low(void)
     );
 }
 
-
 static void FRAM_CS_High(void)
 {
     HAL_GPIO_WritePin(
@@ -115,7 +184,6 @@ static void FRAM_CS_High(void)
     );
 }
 
-
 /* ========================================================================= */
 /* SPI transfer                                                              */
 /* ========================================================================= */
@@ -124,17 +192,18 @@ static uint8_t FRAM_SPI_Transfer(uint8_t data)
 {
     uint8_t rx = 0U;
 
-    HAL_SPI_TransmitReceive(
-        &hspi1,
-        &data,
-        &rx,
-        1,
-        HAL_MAX_DELAY
-    );
+    if (HAL_SPI_TransmitReceive(
+            &hspi1,
+            &data,
+            &rx,
+            1U,
+            HAL_MAX_DELAY) != HAL_OK)
+    {
+        return 0U;
+    }
 
     return rx;
 }
-
 
 /* ========================================================================= */
 /* Status register                                                           */
@@ -144,21 +213,16 @@ static uint8_t FRAM_ReadStatus(void)
 {
     uint8_t status;
 
-
     FRAM_CS_Low();
-
 
     FRAM_SPI_Transfer(FRAM_CMD_RDSR);
 
     status = FRAM_SPI_Transfer(0xFFU);
 
-
     FRAM_CS_High();
-
 
     return status;
 }
-
 
 /* ========================================================================= */
 /* Write enable                                                              */
@@ -172,19 +236,16 @@ static HAL_StatusTypeDef FRAM_WriteEnable(void)
 
     FRAM_CS_High();
 
-
     if ((FRAM_ReadStatus() & FRAM_STATUS_WEL) == 0U)
     {
         return HAL_ERROR;
     }
 
-
     return HAL_OK;
 }
 
-
 /* ========================================================================= */
-/* Read                                                                       */
+/* Read                                                                      */
 /* ========================================================================= */
 
 HAL_StatusTypeDef FRAM_Read(
@@ -193,71 +254,60 @@ HAL_StatusTypeDef FRAM_Read(
     uint16_t length)
 {
     uint8_t command;
-
+    uint8_t address_bytes[2];
 
     if (data == NULL)
     {
         return HAL_ERROR;
     }
 
-
     if (length == 0U)
     {
         return HAL_OK;
     }
 
-
-    if (((uint32_t)address + length) > FRAM_SIZE_BYTES)
+    /*
+     * Check the complete address range.
+     *
+     * Do NOT cast address to a pointer.
+     *
+     * address + length must remain inside the 8192-byte FRAM.
+     */
+    if (((uint32_t)address + (uint32_t)length) > FRAM_SIZE_BYTES)
     {
         return HAL_ERROR;
     }
-
 
     command = FRAM_CMD_READ;
 
-
     FRAM_CS_Low();
 
-
-    /*
-     * READ command.
-     */
+    /* READ command */
     if (HAL_SPI_Transmit(
             &hspi1,
             &command,
-            1,
+            1U,
             HAL_MAX_DELAY) != HAL_OK)
     {
         FRAM_CS_High();
-
         return HAL_ERROR;
     }
 
-
-    /*
-     * 16-bit address.
-     */
-    uint8_t address_bytes[2];
-
-    address_bytes[0] = (uint8_t)(address >> 8);
+    /* 16-bit address */
+    address_bytes[0] = (uint8_t)(address >> 8U);
     address_bytes[1] = (uint8_t)(address & 0xFFU);
-
 
     if (HAL_SPI_Transmit(
             &hspi1,
             address_bytes,
-            2,
+            2U,
             HAL_MAX_DELAY) != HAL_OK)
     {
         FRAM_CS_High();
-
         return HAL_ERROR;
     }
 
-
-    /*
-     * Read data.
-     */
+    /* Read data */
     if (HAL_SPI_Receive(
             &hspi1,
             data,
@@ -265,20 +315,16 @@ HAL_StatusTypeDef FRAM_Read(
             HAL_MAX_DELAY) != HAL_OK)
     {
         FRAM_CS_High();
-
         return HAL_ERROR;
     }
 
-
     FRAM_CS_High();
-
 
     return HAL_OK;
 }
 
-
 /* ========================================================================= */
-/* Write                                                                      */
+/* Write                                                                     */
 /* ========================================================================= */
 
 HAL_StatusTypeDef FRAM_Write(
@@ -289,77 +335,60 @@ HAL_StatusTypeDef FRAM_Write(
     uint8_t command;
     uint8_t address_bytes[2];
 
-
     if (data == NULL)
     {
         return HAL_ERROR;
     }
-
 
     if (length == 0U)
     {
         return HAL_OK;
     }
 
-
-    if (((uint32_t)address + length) > FRAM_SIZE_BYTES)
+    /*
+     * Check the complete address range.
+     */
+    if (((uint32_t)address + (uint32_t)length) > FRAM_SIZE_BYTES)
     {
         return HAL_ERROR;
     }
 
-
-    /*
-     * Set WEL.
-     */
+    /* Set WEL */
     if (FRAM_WriteEnable() != HAL_OK)
     {
         return HAL_ERROR;
     }
 
-
     command = FRAM_CMD_WRITE;
 
-
-    address_bytes[0] = (uint8_t)(address >> 8);
+    address_bytes[0] = (uint8_t)(address >> 8U);
     address_bytes[1] = (uint8_t)(address & 0xFFU);
-
 
     FRAM_CS_Low();
 
-
-    /*
-     * WRITE command.
-     */
+    /* WRITE command */
     if (HAL_SPI_Transmit(
             &hspi1,
             &command,
-            1,
+            1U,
             HAL_MAX_DELAY) != HAL_OK)
     {
         FRAM_CS_High();
-
         return HAL_ERROR;
     }
 
-
-    /*
-     * Address.
-     */
+    /* Address */
     if (HAL_SPI_Transmit(
             &hspi1,
             address_bytes,
-            2,
+            2U,
             HAL_MAX_DELAY) != HAL_OK)
     {
         FRAM_CS_High();
-
         return HAL_ERROR;
     }
 
-
-    /*
-     * Data.
-     */
+    /* Data */
     if (HAL_SPI_Transmit(
             &hspi1,
             (uint8_t *)data,
@@ -367,17 +396,17 @@ HAL_StatusTypeDef FRAM_Write(
             HAL_MAX_DELAY) != HAL_OK)
     {
         FRAM_CS_High();
-
         return HAL_ERROR;
     }
 
-
     FRAM_CS_High();
 
+    /*
+     * FRAM does not require an EEPROM-style write-cycle delay.
+     */
 
     return HAL_OK;
 }
-
 
 /* ========================================================================= */
 /* CRC32                                                                      */
@@ -389,11 +418,14 @@ uint32_t Flash_Config_CRC32(
 {
     uint32_t crc = 0xFFFFFFFFUL;
 
+    if (data == NULL)
+    {
+        return 0U;
+    }
 
     for (uint32_t i = 0U; i < length; i++)
     {
         crc ^= data[i];
-
 
         for (uint8_t bit = 0U; bit < 8U; bit++)
         {
@@ -408,13 +440,44 @@ uint32_t Flash_Config_CRC32(
         }
     }
 
-
     return ~crc;
 }
 
+/* ========================================================================= */
+/* Slot CRC                                                                  */
+/* ========================================================================= */
+
+/*
+ * CRC covers:
+ *
+ *     magic
+ *     version
+ *     sequence
+ *     data
+ *
+ * It intentionally excludes:
+ *
+ *     valid
+ *     reserved
+ *     crc
+ */
+
+static uint32_t Flash_Config_SlotCRC(
+    const FlashConfigSlot_t *slot)
+{
+    if (slot == NULL)
+    {
+        return 0U;
+    }
+
+    return Flash_Config_CRC32(
+        (const uint8_t *)slot,
+        offsetof(FlashConfigSlot_t, valid)
+    );
+}
 
 /* ========================================================================= */
-/* Defaults                                                                   */
+/* Defaults                                                                  */
 /* ========================================================================= */
 
 void Flash_Config_SetDefaults(
@@ -425,9 +488,11 @@ void Flash_Config_SetDefaults(
         return;
     }
 
-
-    memset(config, 0, sizeof(FlashConfigData_t));
-
+    memset(
+        config,
+        0,
+        sizeof(FlashConfigData_t)
+    );
 
     /* --------------------------------------------------------------------- */
     /* SYSTEM                                                                */
@@ -435,7 +500,6 @@ void Flash_Config_SetDefaults(
 
     config->system.config_version =
         FRAM_CONFIG_VERSION;
-
 
     /* --------------------------------------------------------------------- */
     /* LED                                                                   */
@@ -446,81 +510,47 @@ void Flash_Config_SetDefaults(
          i++)
     {
         config->led.channel[i].enabled = 0U;
-
         config->led.channel[i].target_percent = 0U;
 
         config->led.channel[i].rise_start_minute = 0U;
-
         config->led.channel[i].rise_duration_minutes = 30U;
 
         config->led.channel[i].fall_start_minute = 0U;
-
         config->led.channel[i].fall_duration_minutes = 30U;
     }
-
-
 
     /* --------------------------------------------------------------------- */
     /* WATER                                                                 */
     /* --------------------------------------------------------------------- */
 
-    /*
-     * Default schedules are disabled.
-     */
-
     config->water.sprinklers.enabled = 0U;
-
     config->water.sprinklers.start_minute = 0U;
     config->water.sprinklers.stop_minute = 0U;
 
-
     config->water.waterfall.enabled = 0U;
-
     config->water.waterfall.start_minute = 0U;
     config->water.waterfall.stop_minute = 0U;
 
-
     config->water.mist.enabled = 0U;
-
     config->water.mist.start_minute = 0U;
     config->water.mist.stop_minute = 0U;
 
-
-    /*
-     * Hardware default.
-     *
-     * Sprinkler PWM was previously defined as 100%.
-     */
     config->water.sprinklers_pwm = 100U;
 
-
-    /*
-     * Example periodic defaults.
-     *
-     * These can be changed through the UI.
-     */
     config->water.waterfall_interval_minutes = 60U;
     config->water.waterfall_run_minutes = 3U;
-
 
     config->water.mist_interval_minutes = 60U;
     config->water.mist_run_minutes = 1U;
 
-
     /* --------------------------------------------------------------------- */
-    /* TEMPERATURE                                                           */
+    /* TEMPERATURE                                                            */
     /* --------------------------------------------------------------------- */
 
-    /*
-     * Stored as 0.1 °C.
-     *
-     * These are placeholders until we define the actual desired defaults.
-     */
     config->temperature.lamp1_target_c10 = 250;
     config->temperature.lamp2_target_c10 = 250;
     config->temperature.pcb_target_c10 = 350;
     config->temperature.terrarium_target_c10 = 240;
-
 
     /* --------------------------------------------------------------------- */
     /* VOLTAGE                                                               */
@@ -533,9 +563,8 @@ void Flash_Config_SetDefaults(
     );
 }
 
-
 /* ========================================================================= */
-/* Configuration validation                                                   */
+/* Configuration validation                                                  */
 /* ========================================================================= */
 
 uint8_t Flash_Config_IsValid(
@@ -546,60 +575,45 @@ uint8_t Flash_Config_IsValid(
         return 0U;
     }
 
+    /* --------------------------------------------------------------------- */
+    /* System                                                                 */
+    /* --------------------------------------------------------------------- */
 
-    if (config->system.config_version !=
-        FRAM_CONFIG_VERSION)
+    if (config->system.config_version != FRAM_CONFIG_VERSION)
     {
         return 0U;
     }
 
-
     /* --------------------------------------------------------------------- */
-    /* LED configuration validation                                          */
+    /* LED                                                                     */
     /* --------------------------------------------------------------------- */
 
     for (uint8_t i = 0U;
          i < LETHE_MAX_LED_CHANNELS;
          i++)
     {
-        FlashConfig_LED_Channel_t *led =
+        const FlashConfig_LED_Channel_t *led =
             &config->led.channel[i];
 
-
-        /*
-         * Brightness must be 0-100%.
-         */
         if (led->target_percent > 100U)
         {
             return 0U;
         }
 
-
-        /*
-         * Times must be within one day.
-         *
-         * 0..1439 = 00:00..23:59
-         */
         if (led->rise_start_minute >= 1440U)
         {
             return 0U;
         }
-
 
         if (led->fall_start_minute >= 1440U)
         {
             return 0U;
         }
 
-
-        /*
-         * A transition cannot last longer than one day.
-         */
         if (led->rise_duration_minutes > 1440U)
         {
             return 0U;
         }
-
 
         if (led->fall_duration_minutes > 1440U)
         {
@@ -607,68 +621,79 @@ uint8_t Flash_Config_IsValid(
         }
     }
 
+    /* --------------------------------------------------------------------- */
+    /* Sprinkler PWM                                                          */
+    /* --------------------------------------------------------------------- */
 
-    /*
-     * Sprinkler PWM range.
-     */
     if (config->water.sprinklers_pwm > 100U)
     {
         return 0U;
     }
 
+    /* --------------------------------------------------------------------- */
+    /* Water schedules                                                        */
+    /* --------------------------------------------------------------------- */
 
-    /*
-     * Schedule validation.
-     *
-     * 0..1439 = minutes of the day.
-     */
     if (config->water.sprinklers.start_minute >= 1440U)
+    {
         return 0U;
+    }
 
     if (config->water.sprinklers.stop_minute >= 1440U)
+    {
         return 0U;
+    }
 
     if (config->water.waterfall.start_minute >= 1440U)
+    {
         return 0U;
+    }
 
     if (config->water.waterfall.stop_minute >= 1440U)
+    {
         return 0U;
+    }
 
     if (config->water.mist.start_minute >= 1440U)
+    {
         return 0U;
+    }
 
     if (config->water.mist.stop_minute >= 1440U)
+    {
         return 0U;
+    }
 
+    /* --------------------------------------------------------------------- */
+    /* Temperature                                                            */
+    /* --------------------------------------------------------------------- */
 
-    /*
-     * Temperature sanity limits.
-     *
-     * -40.0 °C ... +100.0 °C
-     */
     if (config->temperature.lamp1_target_c10 < -400 ||
         config->temperature.lamp1_target_c10 > 1000)
+    {
         return 0U;
-
+    }
 
     if (config->temperature.lamp2_target_c10 < -400 ||
         config->temperature.lamp2_target_c10 > 1000)
+    {
         return 0U;
-
+    }
 
     if (config->temperature.pcb_target_c10 < -400 ||
         config->temperature.pcb_target_c10 > 1000)
+    {
         return 0U;
-
+    }
 
     if (config->temperature.terrarium_target_c10 < -400 ||
         config->temperature.terrarium_target_c10 > 1000)
+    {
         return 0U;
-
+    }
 
     return 1U;
 }
-
 
 /* ========================================================================= */
 /* Slot validation                                                           */
@@ -680,12 +705,10 @@ static uint8_t Flash_Config_ReadSlot(
 {
     uint32_t calculated_crc;
 
-
     if (slot == NULL)
     {
         return 0U;
     }
-
 
     if (FRAM_Read(
             address,
@@ -695,62 +718,40 @@ static uint8_t Flash_Config_ReadSlot(
         return 0U;
     }
 
-
-    /*
-     * Valid marker must be present.
-     */
+    /* Valid marker */
     if (slot->valid != FRAM_CONFIG_VALID_MARKER)
     {
         return 0U;
     }
 
-
-    /*
-     * Magic.
-     */
+    /* Magic */
     if (slot->magic != FRAM_CONFIG_MAGIC)
     {
         return 0U;
     }
 
-
-    /*
-     * Version.
-     */
+    /* Version */
     if (slot->version != FRAM_CONFIG_VERSION)
     {
         return 0U;
     }
 
-
-    /*
-     * Configuration itself.
-     */
+    /* Configuration contents */
     if (!Flash_Config_IsValid(&slot->data))
     {
         return 0U;
     }
 
-
-    /*
-     * Slot CRC.
-     */
-    calculated_crc =
-        Flash_Config_CRC32(
-            (const uint8_t *)slot,
-            offsetof(FlashConfigSlot_t, crc)
-        );
-
+    /* CRC */
+    calculated_crc = Flash_Config_SlotCRC(slot);
 
     if (calculated_crc != slot->crc)
     {
         return 0U;
     }
 
-
     return 1U;
 }
-
 
 /* ========================================================================= */
 /* Write slot                                                                */
@@ -764,16 +765,20 @@ static HAL_StatusTypeDef Flash_Config_WriteSlot(
     FlashConfigSlot_t slot;
     FlashConfigSlot_t verify;
 
+    if (config == NULL)
+    {
+        return HAL_ERROR;
+    }
 
-    memset(&slot, 0, sizeof(slot));
-
+    memset(
+        &slot,
+        0,
+        sizeof(slot)
+    );
 
     slot.magic = FRAM_CONFIG_MAGIC;
-
     slot.version = FRAM_CONFIG_VERSION;
-
     slot.sequence = sequence;
-
 
     memcpy(
         &slot.data,
@@ -781,87 +786,89 @@ static HAL_StatusTypeDef Flash_Config_WriteSlot(
         sizeof(FlashConfigData_t)
     );
 
-
     /*
-     * Do NOT mark valid yet.
+     * Keep the slot invalid until the complete write and verification
+     * have succeeded.
      */
     slot.valid = 0U;
 
+    memset(
+        slot.reserved,
+        0,
+        sizeof(slot.reserved)
+    );
 
     /*
-     * Calculate slot CRC.
+     * CRC covers everything before 'valid'.
      */
-    slot.crc =
-        Flash_Config_CRC32(
-            (const uint8_t *)&slot,
-            offsetof(FlashConfigSlot_t, crc)
-        );
+    slot.crc = Flash_Config_SlotCRC(&slot);
 
+    /* --------------------------------------------------------------------- */
+    /* Write complete invalid slot                                            */
+    /* --------------------------------------------------------------------- */
 
-    /*
-     * Write the complete new slot.
-     */
     if (FRAM_Write(
             address,
             (const uint8_t *)&slot,
-            sizeof(slot)) != HAL_OK)
+            sizeof(FlashConfigSlot_t)) != HAL_OK)
     {
         return HAL_ERROR;
     }
 
+    /* --------------------------------------------------------------------- */
+    /* Read back                                                               */
+    /* --------------------------------------------------------------------- */
 
-    /*
-     * Read it back.
-     */
-    memset(&verify, 0, sizeof(verify));
-
+    memset(
+        &verify,
+        0,
+        sizeof(verify)
+    );
 
     if (FRAM_Read(
             address,
             (uint8_t *)&verify,
-            sizeof(verify)) != HAL_OK)
+            sizeof(FlashConfigSlot_t)) != HAL_OK)
     {
         return HAL_ERROR;
     }
 
-
     /*
-     * Everything except the valid marker should match.
+     * At this stage both valid bytes should be zero.
      */
     if (memcmp(
             &slot,
             &verify,
-            sizeof(slot)) != 0)
+            sizeof(FlashConfigSlot_t)) != 0)
     {
         return HAL_ERROR;
     }
 
+    /* --------------------------------------------------------------------- */
+    /* Mark slot valid                                                        */
+    /* --------------------------------------------------------------------- */
 
-    /*
-     * FINAL STEP:
-     *
-     * Mark the configuration as valid.
-     *
-     * If power disappears before this write, this slot remains invalid
-     * and the previous slot can still be used.
-     */
-    uint8_t valid = FRAM_CONFIG_VALID_MARKER;
-
-
-    if (FRAM_Write(
-            address + offsetof(FlashConfigSlot_t, valid),
-            &valid,
-            1U) != HAL_OK)
     {
-        return HAL_ERROR;
+        uint8_t valid = FRAM_CONFIG_VALID_MARKER;
+
+        if (FRAM_Write(
+                address + offsetof(FlashConfigSlot_t, valid),
+                &valid,
+                1U) != HAL_OK)
+        {
+            return HAL_ERROR;
+        }
     }
 
+    /* --------------------------------------------------------------------- */
+    /* Final verification                                                     */
+    /* --------------------------------------------------------------------- */
 
-    /*
-     * Final verification.
-     */
-    memset(&verify, 0, sizeof(verify));
-
+    memset(
+        &verify,
+        0,
+        sizeof(verify)
+    );
 
     if (!Flash_Config_ReadSlot(
             address,
@@ -870,46 +877,55 @@ static HAL_StatusTypeDef Flash_Config_WriteSlot(
         return HAL_ERROR;
     }
 
-
     return HAL_OK;
 }
 
-
 /* ========================================================================= */
-/* Initialization                                                             */
+/* Initialization                                                            */
 /* ========================================================================= */
 
 HAL_StatusTypeDef Flash_Config_Init(void)
 {
-    /*
-     * GPIO first.
-     *
-     * This also enables EN_3V3_CON_B.
-     */
     FRAM_GPIO_Init();
 
-
     /*
-     * Give FRAM power time to stabilize.
+     * FRAM power is enabled by FRAM_GPIO_Init().
      */
-    HAL_Delay(2);
+    HAL_Delay(2U);
 
-
-    /*
-     * Configure SPI1.
-     */
     FRAM_SPI1_Init();
 
+    if (config_initialized == 0U)
+    {
+        return HAL_ERROR;
+    }
 
-    config_initialized = 1U;
-
+    /*
+     * Load the persistent configuration into RAM.
+     *
+     * If neither FRAM slot is valid, Flash_Config_Load() creates
+     * a default configuration and saves it.
+     */
+    if (Flash_Config_Load(&g_config) != HAL_OK)
+    {
+        config_initialized = 0U;
+        return HAL_ERROR;
+    }
 
     return HAL_OK;
 }
 
+/* ========================================================================= */
+/* Get current configuration                                                 */
+/* ========================================================================= */
+
+FlashConfigData_t *Flash_Config_GetData(void)
+{
+    return &g_config;
+}
 
 /* ========================================================================= */
-/* Load configuration                                                         */
+/* Load configuration                                                        */
 /* ========================================================================= */
 
 HAL_StatusTypeDef Flash_Config_Load(
@@ -921,68 +937,70 @@ HAL_StatusTypeDef Flash_Config_Load(
     uint8_t valid_a;
     uint8_t valid_b;
 
-
     if (config == NULL)
     {
         return HAL_ERROR;
     }
 
-
     /*
      * Start with defaults.
+     *
+     * This also makes sure the structure is deterministic if both
+     * FRAM slots are invalid.
      */
     Flash_Config_SetDefaults(config);
-
 
     if (!config_initialized)
     {
         return HAL_ERROR;
     }
 
+    memset(
+        &slot_a,
+        0,
+        sizeof(slot_a)
+    );
 
-    memset(&slot_a, 0, sizeof(slot_a));
-    memset(&slot_b, 0, sizeof(slot_b));
+    memset(
+        &slot_b,
+        0,
+        sizeof(slot_b)
+    );
 
+    valid_a = Flash_Config_ReadSlot(
+        FRAM_CONFIG_SLOT_A,
+        &slot_a
+    );
 
-    valid_a =
-        Flash_Config_ReadSlot(
-            FRAM_CONFIG_SLOT_A,
-            &slot_a
-        );
+    valid_b = Flash_Config_ReadSlot(
+        FRAM_CONFIG_SLOT_B,
+        &slot_b
+    );
 
+    /* --------------------------------------------------------------------- */
+    /* Neither slot valid                                                     */
+    /* --------------------------------------------------------------------- */
 
-    valid_b =
-        Flash_Config_ReadSlot(
-            FRAM_CONFIG_SLOT_B,
-            &slot_b
-        );
-
-
-    /*
-     * Neither slot valid.
-     */
     if (!valid_a && !valid_b)
     {
+        /*
+         * Pretend slot B is active so Save() writes to slot A.
+         */
         active_slot = 1U;
         active_sequence = 0U;
 
-
-        /*
-         * Save factory configuration.
-         */
         if (Flash_Config_Save(config) != HAL_OK)
         {
             return HAL_ERROR;
         }
 
-
         return HAL_OK;
     }
 
+    /* --------------------------------------------------------------------- */
+    /* Only A valid                                                           */
+    /* --------------------------------------------------------------------- */
 
-    /*
-     * Only A valid.
-     */
     if (valid_a && !valid_b)
     {
         memcpy(
@@ -991,18 +1009,16 @@ HAL_StatusTypeDef Flash_Config_Load(
             sizeof(FlashConfigData_t)
         );
 
-
         active_slot = 0U;
         active_sequence = slot_a.sequence;
-
 
         return HAL_OK;
     }
 
+    /* --------------------------------------------------------------------- */
+    /* Only B valid                                                           */
+    /* --------------------------------------------------------------------- */
 
-    /*
-     * Only B valid.
-     */
     if (!valid_a && valid_b)
     {
         memcpy(
@@ -1011,20 +1027,16 @@ HAL_StatusTypeDef Flash_Config_Load(
             sizeof(FlashConfigData_t)
         );
 
-
         active_slot = 1U;
         active_sequence = slot_b.sequence;
-
 
         return HAL_OK;
     }
 
+    /* --------------------------------------------------------------------- */
+    /* Both valid                                                             */
+    /* --------------------------------------------------------------------- */
 
-    /*
-     * Both valid.
-     *
-     * Newest sequence wins.
-     */
     if (slot_a.sequence > slot_b.sequence)
     {
         memcpy(
@@ -1032,7 +1044,6 @@ HAL_StatusTypeDef Flash_Config_Load(
             &slot_a.data,
             sizeof(FlashConfigData_t)
         );
-
 
         active_slot = 0U;
         active_sequence = slot_a.sequence;
@@ -1045,18 +1056,15 @@ HAL_StatusTypeDef Flash_Config_Load(
             sizeof(FlashConfigData_t)
         );
 
-
         active_slot = 1U;
         active_sequence = slot_b.sequence;
     }
 
-
     return HAL_OK;
 }
 
-
 /* ========================================================================= */
-/* Save configuration                                                         */
+/* Save configuration                                                        */
 /* ========================================================================= */
 
 HAL_StatusTypeDef Flash_Config_Save(
@@ -1065,41 +1073,37 @@ HAL_StatusTypeDef Flash_Config_Save(
     FlashConfigData_t copy;
 
     uint16_t destination;
-
     uint32_t new_sequence;
-
 
     if (!config_initialized)
     {
         return HAL_ERROR;
     }
 
-
     if (config == NULL)
     {
         return HAL_ERROR;
     }
 
-
-    /*
-     * Validate before touching FRAM.
-     */
     if (!Flash_Config_IsValid(config))
     {
         return HAL_ERROR;
     }
 
-
+    /*
+     * Make a local copy so the source cannot be modified during
+     * the save operation.
+     */
     memcpy(
         &copy,
         config,
         sizeof(copy)
     );
 
+    /* --------------------------------------------------------------------- */
+    /* Select inactive slot                                                   */
+    /* --------------------------------------------------------------------- */
 
-    /*
-     * Select the inactive slot.
-     */
     if (active_slot == 0U)
     {
         destination = FRAM_CONFIG_SLOT_B;
@@ -1109,22 +1113,21 @@ HAL_StatusTypeDef Flash_Config_Save(
         destination = FRAM_CONFIG_SLOT_A;
     }
 
+    /* --------------------------------------------------------------------- */
+    /* Generate sequence number                                               */
+    /* --------------------------------------------------------------------- */
 
-    /*
-     * Next sequence number.
-     */
     new_sequence = active_sequence + 1U;
-
 
     if (new_sequence == 0U)
     {
         new_sequence = 1U;
     }
 
+    /* --------------------------------------------------------------------- */
+    /* Write and verify                                                       */
+    /* --------------------------------------------------------------------- */
 
-    /*
-     * Write new slot.
-     */
     if (Flash_Config_WriteSlot(
             destination,
             &copy,
@@ -1133,10 +1136,10 @@ HAL_StatusTypeDef Flash_Config_Save(
         return HAL_ERROR;
     }
 
+    /* --------------------------------------------------------------------- */
+    /* Update RAM state only after successful save                            */
+    /* --------------------------------------------------------------------- */
 
-    /*
-     * Only now change the active slot in RAM.
-     */
     if (destination == FRAM_CONFIG_SLOT_A)
     {
         active_slot = 0U;
@@ -1146,13 +1149,10 @@ HAL_StatusTypeDef Flash_Config_Save(
         active_slot = 1U;
     }
 
-
     active_sequence = new_sequence;
-
 
     return HAL_OK;
 }
-
 
 /* ========================================================================= */
 /* Persistent voltage information                                             */
@@ -1160,7 +1160,7 @@ HAL_StatusTypeDef Flash_Config_Save(
 
 void Flash_Config_UpdateVoltage(
     FlashConfigData_t *config,
-    FlashConfig_VoltageRail_t rail,
+    Voltage_Rail_t rail,
     uint16_t voltage_mv)
 {
     if (config == NULL)
@@ -1168,21 +1168,17 @@ void Flash_Config_UpdateVoltage(
         return;
     }
 
-
-    if (rail >= LETHE_RAIL_COUNT)
+    if (rail >= VOLTAGE_RAIL_COUNT)
     {
         return;
     }
 
-
     config->voltage.last_voltage_mv[rail] =
         voltage_mv;
-
 
     config->voltage.fault[rail].last_voltage_mv =
         voltage_mv;
 }
-
 
 /* ========================================================================= */
 /* Record voltage fault                                                       */
@@ -1190,76 +1186,62 @@ void Flash_Config_UpdateVoltage(
 
 void Flash_Config_RecordVoltageFault(
     FlashConfigData_t *config,
-    FlashConfig_VoltageRail_t rail,
+    Voltage_Rail_t rail,
     uint8_t fault_code,
     uint16_t voltage_mv)
 {
     FlashConfig_VoltageFault_t *fault;
 
-
     if (config == NULL)
     {
         return;
     }
 
-
-    if (rail >= LETHE_RAIL_COUNT)
+    if (rail >= VOLTAGE_RAIL_COUNT)
     {
         return;
     }
 
-
-    fault =
-        &config->voltage.fault[rail];
-
+    fault = &config->voltage.fault[rail];
 
     fault->fault_active = 1U;
-
     fault->fault_code = fault_code;
-
     fault->last_voltage_mv = voltage_mv;
-
     fault->fault_count++;
-
 
     config->voltage.last_voltage_mv[rail] =
         voltage_mv;
 }
 
-
 /* ========================================================================= */
-/* Clear voltage fault                                                       */
+/* Clear voltage fault                                                        */
 /* ========================================================================= */
 
 void Flash_Config_ClearVoltageFault(
     FlashConfigData_t *config,
-    FlashConfig_VoltageRail_t rail)
+    Voltage_Rail_t rail)
 {
     if (config == NULL)
     {
         return;
     }
 
-
-    if (rail >= LETHE_RAIL_COUNT)
+    if (rail >= VOLTAGE_RAIL_COUNT)
     {
         return;
     }
 
-
     /*
-     * Only clear the CURRENT fault.
+     * Clear only the current fault.
      *
-     * fault_count and last_voltage_mv remain available as history.
+     * Historical fault count remains.
      */
     config->voltage.fault[rail].fault_active = 0U;
-
     config->voltage.fault[rail].fault_code = 0U;
 }
 
-
 /* ========================================================================= */
-/* Diagnostic FRAM test                                                       */
+/* Diagnostic FRAM test                                                      */
 /* ========================================================================= */
 
 HAL_StatusTypeDef FRAM_Test(void)
@@ -1267,9 +1249,15 @@ HAL_StatusTypeDef FRAM_Test(void)
     uint8_t write_data[16];
     uint8_t read_data[16];
 
-
+    /*
+     * Configuration slots:
+     *
+     * Slot A: 0x0000 - 0x01FF
+     * Slot B: 0x0200 - 0x03FF
+     *
+     * 0x0400 is therefore outside both configuration slots.
+     */
     const uint16_t test_address = 0x0400U;
-
 
     for (uint8_t i = 0U;
          i < sizeof(write_data);
@@ -1279,7 +1267,7 @@ HAL_StatusTypeDef FRAM_Test(void)
             (uint8_t)(0xA0U + i);
     }
 
-
+    /* Write */
     if (FRAM_Write(
             test_address,
             write_data,
@@ -1288,13 +1276,12 @@ HAL_StatusTypeDef FRAM_Test(void)
         return HAL_ERROR;
     }
 
-
+    /* Read */
     memset(
         read_data,
         0,
         sizeof(read_data)
     );
-
 
     if (FRAM_Read(
             test_address,
@@ -1304,7 +1291,7 @@ HAL_StatusTypeDef FRAM_Test(void)
         return HAL_ERROR;
     }
 
-
+    /* Compare */
     if (memcmp(
             write_data,
             read_data,
@@ -1312,7 +1299,6 @@ HAL_StatusTypeDef FRAM_Test(void)
     {
         return HAL_ERROR;
     }
-
 
     return HAL_OK;
 }

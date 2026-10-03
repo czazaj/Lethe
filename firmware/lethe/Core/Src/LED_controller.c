@@ -68,8 +68,9 @@ static LED_Transition_t led_transition[LED_CHANNEL_COUNT];
 /* Private helpers                                                           */
 /* ========================================================================= */
 
-static uint32_t LED_PercentToCompare(LED_Channel_t channel,
-                                     uint8_t percent)
+static uint32_t LED_PercentToCompare(
+    LED_Channel_t channel,
+    uint8_t percent)
 {
     uint32_t arr;
 
@@ -94,9 +95,9 @@ static uint32_t LED_PercentToCompare(LED_Channel_t channel,
     return ((uint32_t)percent * arr + 50U) / 100U;
 }
 
-
-static void LED_ApplyIntensity(LED_Channel_t channel,
-                               uint8_t percent)
+static void LED_ApplyIntensity(
+    LED_Channel_t channel,
+    uint8_t percent)
 {
     uint32_t compare;
 
@@ -120,10 +121,10 @@ static void LED_ApplyIntensity(LED_Channel_t channel,
     led_intensity[channel] = percent;
 }
 
-
-static void LED_StartTransition(LED_Channel_t channel,
-                                uint8_t target_percent,
-                                uint32_t duration_ms)
+static void LED_StartTransition(
+    LED_Channel_t channel,
+    uint8_t target_percent,
+    uint32_t duration_ms)
 {
     if (channel >= LED_CHANNEL_COUNT)
     {
@@ -135,21 +136,26 @@ static void LED_StartTransition(LED_Channel_t channel,
         target_percent = 100U;
     }
 
-    /*
-     * A zero-duration transition is simply an immediate change.
-     */
     if (duration_ms == 0U)
     {
         led_transition[channel].active = 0U;
-        LED_ApplyIntensity(channel, target_percent);
+
+        LED_ApplyIntensity(
+            channel,
+            target_percent);
+
         return;
     }
 
     led_transition[channel].active = 1U;
-    led_transition[channel].start_percent = led_intensity[channel];
-    led_transition[channel].target_percent = target_percent;
-    led_transition[channel].start_time = HAL_GetTick();
-    led_transition[channel].duration_ms = duration_ms;
+    led_transition[channel].start_percent =
+        led_intensity[channel];
+    led_transition[channel].target_percent =
+        target_percent;
+    led_transition[channel].start_time =
+        HAL_GetTick();
+    led_transition[channel].duration_ms =
+        duration_ms;
 }
 
 /* ========================================================================= */
@@ -203,7 +209,8 @@ void LED_Update(void)
             continue;
         }
 
-        elapsed = now - led_transition[i].start_time;
+        elapsed =
+            now - led_transition[i].start_time;
 
         if (elapsed >= led_transition[i].duration_ms)
         {
@@ -212,6 +219,7 @@ void LED_Update(void)
                 led_transition[i].target_percent);
 
             led_transition[i].active = 0U;
+
             continue;
         }
 
@@ -244,8 +252,9 @@ void LED_Update(void)
 /* Direct LED control                                                        */
 /* ========================================================================= */
 
-void LED_Set(LED_Channel_t channel,
-             uint8_t intensity)
+void LED_Set(
+    LED_Channel_t channel,
+    uint8_t intensity)
 {
     if (channel >= LED_CHANNEL_COUNT)
     {
@@ -254,16 +263,19 @@ void LED_Set(LED_Channel_t channel,
 
     led_transition[channel].active = 0U;
 
-    LED_ApplyIntensity(channel, intensity);
+    LED_ApplyIntensity(
+        channel,
+        intensity);
 }
 
 /* ========================================================================= */
 /* Non-blocking rise                                                         */
 /* ========================================================================= */
 
-void LED_Rise(LED_Channel_t channel,
-              uint8_t target_percent,
-              uint32_t duration_ms)
+void LED_Rise(
+    LED_Channel_t channel,
+    uint8_t target_percent,
+    uint32_t duration_ms)
 {
     if (channel >= LED_CHANNEL_COUNT)
     {
@@ -272,10 +284,6 @@ void LED_Rise(LED_Channel_t channel,
 
     if (target_percent < led_intensity[channel])
     {
-        /*
-         * The function is explicitly a rise operation.
-         * Do not force a backwards transition.
-         */
         target_percent = led_intensity[channel];
     }
 
@@ -289,9 +297,10 @@ void LED_Rise(LED_Channel_t channel,
 /* Non-blocking fall                                                         */
 /* ========================================================================= */
 
-void LED_Fall(LED_Channel_t channel,
-              uint8_t target_percent,
-              uint32_t duration_ms)
+void LED_Fall(
+    LED_Channel_t channel,
+    uint8_t target_percent,
+    uint32_t duration_ms)
 {
     if (channel >= LED_CHANNEL_COUNT)
     {
@@ -300,10 +309,6 @@ void LED_Fall(LED_Channel_t channel,
 
     if (target_percent > led_intensity[channel])
     {
-        /*
-         * The function is explicitly a fall operation.
-         * Do not force a backwards transition.
-         */
         target_percent = led_intensity[channel];
     }
 
@@ -317,7 +322,8 @@ void LED_Fall(LED_Channel_t channel,
 /* Get intensity                                                             */
 /* ========================================================================= */
 
-uint8_t LED_GetIntensity(LED_Channel_t channel)
+uint8_t LED_GetIntensity(
+    LED_Channel_t channel)
 {
     if (channel >= LED_CHANNEL_COUNT)
     {
@@ -331,7 +337,8 @@ uint8_t LED_GetIntensity(LED_Channel_t channel)
 /* Is LED on                                                                 */
 /* ========================================================================= */
 
-uint8_t LED_IsOn(LED_Channel_t channel)
+uint8_t LED_IsOn(
+    LED_Channel_t channel)
 {
     if (channel >= LED_CHANNEL_COUNT)
     {
@@ -345,7 +352,8 @@ uint8_t LED_IsOn(LED_Channel_t channel)
 /* Is transition active                                                      */
 /* ========================================================================= */
 
-uint8_t LED_IsTransitionActive(LED_Channel_t channel)
+uint8_t LED_IsTransitionActive(
+    LED_Channel_t channel)
 {
     if (channel >= LED_CHANNEL_COUNT)
     {
@@ -359,7 +367,8 @@ uint8_t LED_IsTransitionActive(LED_Channel_t channel)
 /* Get all intensities                                                       */
 /* ========================================================================= */
 
-void LED_GetAllIntensities(uint8_t *intensities)
+void LED_GetAllIntensities(
+    uint8_t *intensities)
 {
     uint8_t i;
 

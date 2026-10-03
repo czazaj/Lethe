@@ -3,6 +3,7 @@
 
 #include <stddef.h>
 
+
 /* ========================================================================= */
 /* Configuration                                                             */
 /* ========================================================================= */
@@ -17,8 +18,9 @@
 #define VOLTAGE_STARTUP_DELAY_MS     4000U
 #define VOLTAGE_FAULT_DELAY_MS       500U
 
+
 /* ========================================================================= */
-/* ADC-side voltage limits                                                   */
+/* ADC-side voltage limits                                                  */
 /* ========================================================================= */
 
 #define MONITOR_3V3_LOW_MV           1450U
@@ -33,6 +35,7 @@
 #define MONITOR_12V_LOW_MV            1304U
 #define MONITOR_12V_HIGH_MV           1826U
 
+
 /* ========================================================================= */
 /* Divider configuration                                                     */
 /* ========================================================================= */
@@ -42,7 +45,9 @@ typedef enum
     VOLTAGE_DIVIDER_3V3_5V = 0,
     VOLTAGE_DIVIDER_24V,
     VOLTAGE_DIVIDER_12V
+
 } Voltage_DividerType;
+
 
 /* ========================================================================= */
 /* Internal state                                                            */
@@ -53,10 +58,12 @@ static uint16_t measured_voltage[VOLTAGE_RAIL_COUNT];
 
 static uint32_t fault_start_time[VOLTAGE_RAIL_COUNT];
 static uint8_t fault_timer_active[VOLTAGE_RAIL_COUNT];
+
 static uint8_t rail_fault[VOLTAGE_RAIL_COUNT];
 
 static uint32_t startup_time;
 static uint8_t startup_active;
+
 
 /* ========================================================================= */
 /* GPIO mapping                                                              */
@@ -66,6 +73,7 @@ typedef struct
 {
     GPIO_TypeDef *port;
     uint16_t pin;
+
 } Voltage_GPIO_t;
 
 
@@ -93,6 +101,7 @@ static const Voltage_GPIO_t connector_outputs[VOLTAGE_CONNECTOR_COUNT] =
     { GPIOC, GPIO_PIN_10 }    /* 230V_CON */
 };
 
+
 /* ========================================================================= */
 /* ADC conversion                                                            */
 /* ========================================================================= */
@@ -103,6 +112,11 @@ static uint16_t Voltage_Controller_ADCToMillivolts(
 {
     uint32_t voltage_mv;
 
+    if (adc_value > ADC_MAX_VALUE)
+    {
+        adc_value = ADC_MAX_VALUE;
+    }
+
     switch (divider)
     {
         case VOLTAGE_DIVIDER_3V3_5V:
@@ -110,8 +124,11 @@ static uint16_t Voltage_Controller_ADCToMillivolts(
             /*
              * 1k / 1k
              *
+             * VADC = VIN / 2
+             *
              * VIN = VADC * 2
              */
+
             voltage_mv =
                 ((uint32_t)adc_value *
                  ADC_REFERENCE_MV *
@@ -120,13 +137,17 @@ static uint16_t Voltage_Controller_ADCToMillivolts(
 
             break;
 
+
         case VOLTAGE_DIVIDER_24V:
 
             /*
              * 100k / 10k
              *
+             * VADC = VIN / 11
+             *
              * VIN = VADC * 11
              */
+
             voltage_mv =
                 ((uint32_t)adc_value *
                  ADC_REFERENCE_MV *
@@ -135,13 +156,17 @@ static uint16_t Voltage_Controller_ADCToMillivolts(
 
             break;
 
+
         case VOLTAGE_DIVIDER_12V:
 
             /*
              * 100k / 18k
              *
+             * VADC = VIN * 18 / 118
+             *
              * VIN = VADC * 118 / 18
              */
+
             voltage_mv =
                 ((uint32_t)adc_value *
                  ADC_REFERENCE_MV *
@@ -150,8 +175,11 @@ static uint16_t Voltage_Controller_ADCToMillivolts(
 
             break;
 
+
         default:
+
             voltage_mv = 0U;
+
             break;
     }
 
@@ -162,6 +190,7 @@ static uint16_t Voltage_Controller_ADCToMillivolts(
 
     return (uint16_t)voltage_mv;
 }
+
 
 /* ========================================================================= */
 /* Voltage limit checking                                                    */
@@ -174,33 +203,43 @@ static uint8_t Voltage_Controller_VoltageIsGood(
     switch (rail)
     {
         case VOLTAGE_RAIL_3V3:
+
             return
                 (monitor_voltage_mv >= MONITOR_3V3_LOW_MV &&
                  monitor_voltage_mv <= MONITOR_3V3_HIGH_MV);
 
+
         case VOLTAGE_RAIL_5V:
+
             return
                 (monitor_voltage_mv >= MONITOR_5V_LOW_MV &&
                  monitor_voltage_mv <= MONITOR_5V_HIGH_MV);
+
 
         case VOLTAGE_RAIL_24V_A:
         case VOLTAGE_RAIL_24V_B:
         case VOLTAGE_RAIL_24V_C:
         case VOLTAGE_RAIL_24V_D:
         case VOLTAGE_RAIL_24V_E:
+
             return
                 (monitor_voltage_mv >= MONITOR_24V_LOW_MV &&
                  monitor_voltage_mv <= MONITOR_24V_HIGH_MV);
 
+
         case VOLTAGE_RAIL_12V_F:
+
             return
                 (monitor_voltage_mv >= MONITOR_12V_LOW_MV &&
                  monitor_voltage_mv <= MONITOR_12V_HIGH_MV);
 
+
         default:
+
             return 0U;
     }
 }
+
 
 /* ========================================================================= */
 /* Output control                                                            */
@@ -223,20 +262,25 @@ HAL_StatusTypeDef Voltage_Controller_SetRail(
         HAL_GPIO_WritePin(
             GPIOD,
             GPIO_PIN_8,
-            GPIO_PIN_RESET);
+            GPIO_PIN_RESET
+        );
 
         return enable ? HAL_ERROR : HAL_OK;
     }
 
     /*
      * 12V_F is currently disabled.
+     *
+     * The physical rail is currently 12 V even though the PCB naming
+     * uses the 24V_F connector naming.
      */
     if (rail == VOLTAGE_RAIL_12V_F)
     {
         HAL_GPIO_WritePin(
             GPIOD,
             GPIO_PIN_9,
-            GPIO_PIN_RESET);
+            GPIO_PIN_RESET
+        );
 
         return enable ? HAL_ERROR : HAL_OK;
     }
@@ -244,22 +288,30 @@ HAL_StatusTypeDef Voltage_Controller_SetRail(
     HAL_GPIO_WritePin(
         rail_outputs[rail].port,
         rail_outputs[rail].pin,
-        enable ? GPIO_PIN_SET : GPIO_PIN_RESET);
+        enable ? GPIO_PIN_SET : GPIO_PIN_RESET
+    );
 
     return HAL_OK;
 }
 
 
+/* ========================================================================= */
+/* All outputs off                                                           */
+/* ========================================================================= */
+
 void Voltage_Controller_AllOutputsOff(void)
 {
     uint8_t i;
 
-    for (i = 0U; i < VOLTAGE_RAIL_COUNT; i++)
+    for (i = 0U;
+         i < VOLTAGE_RAIL_COUNT;
+         i++)
     {
         HAL_GPIO_WritePin(
             rail_outputs[i].port,
             rail_outputs[i].pin,
-            GPIO_PIN_RESET);
+            GPIO_PIN_RESET
+        );
     }
 
     /*
@@ -268,16 +320,21 @@ void Voltage_Controller_AllOutputsOff(void)
     HAL_GPIO_WritePin(
         GPIOC,
         GPIO_PIN_10,
-        GPIO_PIN_RESET);
+        GPIO_PIN_RESET
+    );
 
-    for (i = 0U; i < VOLTAGE_CONNECTOR_COUNT; i++)
+    for (i = 0U;
+         i < VOLTAGE_CONNECTOR_COUNT;
+         i++)
     {
         HAL_GPIO_WritePin(
             connector_outputs[i].port,
             connector_outputs[i].pin,
-            GPIO_PIN_RESET);
+            GPIO_PIN_RESET
+        );
     }
 }
+
 
 /* ========================================================================= */
 /* Connector control                                                         */
@@ -300,7 +357,8 @@ HAL_StatusTypeDef Voltage_Controller_SetConnector(
         HAL_GPIO_WritePin(
             GPIOC,
             GPIO_PIN_10,
-            GPIO_PIN_RESET);
+            GPIO_PIN_RESET
+        );
 
         return enable ? HAL_ERROR : HAL_OK;
     }
@@ -308,10 +366,12 @@ HAL_StatusTypeDef Voltage_Controller_SetConnector(
     HAL_GPIO_WritePin(
         connector_outputs[connector].port,
         connector_outputs[connector].pin,
-        enable ? GPIO_PIN_SET : GPIO_PIN_RESET);
+        enable ? GPIO_PIN_SET : GPIO_PIN_RESET
+    );
 
     return HAL_OK;
 }
+
 
 /* ========================================================================= */
 /* Initialization                                                            */
@@ -323,12 +383,16 @@ void Voltage_Controller_Init(void)
 
     Voltage_Controller_AllOutputsOff();
 
-    for (i = 0U; i < VOLTAGE_RAIL_COUNT; i++)
+    for (i = 0U;
+         i < VOLTAGE_RAIL_COUNT;
+         i++)
     {
         measured_adc[i] = 0U;
         measured_voltage[i] = 0U;
+
         fault_start_time[i] = 0U;
         fault_timer_active[i] = 0U;
+
         rail_fault[i] = 0U;
     }
 
@@ -337,41 +401,49 @@ void Voltage_Controller_Init(void)
      */
     Voltage_Controller_SetRail(
         VOLTAGE_RAIL_24V_A,
-        1U);
+        1U
+    );
 
     /*
      * Downstream rails.
      */
     Voltage_Controller_SetRail(
         VOLTAGE_RAIL_3V3,
-        1U);
+        1U
+    );
 
     Voltage_Controller_SetRail(
         VOLTAGE_RAIL_5V,
-        1U);
+        1U
+    );
 
     Voltage_Controller_SetRail(
         VOLTAGE_RAIL_24V_B,
-        1U);
+        1U
+    );
 
     Voltage_Controller_SetRail(
         VOLTAGE_RAIL_24V_C,
-        1U);
+        1U
+    );
 
     Voltage_Controller_SetRail(
         VOLTAGE_RAIL_24V_D,
-        1U);
+        1U
+    );
 
     /*
      * Currently unused rails.
      */
     Voltage_Controller_SetRail(
         VOLTAGE_RAIL_24V_E,
-        0U);
+        0U
+    );
 
     Voltage_Controller_SetRail(
         VOLTAGE_RAIL_12V_F,
-        0U);
+        0U
+    );
 
     /*
      * 230 V must remain OFF.
@@ -379,11 +451,13 @@ void Voltage_Controller_Init(void)
     HAL_GPIO_WritePin(
         GPIOC,
         GPIO_PIN_10,
-        GPIO_PIN_RESET);
+        GPIO_PIN_RESET
+    );
 
     startup_time = HAL_GetTick();
     startup_active = 1U;
 }
+
 
 /* ========================================================================= */
 /* Periodic update                                                           */
@@ -407,27 +481,33 @@ void Voltage_Controller_Update(void)
 
             Voltage_Controller_SetRail(
                 VOLTAGE_RAIL_24V_A,
-                1U);
+                1U
+            );
 
             Voltage_Controller_SetRail(
                 VOLTAGE_RAIL_3V3,
-                1U);
+                1U
+            );
 
             Voltage_Controller_SetRail(
                 VOLTAGE_RAIL_5V,
-                1U);
+                1U
+            );
 
             Voltage_Controller_SetRail(
                 VOLTAGE_RAIL_24V_B,
-                1U);
+                1U
+            );
 
             Voltage_Controller_SetRail(
                 VOLTAGE_RAIL_24V_C,
-                1U);
+                1U
+            );
 
             Voltage_Controller_SetRail(
                 VOLTAGE_RAIL_24V_D,
-                1U);
+                1U
+            );
 
 #endif
             return;
@@ -436,8 +516,9 @@ void Voltage_Controller_Update(void)
         startup_active = 0U;
     }
 
+
     /* --------------------------------------------------------------------- */
-    /* Read ADC values                                                        */
+    /* Read ADC values                                                       */
     /* --------------------------------------------------------------------- */
 
     measured_adc[VOLTAGE_RAIL_3V3] =
@@ -464,58 +545,73 @@ void Voltage_Controller_Update(void)
     measured_adc[VOLTAGE_RAIL_12V_F] =
         ADC_Controller_GetValue(ADC_CH_12V_F);
 
+
     /* --------------------------------------------------------------------- */
-    /* Convert to actual rail voltage                                        */
+    /* Convert to actual rail voltage                                       */
     /* --------------------------------------------------------------------- */
 
     measured_voltage[VOLTAGE_RAIL_3V3] =
         Voltage_Controller_ADCToMillivolts(
             measured_adc[VOLTAGE_RAIL_3V3],
-            VOLTAGE_DIVIDER_3V3_5V);
+            VOLTAGE_DIVIDER_3V3_5V
+        );
 
     measured_voltage[VOLTAGE_RAIL_5V] =
         Voltage_Controller_ADCToMillivolts(
             measured_adc[VOLTAGE_RAIL_5V],
-            VOLTAGE_DIVIDER_3V3_5V);
+            VOLTAGE_DIVIDER_3V3_5V
+        );
 
     measured_voltage[VOLTAGE_RAIL_24V_A] =
         Voltage_Controller_ADCToMillivolts(
             measured_adc[VOLTAGE_RAIL_24V_A],
-            VOLTAGE_DIVIDER_24V);
+            VOLTAGE_DIVIDER_24V
+        );
 
     measured_voltage[VOLTAGE_RAIL_24V_B] =
         Voltage_Controller_ADCToMillivolts(
             measured_adc[VOLTAGE_RAIL_24V_B],
-            VOLTAGE_DIVIDER_24V);
+            VOLTAGE_DIVIDER_24V
+        );
 
     measured_voltage[VOLTAGE_RAIL_24V_C] =
         Voltage_Controller_ADCToMillivolts(
             measured_adc[VOLTAGE_RAIL_24V_C],
-            VOLTAGE_DIVIDER_24V);
+            VOLTAGE_DIVIDER_24V
+        );
 
     measured_voltage[VOLTAGE_RAIL_24V_D] =
         Voltage_Controller_ADCToMillivolts(
             measured_adc[VOLTAGE_RAIL_24V_D],
-            VOLTAGE_DIVIDER_24V);
+            VOLTAGE_DIVIDER_24V
+        );
 
     measured_voltage[VOLTAGE_RAIL_24V_E] =
         Voltage_Controller_ADCToMillivolts(
             measured_adc[VOLTAGE_RAIL_24V_E],
-            VOLTAGE_DIVIDER_24V);
+            VOLTAGE_DIVIDER_24V
+        );
 
     measured_voltage[VOLTAGE_RAIL_12V_F] =
         Voltage_Controller_ADCToMillivolts(
             measured_adc[VOLTAGE_RAIL_12V_F],
-            VOLTAGE_DIVIDER_12V);
+            VOLTAGE_DIVIDER_12V
+        );
+
 
     /* --------------------------------------------------------------------- */
-    /* Fault detection                                                        */
+    /* Fault detection                                                       */
     /* --------------------------------------------------------------------- */
 
-    for (i = 0U; i < VOLTAGE_RAIL_COUNT; i++)
+    for (i = 0U;
+         i < VOLTAGE_RAIL_COUNT;
+         i++)
     {
         uint16_t monitor_voltage_mv;
 
+        /*
+         * Fault thresholds are based on the ADC-side voltage.
+         */
         monitor_voltage_mv =
             ((uint32_t)measured_adc[i] *
              ADC_REFERENCE_MV) /
@@ -553,7 +649,8 @@ void Voltage_Controller_Update(void)
 
             Voltage_Controller_SetRail(
                 (Voltage_Rail_t)i,
-                0U);
+                0U
+            );
 
 #endif
 
@@ -561,38 +658,48 @@ void Voltage_Controller_Update(void)
         }
     }
 
+
 #if VOLTAGE_CONTROLLER_DEBUG_MODE
 
     /*
      * Debug mode keeps the intended test rails enabled.
+     *
      * Faults are still recorded in rail_fault[].
      */
+
     Voltage_Controller_SetRail(
         VOLTAGE_RAIL_24V_A,
-        1U);
+        1U
+    );
 
     Voltage_Controller_SetRail(
         VOLTAGE_RAIL_3V3,
-        1U);
+        1U
+    );
 
     Voltage_Controller_SetRail(
         VOLTAGE_RAIL_5V,
-        1U);
+        1U
+    );
 
     Voltage_Controller_SetRail(
         VOLTAGE_RAIL_24V_B,
-        1U);
+        1U
+    );
 
     Voltage_Controller_SetRail(
         VOLTAGE_RAIL_24V_C,
-        1U);
+        1U
+    );
 
     Voltage_Controller_SetRail(
         VOLTAGE_RAIL_24V_D,
-        1U);
+        1U
+    );
 
 #endif
 }
+
 
 /* ========================================================================= */
 /* Voltage getters                                                           */
@@ -633,8 +740,8 @@ uint8_t Voltage_Controller_IsHealthy(
     }
 
     /*
-     * Unused rails are not considered healthy simply because they
-     * are disabled.
+     * Unused rails are not considered healthy simply because they are
+     * disabled.
      */
     if ((rail == VOLTAGE_RAIL_24V_E) ||
         (rail == VOLTAGE_RAIL_12V_F))
@@ -654,7 +761,8 @@ uint8_t Voltage_Controller_IsHealthy(
 
     return Voltage_Controller_VoltageIsGood(
         rail,
-        monitor_voltage_mv);
+        monitor_voltage_mv
+    );
 }
 
 
@@ -683,12 +791,12 @@ void Voltage_Controller_ClearRailFault(
     fault_start_time[rail] = 0U;
 }
 
+
 /* ========================================================================= */
 /* Status                                                                    */
 /* ========================================================================= */
 
-void Voltage_Controller_GetStatus(
-    Voltage_RailStatus_t *status)
+void Voltage_Controller_GetStatus(Voltage_RailStatus_t *status)
 {
     uint8_t i;
 
@@ -702,8 +810,8 @@ void Voltage_Controller_GetStatus(
         status->raw_adc[i] = measured_adc[i];
         status->voltage_mv[i] = measured_voltage[i];
         status->fault[i] = rail_fault[i];
+
         status->healthy[i] =
-            Voltage_Controller_IsHealthy(
-                (Voltage_Rail_t)i);
+            Voltage_Controller_IsHealthy((Voltage_Rail_t)i);
     }
 }

@@ -1,13 +1,4 @@
-../Core/Src/Interface.c:46:6:Interface_Init	8	static
-../Core/Src/Interface.c:84:6:Interface_Update	8	static
-../Core/Src/Interface.c:95:13:Interface_UpdateButtons	16	static
-../Core/Src/Interface.c:107:22:Interface_ReadButton	16	static
-../Core/Src/Interface.c:174:13:Interface_UpdateRGB	16	static
-../Core/Src/Interface.c:242:13:Interface_DisplayUpdate	8	static
-../Core/Src/Interface.c:281:13:Interface_DisplayMain	8	static
-../Core/Src/Interface.c:352:13:Interface_DisplayPCBStatus	64	static
-../Core/Src/Interface.c:629:13:Interface_DrawVoltage	64	static
-../Core/Src/Interface.c:669:13:Interface_DisplayPWMStatus	8	static
-../Core/Src/Interface.c:710:13:Interface_DrawPWMLine	56	static
-../Core/Src/Interface.c:741:13:Interface_DisplayPWMEdit	48	static
-../Core/Src/Interface.c:814:13:Interface_DisplaySettings	8	static
+../Core/Src/Interface.c:50:13:Interface_RGB_Set	16	static
+../Core/Src/Interface.c:100:13:Interface_UpdateConnectionRGB	16	static
+../Core/Src/Interface.c:142:6:Interface_Init	8	static
+../Core/Src/Interface.c:173:6:Interface_Update	8	static

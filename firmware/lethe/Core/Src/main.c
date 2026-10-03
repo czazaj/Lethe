@@ -12,36 +12,39 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+
 #include "ADC.h"
 #include "Voltage_controller.h"
 #include "LED_controller.h"
 #include "Temperature_controller.h"
 #include "Water_controller.h"
+#include "FRAM_config.h"
+#include "esp32.h"
 
-#include "Menu.h"
-#include "Interface.h"
-
-#include "SH1106.h"
-#include "u8g2.h"
+/*
+ * Local UI is currently disabled.
+ *
+ * Do NOT include:
+ *   Interface.h
+ *   Menu.h
+ *   SH1106.h
+ *   u8g2.h
+ *
+ * The physical OLED/buttons/encoder are not being used.
+ */
 
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
 /* USER CODE BEGIN PTD */
-
 /* USER CODE END PTD */
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
-{
-    ESP32_UART_RxCpltCallback(huart);
-}
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
 /* USER CODE BEGIN PM */
-
 /* USER CODE END PM */
 
 /* Private variables ---------------------------------------------------------*/
@@ -53,6 +56,7 @@ I2C_HandleTypeDef hi2c2;
 
 RTC_HandleTypeDef hrtc;
 
+SPI_HandleTypeDef hspi1;
 
 TIM_HandleTypeDef htim1;
 TIM_HandleTypeDef htim2;
@@ -78,9 +82,11 @@ const osThreadAttr_t defaultTask_attributes = {
 /* -------------------------------------------------------------------------- */
 
 osThreadId_t voltageTaskHandle;
-osThreadId_t uiTaskHandle;
+osThreadId_t ledTaskHandle;
 osThreadId_t temperatureTaskHandle;
 osThreadId_t waterTaskHandle;
+osThreadId_t esp32TaskHandle;
+
 
 /* -------------------------------------------------------------------------- */
 /* RTOS task attributes                                                       */
@@ -90,29 +96,41 @@ const osThreadAttr_t voltageTask_attributes =
 {
     .name = "VoltageTask",
     .stack_size = 1024 * 4,
-    .priority = (osPriority_t) osPriorityNormal,
+    .priority = osPriorityNormal,
 };
 
-const osThreadAttr_t uiTask_attributes =
+
+const osThreadAttr_t ledTask_attributes =
 {
-    .name = "UITask",
-    .stack_size = 2048 * 4,
-    .priority = (osPriority_t) osPriorityNormal,
+    .name = "LEDTask",
+    .stack_size = 1024 * 4,
+    .priority = osPriorityNormal,
 };
+
 
 const osThreadAttr_t temperatureTask_attributes =
 {
     .name = "TemperatureTask",
     .stack_size = 1024 * 4,
-    .priority = (osPriority_t) osPriorityNormal,
+    .priority = osPriorityNormal,
 };
+
 
 const osThreadAttr_t waterTask_attributes =
 {
     .name = "WaterTask",
     .stack_size = 1024 * 4,
-    .priority = (osPriority_t) osPriorityNormal,
+    .priority = osPriorityNormal,
 };
+
+
+const osThreadAttr_t esp32Task_attributes =
+{
+    .name = "ESP32Task",
+    .stack_size = 1024 * 4,
+    .priority = osPriorityNormal,
+};
+
 
 /* USER CODE END PV */
 
@@ -138,14 +156,32 @@ void StartDefaultTask(void *argument);
 /* USER CODE BEGIN PFP */
 
 void StartVoltageTask(void *argument);
-void StartUITask(void *argument);
+void StartLEDTask(void *argument);
 void StartTemperatureTask(void *argument);
 void StartWaterTask(void *argument);
+void StartESP32Task(void *argument);
 
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+
+
+/* -------------------------------------------------------------------------- */
+/* ESP32 UART receive callback                                                 */
+/* -------------------------------------------------------------------------- */
+
+void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
+{
+    /*
+     * ESP32 module is connected to UART4.
+     *
+     * The ESP32 module decides whether this interrupt belongs
+     * to its communication layer.
+     */
+    ESP32_UART_RxCpltCallback(huart);
+}
+
 
 /* -------------------------------------------------------------------------- */
 /* Voltage Controller Task                                                    */
@@ -159,31 +195,26 @@ void StartVoltageTask(void *argument)
     {
         Voltage_Controller_Update();
 
+        /*
+         * Voltage monitoring does not need to run extremely fast.
+         * The controller itself handles its startup/fault timing.
+         */
         osDelay(10);
     }
 }
 
 
 /* -------------------------------------------------------------------------- */
-/* User Interface Task                                                        */
+/* LED Controller Task                                                        */
 /* -------------------------------------------------------------------------- */
 
-void StartUITask(void *argument)
+void StartLEDTask(void *argument)
 {
     (void)argument;
 
-    /*
-     * IMPORTANT:
-     *
-     * Interface_Init() calls SH1106_Init().
-     * SH1106_Init() uses osDelay(), therefore the UI must be
-     * initialized after the RTOS scheduler has started.
-     */
-    Interface_Init();
-
     for (;;)
     {
-        Interface_Update();
+        LED_Update();
 
         osDelay(10);
     }
@@ -202,6 +233,9 @@ void StartTemperatureTask(void *argument)
     {
         Temperature_Controller_Update();
 
+        /*
+         * Temperature changes slowly, so 1 second is sufficient.
+         */
         osDelay(1000);
     }
 }
@@ -219,9 +253,37 @@ void StartWaterTask(void *argument)
     {
         Water_Controller_Update();
 
+        /*
+         * Water sensors and actuator state do not require
+         * high-frequency processing.
+         */
         osDelay(500);
     }
 }
+
+
+/* -------------------------------------------------------------------------- */
+/* ESP32 Communication Task                                                   */
+/* -------------------------------------------------------------------------- */
+
+void StartESP32Task(void *argument)
+{
+    (void)argument;
+
+    /*
+     * Initialize ESP32 communication using the active
+     * configuration loaded from FRAM.
+     */
+    ESP32_Init(Flash_Config_GetData());
+
+    for (;;)
+    {
+        ESP32_Update();
+
+        osDelay(10);
+    }
+}
+
 
 /* USER CODE END 0 */
 
@@ -233,7 +295,6 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -242,14 +303,12 @@ int main(void)
   HAL_Init();
 
   /* USER CODE BEGIN Init */
-
   /* USER CODE END Init */
 
   /* Configure the system clock */
   SystemClock_Config();
 
   /* USER CODE BEGIN SysInit */
-
   /* USER CODE END SysInit */
 
   /* Initialize all configured peripherals */
@@ -270,56 +329,123 @@ int main(void)
   MX_TIM9_Init();
   /* USER CODE BEGIN 2 */
 
-  /* -------------------------------------------------------------------------- */
-  /* ADC                                                                        */
-  /* -------------------------------------------------------------------------- */
 
-  ADC_Controller_Init();
+    /* ---------------------------------------------------------------------- */
+    /* FRAM / Configuration                                                   */
+    /* ---------------------------------------------------------------------- */
 
-  /*
-   * TIM3 generates the ADC trigger.
-   *
-   * TIM3 is also used for LED/sprinkler PWM, so the timer itself
-   * is started here. Individual PWM channels are started by their
-   * respective controllers.
-   */
-  HAL_TIM_Base_Start(&htim3);
-
-
-  /* -------------------------------------------------------------------------- */
-  /* Voltage Controller                                                         */
-  /* -------------------------------------------------------------------------- */
-
-  Voltage_Controller_Init();
-
-
-  /* -------------------------------------------------------------------------- */
-  /* LED Controller                                                             */
-  /* -------------------------------------------------------------------------- */
-
-  LED_Init();
+    /*
+     * Load the persistent Lethe configuration from FRAM.
+     *
+     * Flash_Config_Init():
+     *
+     *  - initializes the FRAM
+     *  - checks both configuration slots
+     *  - selects the newest valid configuration
+     *  - loads defaults if no valid configuration exists
+     */
+    if (Flash_Config_Init() != HAL_OK)
+    {
+        /*
+         * FRAM failure should not prevent the rest of the firmware
+         * from starting.
+         *
+         * The FRAM module itself keeps the configuration in RAM.
+         */
+    }
 
 
-  /* -------------------------------------------------------------------------- */
-  /* Temperature Controller                                                     */
-  /* -------------------------------------------------------------------------- */
+    /* ---------------------------------------------------------------------- */
+    /* ADC                                                                    */
+    /* ---------------------------------------------------------------------- */
 
-  Temperature_Controller_Init();
-
-
-  /* -------------------------------------------------------------------------- */
-  /* Water Controller                                                           */
-  /* -------------------------------------------------------------------------- */
-
-  Water_Controller_Init();
+    /*
+     * Initialize the ADC controller.
+     *
+     * This starts the DMA-based ADC measurement system.
+     */
+    ADC_Controller_Init();
 
 
-  /*
-   * DO NOT initialize Interface here.
-   *
-   * Interface_Init() initializes the SH1106 and therefore must run
-   * from StartUITask() after osKernelStart().
-   */
+    /* ---------------------------------------------------------------------- */
+    /* TIM3                                                                   */
+    /* ---------------------------------------------------------------------- */
+
+    /*
+     * TIM3 has multiple responsibilities:
+     *
+     *   CH1 -> LED RED
+     *   CH2 -> LED WHITE
+     *   CH4 -> sprinkler PWM
+     *
+     * TIM3 is also used as the ADC trigger source.
+     *
+     * Therefore start the timer base here.
+     *
+     * Individual PWM channels are started by their controllers.
+     */
+    if (HAL_TIM_Base_Start(&htim3) != HAL_OK)
+    {
+        /*
+         * Timer start failure.
+         *
+         * The voltage controller will still initialize,
+         * but ADC triggering/PWM may not work correctly.
+         */
+    }
+
+
+    /* ---------------------------------------------------------------------- */
+    /* Voltage Controller                                                     */
+    /* ---------------------------------------------------------------------- */
+
+    Voltage_Controller_Init();
+
+
+    /* ---------------------------------------------------------------------- */
+    /* LED Controller                                                         */
+    /* ---------------------------------------------------------------------- */
+
+    LED_Init();
+
+
+    /* ---------------------------------------------------------------------- */
+    /* Temperature Controller                                                 */
+    /* ---------------------------------------------------------------------- */
+
+    Temperature_Controller_Init();
+
+
+    /* ---------------------------------------------------------------------- */
+    /* Water Controller                                                       */
+    /* ---------------------------------------------------------------------- */
+
+    Water_Controller_Init();
+
+
+    /*
+     * ESP32_Init() is intentionally NOT called here.
+     *
+     * It is called from StartESP32Task() after the RTOS scheduler
+     * has started.
+     *
+     * This keeps ESP32 communication initialization inside its
+     * communication task.
+     */
+
+
+    /*
+     * The local Interface/OLED is intentionally disabled.
+     *
+     * There is currently no:
+     *
+     *     Interface_Init();
+     *
+     * and no UI task.
+     *
+     * The ESP32 + Windows application is the active user interface.
+     */
+
 
   /* USER CODE END 2 */
 
@@ -327,19 +453,16 @@ int main(void)
   osKernelInitialize();
 
   /* USER CODE BEGIN RTOS_MUTEX */
-  /* add mutexes, ... */
+    /* add mutexes, ... */
   /* USER CODE END RTOS_MUTEX */
 
   /* USER CODE BEGIN RTOS_SEMAPHORES */
-
   /* USER CODE END RTOS_SEMAPHORES */
 
   /* USER CODE BEGIN RTOS_TIMERS */
-
   /* USER CODE END RTOS_TIMERS */
 
   /* USER CODE BEGIN RTOS_QUEUES */
-
   /* USER CODE END RTOS_QUEUES */
 
   /* Create the thread(s) */
@@ -348,38 +471,77 @@ int main(void)
 
   /* USER CODE BEGIN RTOS_THREADS */
 
-  /* Voltage controller */
-  voltageTaskHandle = osThreadNew(
-      StartVoltageTask,
-      NULL,
-      &voltageTask_attributes
-  );
 
-  /* User interface */
-  uiTaskHandle = osThreadNew(
-      StartUITask,
-      NULL,
-      &uiTask_attributes
-  );
+    /* ---------------------------------------------------------------------- */
+    /* Voltage Controller                                                     */
+    /* ---------------------------------------------------------------------- */
 
-  /* Temperature controller */
-  temperatureTaskHandle = osThreadNew(
-      StartTemperatureTask,
-      NULL,
-      &temperatureTask_attributes
-  );
+    voltageTaskHandle =
+        osThreadNew(
+            StartVoltageTask,
+            NULL,
+            &voltageTask_attributes
+        );
 
-  /* Water controller */
-  waterTaskHandle = osThreadNew(
-      StartWaterTask,
-      NULL,
-      &waterTask_attributes
-  );
+
+    /* ---------------------------------------------------------------------- */
+    /* LED Controller                                                         */
+    /* ---------------------------------------------------------------------- */
+
+    ledTaskHandle =
+        osThreadNew(
+            StartLEDTask,
+            NULL,
+            &ledTask_attributes
+        );
+
+
+    /* ---------------------------------------------------------------------- */
+    /* Temperature Controller                                                 */
+    /* ---------------------------------------------------------------------- */
+
+    temperatureTaskHandle =
+        osThreadNew(
+            StartTemperatureTask,
+            NULL,
+            &temperatureTask_attributes
+        );
+
+
+    /* ---------------------------------------------------------------------- */
+    /* Water Controller                                                       */
+    /* ---------------------------------------------------------------------- */
+
+    waterTaskHandle =
+        osThreadNew(
+            StartWaterTask,
+            NULL,
+            &waterTask_attributes
+        );
+
+
+    /* ---------------------------------------------------------------------- */
+    /* ESP32 Communication                                                    */
+    /* ---------------------------------------------------------------------- */
+
+    esp32TaskHandle =
+        osThreadNew(
+            StartESP32Task,
+            NULL,
+            &esp32Task_attributes
+        );
+
+
+    /*
+     * There is intentionally NO UI task.
+     *
+     * The local OLED/buttons/encoder interface is disabled.
+     */
+
 
   /* USER CODE END RTOS_THREADS */
 
   /* USER CODE BEGIN RTOS_EVENTS */
-
   /* USER CODE END RTOS_EVENTS */
 
   /* Start scheduler */
@@ -1282,6 +1444,10 @@ static void MX_GPIO_Init(void)
 
 /* USER CODE BEGIN 4 */
 
+/*
+ * Additional user functions can be placed here.
+ */
+
 /* USER CODE END 4 */
 
 /* USER CODE BEGIN Header_StartDefaultTask */
@@ -1349,7 +1515,8 @@ void Error_Handler(void)
 void assert_failed(uint8_t *file, uint32_t line)
 {
   /* USER CODE BEGIN 6 */
-
+  /* User can add his own implementation to report the file name and line number,
+     ex: printf("Wrong parameters value: file %s on line %d\r\n", file, line) */
   /* USER CODE END 6 */
 }
 #endif /* USE_FULL_ASSERT */

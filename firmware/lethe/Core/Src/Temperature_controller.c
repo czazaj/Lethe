@@ -1,6 +1,5 @@
 #include "Temperature_controller.h"
 #include "ADC.h"
-
 #include <stddef.h>
 #include <math.h>
 
@@ -18,10 +17,8 @@ extern I2C_HandleTypeDef hi2c1;
 #define TEMPERATURE_NTC_R25_OHM       10000UL
 #define TEMPERATURE_NTC_BETA          3950UL
 #define TEMPERATURE_NTC_T0_K_X100     29815L
-
 #define TEMPERATURE_ADC_VREF_MV       3320UL
 #define TEMPERATURE_ADC_MAX_VALUE     4095UL
-
 #define TEMPERATURE_NTC_PULLUP_OHM    10000UL
 
 /* ========================================================================= */
@@ -46,7 +43,7 @@ extern I2C_HandleTypeDef hi2c1;
 /* SHT41A                                                                    */
 /* ========================================================================= */
 
-#define SHT41_I2C_ADDRESS              (0x44U << 1)
+#define SHT41_I2C_ADDRESS             (0x44U << 1)
 
 /* ========================================================================= */
 /* Internal state                                                            */
@@ -171,7 +168,6 @@ void Temperature_Controller_SetFanPWM(
         compare);
 }
 
-
 uint8_t Temperature_Controller_GetFanPWM(
     Fan_Channel_t fan)
 {
@@ -183,7 +179,6 @@ uint8_t Temperature_Controller_GetFanPWM(
     return fan_pwm[fan];
 }
 
-
 void Temperature_Controller_FanOff(
     Fan_Channel_t fan)
 {
@@ -191,7 +186,6 @@ void Temperature_Controller_FanOff(
         fan,
         0U);
 }
-
 
 void Temperature_Controller_SetDefaultFanPWM(void)
 {
@@ -224,9 +218,6 @@ int16_t Temperature_Controller_NTCToTemperature(
     double temperature_kelvin;
     double temperature_celsius;
 
-    /*
-     * Avoid division by zero at the limits of the ADC range.
-     */
     if (adc_raw == 0U)
     {
         return 1250;
@@ -237,16 +228,13 @@ int16_t Temperature_Controller_NTCToTemperature(
         return -400;
     }
 
-    /*
-     * ADC voltage.
-     */
     adc_voltage =
         ((double)adc_raw *
          (double)TEMPERATURE_ADC_VREF_MV) /
         (double)TEMPERATURE_ADC_MAX_VALUE;
 
     /*
-     * NTC resistance for:
+     * Circuit:
      *
      * 3V3
      *  |
@@ -254,10 +242,11 @@ int16_t Temperature_Controller_NTCToTemperature(
      *  |
      *  +---- ADC
      *  |
-     *  NTC
+     * NTC
      *  |
      * GND
      */
+
     ntc_resistance =
         ((double)TEMPERATURE_NTC_PULLUP_OHM *
          adc_voltage) /
@@ -274,6 +263,7 @@ int16_t Temperature_Controller_NTCToTemperature(
      *
      * 1/T = 1/T0 + ln(R/R0)/B
      */
+
     temperature_kelvin =
         1.0 /
         (
@@ -281,8 +271,10 @@ int16_t Temperature_Controller_NTCToTemperature(
              ((double)TEMPERATURE_NTC_T0_K_X100 / 100.0))
             +
             (
-                log(ntc_resistance /
-                    (double)TEMPERATURE_NTC_R25_OHM)
+                log(
+                    ntc_resistance /
+                    (double)TEMPERATURE_NTC_R25_OHM
+                )
                 /
                 (double)TEMPERATURE_NTC_BETA
             )
@@ -324,9 +316,7 @@ void Temperature_Controller_Update(void)
             ADC_Controller_GetValue(ADC_CH_PCB_NTC));
 
     /*
-     * Terrarium temperature/humidity will later come from SHT41A.
-     *
-     * The sensor is intentionally not accessed yet.
+     * SHT41A is intentionally not accessed yet.
      */
 }
 
@@ -345,13 +335,11 @@ int16_t Temperature_Controller_GetTemperature(
     return temperature_x10[sensor];
 }
 
-
 int16_t Temperature_Controller_GetLamp1Temperature(void)
 {
     return Temperature_Controller_GetTemperature(
         TEMPERATURE_SENSOR_LAMP1);
 }
-
 
 int16_t Temperature_Controller_GetLamp2Temperature(void)
 {
@@ -359,19 +347,16 @@ int16_t Temperature_Controller_GetLamp2Temperature(void)
         TEMPERATURE_SENSOR_LAMP2);
 }
 
-
 int16_t Temperature_Controller_GetPCBTemperature(void)
 {
     return Temperature_Controller_GetTemperature(
         TEMPERATURE_SENSOR_PCB);
 }
 
-
 int16_t Temperature_Controller_GetTerrariumTemperature(void)
 {
     return terrarium_temperature_x10;
 }
-
 
 uint16_t Temperature_Controller_GetTerrariumHumidity(void)
 {
@@ -390,19 +375,20 @@ HAL_StatusTypeDef Temperature_Controller_SHT41_Init(void)
     return HAL_OK;
 }
 
-
 HAL_StatusTypeDef Temperature_Controller_SHT41_Read(
     int16_t *temperature_x10_out,
     uint16_t *humidity_x10_out)
 {
     if (temperature_x10_out != NULL)
     {
-        *temperature_x10_out = terrarium_temperature_x10;
+        *temperature_x10_out =
+            terrarium_temperature_x10;
     }
 
     if (humidity_x10_out != NULL)
     {
-        *humidity_x10_out = terrarium_humidity_x10;
+        *humidity_x10_out =
+            terrarium_humidity_x10;
     }
 
     return HAL_OK;

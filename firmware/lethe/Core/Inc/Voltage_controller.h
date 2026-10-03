@@ -20,7 +20,6 @@ typedef enum
     VOLTAGE_RAIL_12V_F,
 
     VOLTAGE_RAIL_COUNT
-
 } Voltage_Rail_t;
 
 
@@ -56,27 +55,10 @@ typedef enum
 
 typedef struct
 {
-    /*
-     * Actual measured rail voltage in millivolts.
-     *
-     * Example:
-     *
-     *     3300 = 3.300 V
-     *     5000 = 5.000 V
-     *     24000 = 24.000 V
-     */
-    uint16_t voltage_mv;
-
-    /*
-     * 1 = rail currently within configured limits
-     * 0 = rail outside limits or has a remembered fault
-     */
-    uint8_t healthy;
-
-    /*
-     * 1 = persistent controller fault has been declared.
-     */
-    uint8_t fault;
+    uint16_t raw_adc[VOLTAGE_RAIL_COUNT];
+    uint16_t voltage_mv[VOLTAGE_RAIL_COUNT];
+    uint8_t  fault[VOLTAGE_RAIL_COUNT];
+    uint8_t  healthy[VOLTAGE_RAIL_COUNT];
 
 } Voltage_RailStatus_t;
 
@@ -207,10 +189,13 @@ uint8_t Voltage_Controller_IsStarting(void);
 /*
  * Copy the complete live status of one rail.
  */
-void Voltage_Controller_GetRailStatus(
-    Voltage_Rail_t rail,
-    Voltage_RailStatus_t *status);
+void Voltage_Controller_GetStatus(
+    Voltage_RailStatus_t *status
+);
 
+void Voltage_Controller_GetStatus(
+    Voltage_RailStatus_t *status
+);
 
 /* ============================================================
  * CONSTANTS

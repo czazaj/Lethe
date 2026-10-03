@@ -35,11 +35,8 @@ Core/Src/Interface.o: ../Core/Src/Interface.c ../Core/Inc/Interface.h \
  ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h \
  ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h \
  ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h \
- ../Core/Inc/Menu.h ../Core/Inc/SH1106.h \
- C:/Users/czazaj/Desktop/wszystko/projekty/lethe/firmware/lethe/Drivers/u8g2/csrc/u8g2.h \
- C:/Users/czazaj/Desktop/wszystko/projekty/lethe/firmware/lethe/Drivers/u8g2/csrc/u8x8.h \
- ../Core/Inc/Voltage_Controller.h \
- ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os2.h
+ ../Core/Inc/esp32.h ../Core/Inc/FRAM_config.h \
+ ../Core/Inc/Voltage_controller.h
 ../Core/Inc/Interface.h:
 ../Core/Inc/main.h:
 ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h:
@@ -78,9 +75,6 @@ Core/Src/Interface.o: ../Core/Src/Interface.c ../Core/Inc/Interface.h \
 ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h:
 ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h:
 ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h:
-../Core/Inc/Menu.h:
-../Core/Inc/SH1106.h:
-C:/Users/czazaj/Desktop/wszystko/projekty/lethe/firmware/lethe/Drivers/u8g2/csrc/u8g2.h:
-C:/Users/czazaj/Desktop/wszystko/projekty/lethe/firmware/lethe/Drivers/u8g2/csrc/u8x8.h:
-../Core/Inc/Voltage_Controller.h:
-../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os2.h:
+../Core/Inc/esp32.h:
+../Core/Inc/FRAM_config.h:
+../Core/Inc/Voltage_controller.h:

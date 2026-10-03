@@ -1,28 +1,20 @@
 #include "esp32.h"
-
 #include "stm32f4xx_hal.h"
-
 #include <string.h>
-
 
 /* ========================================================================= */
 /* Private definitions                                                       */
 /* ========================================================================= */
 
-#define ESP32_STATUS_INTERVAL_MS      1000U
-
+#define ESP32_STATUS_INTERVAL_MS       1000U
+#define ESP32_PING_INTERVAL_MS         1000U
+#define ESP32_CONNECTION_TIMEOUT_MS    3000U
 
 /* ========================================================================= */
 /* UART handle                                                               */
 /* ========================================================================= */
 
-/*
- * UART4 is configured by CubeMX/main.c.
- *
- * Do NOT initialize UART4 here.
- */
 extern UART_HandleTypeDef huart4;
-
 
 /* ========================================================================= */
 /* Runtime state                                                             */
@@ -37,26 +29,19 @@ static uint8_t uart_rx_byte;
 static uint8_t rx_buffer[ESP32_RX_BUFFER_SIZE];
 
 static volatile uint16_t rx_write_index = 0U;
-static volatile uint16_t rx_read_index  = 0U;
+static volatile uint16_t rx_read_index = 0U;
 
 static uint16_t tx_sequence = 0U;
 
 static uint32_t last_status_tick = 0U;
+static uint32_t last_ping_tick = 0U;
+static uint32_t last_rx_tick = 0U;
 
+static uint8_t wifi_connected = 0U;
 
 /* ========================================================================= */
-/* CRC16                                                                      */
+/* CRC16                                                                     */
 /* ========================================================================= */
-
-/*
- * CRC-16/CCITT
- *
- * Polynomial:
- * 0x1021
- *
- * Initial value:
- * 0xFFFF
- */
 
 static uint16_t ESP32_CRC16(
     const uint8_t *data,
@@ -85,25 +70,17 @@ static uint16_t ESP32_CRC16(
     return crc;
 }
 
-
 /* ========================================================================= */
 /* RX ring buffer                                                             */
 /* ========================================================================= */
 
-static void ESP32_RX_PushByte(
-    uint8_t byte
-)
+static void ESP32_RX_PushByte(uint8_t byte)
 {
     uint16_t next_index;
 
     next_index =
         (uint16_t)((rx_write_index + 1U) % ESP32_RX_BUFFER_SIZE);
 
-    /*
-     * If the buffer is full, discard the new byte.
-     *
-     * This is preferable to overwriting unread data.
-     */
     if (next_index == rx_read_index)
     {
         return;
@@ -114,16 +91,13 @@ static void ESP32_RX_PushByte(
     rx_write_index = next_index;
 }
 
-
 static uint8_t ESP32_RX_Available(void)
 {
-    return (rx_read_index != rx_write_index) ? 1U : 0U;
+    return
+        (rx_read_index != rx_write_index) ? 1U : 0U;
 }
 
-
-static uint8_t ESP32_RX_GetByte(
-    uint8_t *byte
-)
+static uint8_t ESP32_RX_GetByte(uint8_t *byte)
 {
     if (byte == NULL)
     {
@@ -138,11 +112,11 @@ static uint8_t ESP32_RX_GetByte(
     *byte = rx_buffer[rx_read_index];
 
     rx_read_index =
-        (uint16_t)((rx_read_index + 1U) % ESP32_RX_BUFFER_SIZE);
+        (uint16_t)((rx_read_index + 1U) %
+                   ESP32_RX_BUFFER_SIZE);
 
     return 1U;
 }
-
 
 /* ========================================================================= */
 /* UART receive                                                               */
@@ -150,13 +124,12 @@ static uint8_t ESP32_RX_GetByte(
 
 static void ESP32_StartReceive(void)
 {
-    HAL_UART_Receive_IT(
+    (void)HAL_UART_Receive_IT(
         &huart4,
         &uart_rx_byte,
         1U
     );
 }
-
 
 /* ========================================================================= */
 /* Frame transmission                                                        */
@@ -194,26 +167,23 @@ static HAL_StatusTypeDef ESP32_SendFrame(
 
     sequence = tx_sequence++;
 
-    /* --------------------------------------------------------------------- */
-    /* Header                                                                */
-    /* --------------------------------------------------------------------- */
-
     frame[index++] = ESP32_FRAME_SOF1;
     frame[index++] = ESP32_FRAME_SOF2;
 
     frame[index++] = ESP32_PROTOCOL_VERSION;
-
     frame[index++] = (uint8_t)type;
 
-    frame[index++] = (uint8_t)(payload_length & 0xFFU);
-    frame[index++] = (uint8_t)(payload_length >> 8U);
+    frame[index++] =
+        (uint8_t)(payload_length & 0xFFU);
 
-    frame[index++] = (uint8_t)(sequence & 0xFFU);
-    frame[index++] = (uint8_t)(sequence >> 8U);
+    frame[index++] =
+        (uint8_t)(payload_length >> 8U);
 
-    /* --------------------------------------------------------------------- */
-    /* Payload                                                                */
-    /* --------------------------------------------------------------------- */
+    frame[index++] =
+        (uint8_t)(sequence & 0xFFU);
+
+    frame[index++] =
+        (uint8_t)(sequence >> 8U);
 
     if (payload_length > 0U)
     {
@@ -226,33 +196,16 @@ static HAL_StatusTypeDef ESP32_SendFrame(
         index += payload_length;
     }
 
-    /* --------------------------------------------------------------------- */
-    /* CRC                                                                    */
-    /* --------------------------------------------------------------------- */
-
-    /*
-     * CRC covers:
-     *
-     * VERSION
-     * TYPE
-     * LENGTH
-     * SEQUENCE
-     * PAYLOAD
-     *
-     * It does not cover SOF.
-     */
-
     crc = ESP32_CRC16(
         &frame[2],
         (uint16_t)(index - 2U)
     );
 
-    frame[index++] = (uint8_t)(crc & 0xFFU);
-    frame[index++] = (uint8_t)(crc >> 8U);
+    frame[index++] =
+        (uint8_t)(crc & 0xFFU);
 
-    /* --------------------------------------------------------------------- */
-    /* UART transmit                                                          */
-    /* --------------------------------------------------------------------- */
+    frame[index++] =
+        (uint8_t)(crc >> 8U);
 
     return HAL_UART_Transmit(
         &huart4,
@@ -262,7 +215,6 @@ static HAL_StatusTypeDef ESP32_SendFrame(
     );
 }
 
-
 /* ========================================================================= */
 /* Send status                                                                */
 /* ========================================================================= */
@@ -271,12 +223,6 @@ HAL_StatusTypeDef ESP32_SendStatus(void)
 {
     ESP32_StatusPayload_t payload;
 
-    /*
-     * Take a snapshot.
-     *
-     * This means controllers can continue changing their runtime values
-     * while the communication system works with a consistent copy.
-     */
     memset(
         &payload,
         0,
@@ -298,13 +244,14 @@ HAL_StatusTypeDef ESP32_SendStatus(void)
         sizeof(ESP32_LiveData_t)
     );
 
+    payload.wifi_connected = wifi_connected;
+
     return ESP32_SendFrame(
         ESP32_MSG_STATUS,
         (const uint8_t *)&payload,
         (uint16_t)sizeof(payload)
     );
 }
-
 
 /* ========================================================================= */
 /* Send configuration                                                        */
@@ -324,7 +271,6 @@ HAL_StatusTypeDef ESP32_SendConfig(void)
     );
 }
 
-
 /* ========================================================================= */
 /* Send ping                                                                  */
 /* ========================================================================= */
@@ -337,7 +283,6 @@ HAL_StatusTypeDef ESP32_SendPing(void)
         0U
     );
 }
-
 
 /* ========================================================================= */
 /* Process SET_CONFIG                                                        */
@@ -355,6 +300,11 @@ static void ESP32_ProcessSetConfig(
         return;
     }
 
+    if (payload == NULL)
+    {
+        return;
+    }
+
     if (length != sizeof(FlashConfigData_t))
     {
         return;
@@ -366,34 +316,22 @@ static void ESP32_ProcessSetConfig(
         sizeof(new_config)
     );
 
-    /*
-     * Never blindly accept configuration received over UART.
-     */
     if (!Flash_Config_IsValid(&new_config))
     {
         return;
     }
 
-    /*
-     * Update the live configuration used by the STM32.
-     */
+    if (Flash_Config_Save(&new_config) != HAL_OK)
+    {
+        return;
+    }
+
     memcpy(
         esp32_config,
         &new_config,
         sizeof(FlashConfigData_t)
     );
-
-    /*
-     * Persist the new configuration.
-     *
-     * Flash_Config_Save() uses the redundant FRAM slot mechanism already
-     * implemented by the configuration module.
-     */
-    Flash_Config_Save(
-        esp32_config
-    );
 }
-
 
 /* ========================================================================= */
 /* Process SET_LED                                                           */
@@ -406,7 +344,14 @@ static void ESP32_ProcessSetLED(
 {
     ESP32_SetLED_t command;
 
+    FlashConfigData_t new_config;
+
     if (esp32_config == NULL)
+    {
+        return;
+    }
+
+    if (payload == NULL)
     {
         return;
     }
@@ -432,7 +377,7 @@ static void ESP32_ProcessSetLED(
         return;
     }
 
-    if (command.target_brightness > 100U)
+    if (command.target_percent > 100U)
     {
         return;
     }
@@ -447,38 +392,51 @@ static void ESP32_ProcessSetLED(
         return;
     }
 
-    /*
-     * Update the LED configuration.
-     *
-     * These fields correspond to the LED schedule configuration that
-     * will be used by LED_controller.
-     */
-    esp32_config->led.channel[command.channel].enabled =
+    if (command.rise_duration_minutes > 1440U)
+    {
+        return;
+    }
+
+    if (command.fall_duration_minutes > 1440U)
+    {
+        return;
+    }
+
+    memcpy(
+        &new_config,
+        esp32_config,
+        sizeof(new_config)
+    );
+
+    new_config.led.channel[command.channel].enabled =
         command.enabled;
 
-    esp32_config->led.channel[command.channel].target_brightness =
-        command.target_brightness;
+    new_config.led.channel[command.channel].target_percent =
+        command.target_percent;
 
-    esp32_config->led.channel[command.channel].rise_start_minute =
+    new_config.led.channel[command.channel].rise_start_minute =
         command.rise_start_minute;
 
-    esp32_config->led.channel[command.channel].rise_duration_minutes =
+    new_config.led.channel[command.channel].rise_duration_minutes =
         command.rise_duration_minutes;
 
-    esp32_config->led.channel[command.channel].fall_start_minute =
+    new_config.led.channel[command.channel].fall_start_minute =
         command.fall_start_minute;
 
-    esp32_config->led.channel[command.channel].fall_duration_minutes =
+    new_config.led.channel[command.channel].fall_duration_minutes =
         command.fall_duration_minutes;
 
-    /*
-     * Persist the change.
-     */
-    Flash_Config_Save(
-        esp32_config
+    if (Flash_Config_Save(&new_config) != HAL_OK)
+    {
+        return;
+    }
+
+    memcpy(
+        esp32_config,
+        &new_config,
+        sizeof(new_config)
     );
 }
-
 
 /* ========================================================================= */
 /* Process SET_TEMPERATURE                                                    */
@@ -491,7 +449,14 @@ static void ESP32_ProcessSetTemperature(
 {
     ESP32_SetTemperature_t command;
 
+    FlashConfigData_t new_config;
+
     if (esp32_config == NULL)
+    {
+        return;
+    }
+
+    if (payload == NULL)
     {
         return;
     }
@@ -512,31 +477,37 @@ static void ESP32_ProcessSetTemperature(
         return;
     }
 
-    if (command.target_c10 < -400 ||
-        command.target_c10 > 1000)
+    if ((command.target_c10 < -400) ||
+        (command.target_c10 > 1000))
     {
         return;
     }
 
+    memcpy(
+        &new_config,
+        esp32_config,
+        sizeof(new_config)
+    );
+
     switch (command.sensor)
     {
         case 0U:
-            esp32_config->temperature.lamp1_target_c10 =
+            new_config.temperature.lamp1_target_c10 =
                 command.target_c10;
             break;
 
         case 1U:
-            esp32_config->temperature.lamp2_target_c10 =
+            new_config.temperature.lamp2_target_c10 =
                 command.target_c10;
             break;
 
         case 2U:
-            esp32_config->temperature.pcb_target_c10 =
+            new_config.temperature.pcb_target_c10 =
                 command.target_c10;
             break;
 
         case 3U:
-            esp32_config->temperature.terrarium_target_c10 =
+            new_config.temperature.terrarium_target_c10 =
                 command.target_c10;
             break;
 
@@ -544,11 +515,48 @@ static void ESP32_ProcessSetTemperature(
             return;
     }
 
-    Flash_Config_Save(
-        esp32_config
+    if (Flash_Config_Save(&new_config) != HAL_OK)
+    {
+        return;
+    }
+
+    memcpy(
+        esp32_config,
+        &new_config,
+        sizeof(new_config)
     );
 }
 
+/* ========================================================================= */
+/* Process connection status                                                  */
+/* ========================================================================= */
+
+static void ESP32_ProcessConnectionStatus(
+    const uint8_t *payload,
+    uint16_t length
+)
+{
+    ESP32_ConnectionStatusPayload_t status;
+
+    if (payload == NULL)
+    {
+        return;
+    }
+
+    if (length != sizeof(status))
+    {
+        return;
+    }
+
+    memcpy(
+        &status,
+        payload,
+        sizeof(status)
+    );
+
+    wifi_connected =
+        (status.wifi_connected != 0U) ? 1U : 0U;
+}
 
 /* ========================================================================= */
 /* Process received frame                                                     */
@@ -571,7 +579,6 @@ static void ESP32_ProcessFrame(
 
             break;
 
-
         case ESP32_MSG_SET_LED:
 
             ESP32_ProcessSetLED(
@@ -580,7 +587,6 @@ static void ESP32_ProcessFrame(
             );
 
             break;
-
 
         case ESP32_MSG_SET_TEMPERATURE:
 
@@ -591,13 +597,31 @@ static void ESP32_ProcessFrame(
 
             break;
 
+        case ESP32_MSG_CONNECTION_STATUS:
+
+            ESP32_ProcessConnectionStatus(
+                payload,
+                length
+            );
+
+            break;
+
+        case ESP32_MSG_PONG:
+
+            /*
+             * A valid PONG confirms that the ESP32
+             * received our heartbeat and answered it.
+             */
+
+            break;
 
         case ESP32_MSG_PING:
 
             /*
-             * Respond immediately.
+             * Also support ESP32 -> STM32 heartbeat.
              */
-            ESP32_SendFrame(
+
+            (void)ESP32_SendFrame(
                 ESP32_MSG_PONG,
                 NULL,
                 0U
@@ -605,16 +629,11 @@ static void ESP32_ProcessFrame(
 
             break;
 
-
         default:
 
-            /*
-             * Other commands are reserved for later.
-             */
             break;
     }
 }
-
 
 /* ========================================================================= */
 /* Frame parser                                                               */
@@ -636,103 +655,94 @@ typedef enum
 
 } ESP32_RX_State_t;
 
-
-static ESP32_RX_State_t rx_state = ESP32_RX_WAIT_SOF1;
+static ESP32_RX_State_t rx_state =
+    ESP32_RX_WAIT_SOF1;
 
 static uint8_t rx_version;
 static uint8_t rx_type;
 
 static uint16_t rx_length;
 static uint16_t rx_sequence;
-
 static uint16_t rx_payload_index;
-
 static uint16_t rx_received_crc;
 
-static uint8_t rx_payload[ESP32_MAX_PAYLOAD_SIZE];
-
+static uint8_t rx_payload[
+    ESP32_MAX_PAYLOAD_SIZE
+];
 
 /* ========================================================================= */
 /* Parse one byte                                                             */
 /* ========================================================================= */
 
-static void ESP32_ParseByte(
-    uint8_t byte
-)
+static void ESP32_ParseByte(uint8_t byte)
 {
     switch (rx_state)
     {
-        /* ----------------------------------------------------------------- */
         case ESP32_RX_WAIT_SOF1:
 
             if (byte == ESP32_FRAME_SOF1)
             {
-                rx_state = ESP32_RX_WAIT_SOF2;
+                rx_state =
+                    ESP32_RX_WAIT_SOF2;
             }
 
             break;
 
-
-        /* ----------------------------------------------------------------- */
         case ESP32_RX_WAIT_SOF2:
 
             if (byte == ESP32_FRAME_SOF2)
             {
-                rx_state = ESP32_RX_VERSION;
+                rx_state =
+                    ESP32_RX_VERSION;
             }
             else if (byte == ESP32_FRAME_SOF1)
             {
-                /*
-                 * Possible beginning of another frame.
-                 */
-                rx_state = ESP32_RX_WAIT_SOF2;
+                rx_state =
+                    ESP32_RX_WAIT_SOF2;
             }
             else
             {
-                rx_state = ESP32_RX_WAIT_SOF1;
+                rx_state =
+                    ESP32_RX_WAIT_SOF1;
             }
 
             break;
 
-
-        /* ----------------------------------------------------------------- */
         case ESP32_RX_VERSION:
 
             rx_version = byte;
 
             if (rx_version != ESP32_PROTOCOL_VERSION)
             {
-                rx_state = ESP32_RX_WAIT_SOF1;
+                rx_state =
+                    ESP32_RX_WAIT_SOF1;
             }
             else
             {
-                rx_state = ESP32_RX_TYPE;
+                rx_state =
+                    ESP32_RX_TYPE;
             }
 
             break;
 
-
-        /* ----------------------------------------------------------------- */
         case ESP32_RX_TYPE:
 
             rx_type = byte;
 
-            rx_state = ESP32_RX_LENGTH_LOW;
+            rx_state =
+                ESP32_RX_LENGTH_LOW;
 
             break;
 
-
-        /* ----------------------------------------------------------------- */
         case ESP32_RX_LENGTH_LOW:
 
             rx_length = byte;
 
-            rx_state = ESP32_RX_LENGTH_HIGH;
+            rx_state =
+                ESP32_RX_LENGTH_HIGH;
 
             break;
 
-
-        /* ----------------------------------------------------------------- */
         case ESP32_RX_LENGTH_HIGH:
 
             rx_length |=
@@ -740,29 +750,28 @@ static void ESP32_ParseByte(
 
             if (rx_length > ESP32_MAX_PAYLOAD_SIZE)
             {
-                rx_state = ESP32_RX_WAIT_SOF1;
+                rx_state =
+                    ESP32_RX_WAIT_SOF1;
             }
             else
             {
                 rx_payload_index = 0U;
 
-                rx_state = ESP32_RX_SEQUENCE_LOW;
+                rx_state =
+                    ESP32_RX_SEQUENCE_LOW;
             }
 
             break;
 
-
-        /* ----------------------------------------------------------------- */
         case ESP32_RX_SEQUENCE_LOW:
 
             rx_sequence = byte;
 
-            rx_state = ESP32_RX_SEQUENCE_HIGH;
+            rx_state =
+                ESP32_RX_SEQUENCE_HIGH;
 
             break;
 
-
-        /* ----------------------------------------------------------------- */
         case ESP32_RX_SEQUENCE_HIGH:
 
             rx_sequence |=
@@ -770,56 +779,43 @@ static void ESP32_ParseByte(
 
             if (rx_length == 0U)
             {
-                rx_state = ESP32_RX_CRC_LOW;
+                rx_state =
+                    ESP32_RX_CRC_LOW;
             }
             else
             {
-                rx_state = ESP32_RX_PAYLOAD;
+                rx_state =
+                    ESP32_RX_PAYLOAD;
             }
 
             break;
 
-
-        /* ----------------------------------------------------------------- */
         case ESP32_RX_PAYLOAD:
 
-            rx_payload[rx_payload_index++] = byte;
+            rx_payload[rx_payload_index++] =
+                byte;
 
             if (rx_payload_index >= rx_length)
             {
-                rx_state = ESP32_RX_CRC_LOW;
+                rx_state =
+                    ESP32_RX_CRC_LOW;
             }
 
             break;
 
-
-        /* ----------------------------------------------------------------- */
         case ESP32_RX_CRC_LOW:
 
             rx_received_crc = byte;
 
-            rx_state = ESP32_RX_CRC_HIGH;
+            rx_state =
+                ESP32_RX_CRC_HIGH;
 
             break;
 
-
-        /* ----------------------------------------------------------------- */
         case ESP32_RX_CRC_HIGH:
         {
             uint16_t calculated_crc;
 
-            rx_received_crc |=
-                (uint16_t)byte << 8U;
-
-            /*
-             * Reconstruct the part covered by CRC.
-             *
-             * VERSION
-             * TYPE
-             * LENGTH
-             * SEQUENCE
-             * PAYLOAD
-             */
             uint8_t crc_buffer[
                 1U +
                 1U +
@@ -830,8 +826,14 @@ static void ESP32_ParseByte(
 
             uint16_t index = 0U;
 
-            crc_buffer[index++] = rx_version;
-            crc_buffer[index++] = rx_type;
+            rx_received_crc |=
+                (uint16_t)byte << 8U;
+
+            crc_buffer[index++] =
+                rx_version;
+
+            crc_buffer[index++] =
+                rx_type;
 
             crc_buffer[index++] =
                 (uint8_t)(rx_length & 0xFFU);
@@ -864,6 +866,13 @@ static void ESP32_ParseByte(
 
             if (calculated_crc == rx_received_crc)
             {
+                /*
+                 * Only valid frames count as communication.
+                 */
+
+                last_rx_tick =
+                    HAL_GetTick();
+
                 ESP32_ProcessFrame(
                     rx_type,
                     rx_payload,
@@ -871,24 +880,20 @@ static void ESP32_ParseByte(
                 );
             }
 
-            /*
-             * Ready for the next frame.
-             */
-            rx_state = ESP32_RX_WAIT_SOF1;
+            rx_state =
+                ESP32_RX_WAIT_SOF1;
 
             break;
         }
 
-
-        /* ----------------------------------------------------------------- */
         default:
 
-            rx_state = ESP32_RX_WAIT_SOF1;
+            rx_state =
+                ESP32_RX_WAIT_SOF1;
 
             break;
     }
 }
-
 
 /* ========================================================================= */
 /* Initialization                                                             */
@@ -914,38 +919,37 @@ HAL_StatusTypeDef ESP32_Init(
     rx_write_index = 0U;
     rx_read_index = 0U;
 
-    rx_state = ESP32_RX_WAIT_SOF1;
+    rx_state =
+        ESP32_RX_WAIT_SOF1;
 
     tx_sequence = 0U;
 
+    wifi_connected = 0U;
+
+    last_rx_tick = 0U;
+
     /*
-     * Enable the 5 V supply powering the ESP32.
+     * ESP32 power:
      *
      * EN_5V_CON_A = PD3
      */
+
     HAL_GPIO_WritePin(
-        ESP32_POWER_GPIO_Port,
-        ESP32_POWER_Pin,
+        GPIOD,
+        GPIO_PIN_3,
         GPIO_PIN_SET
     );
 
-    /*
-     * Give the ESP32 some time to start.
-     *
-     * We do not block here.
-     *
-     * The first status frame will be sent normally after one second.
-     */
-    last_status_tick = HAL_GetTick();
+    last_status_tick =
+        HAL_GetTick();
 
-    /*
-     * Start one-byte UART reception.
-     */
+    last_ping_tick =
+        HAL_GetTick();
+
     ESP32_StartReceive();
 
     return HAL_OK;
 }
-
 
 /* ========================================================================= */
 /* Main update                                                                */
@@ -954,35 +958,85 @@ HAL_StatusTypeDef ESP32_Init(
 void ESP32_Update(void)
 {
     uint8_t byte;
+    uint32_t now;
 
-    /*
-     * Process everything currently received.
-     *
-     * No blocking UART receive is performed here.
-     */
     while (ESP32_RX_GetByte(&byte))
     {
         ESP32_ParseByte(byte);
     }
 
-    /*
-     * Update uptime.
-     */
+    now = HAL_GetTick();
+
     esp32_live_data.uptime_seconds =
-        HAL_GetTick() / 1000U;
+        now / 1000U;
 
     /*
-     * Send status once every second.
+     * Send heartbeat periodically.
      */
-    if ((HAL_GetTick() - last_status_tick) >=
+
+    if ((now - last_ping_tick) >=
+        ESP32_PING_INTERVAL_MS)
+    {
+        last_ping_tick = now;
+
+        (void)ESP32_SendPing();
+    }
+
+    /*
+     * UART connection timeout.
+     */
+
+    if ((last_rx_tick == 0U) ||
+        ((now - last_rx_tick) >
+         ESP32_CONNECTION_TIMEOUT_MS))
+    {
+        wifi_connected = 0U;
+    }
+
+    /*
+     * Periodic status.
+     */
+
+    if ((now - last_status_tick) >=
         ESP32_STATUS_INTERVAL_MS)
     {
-        last_status_tick = HAL_GetTick();
+        last_status_tick = now;
 
-        ESP32_SendStatus();
+        (void)ESP32_SendStatus();
     }
 }
 
+/* ========================================================================= */
+/* Connection state API                                                       */
+/* ========================================================================= */
+
+uint8_t ESP32_IsConnected(void)
+{
+    uint32_t now = HAL_GetTick();
+
+    if (last_rx_tick == 0U)
+    {
+        return 0U;
+    }
+
+    if ((now - last_rx_tick) >
+        ESP32_CONNECTION_TIMEOUT_MS)
+    {
+        return 0U;
+    }
+
+    return 1U;
+}
+
+uint8_t ESP32_IsWiFiConnected(void)
+{
+    if (!ESP32_IsConnected())
+    {
+        return 0U;
+    }
+
+    return wifi_connected;
+}
 
 /* ========================================================================= */
 /* Live data API                                                              */
@@ -1007,9 +1061,8 @@ void ESP32_SetLEDBrightness(
         brightness_percent;
 }
 
-
 void ESP32_SetVoltage(
-    FlashConfig_VoltageRail_t rail,
+		Voltage_Rail_t rail,
     uint16_t voltage_mv
 )
 {
@@ -1021,7 +1074,6 @@ void ESP32_SetVoltage(
     esp32_live_data.voltage_mv[rail] =
         voltage_mv;
 }
-
 
 void ESP32_SetTemperature(
     uint8_t sensor,
@@ -1037,7 +1089,6 @@ void ESP32_SetTemperature(
         temperature_c10;
 }
 
-
 void ESP32_SetWaterState(
     uint8_t actuator,
     uint8_t state
@@ -1052,7 +1103,6 @@ void ESP32_SetWaterState(
         (state != 0U) ? 1U : 0U;
 }
 
-
 void ESP32_SetActiveFaultCount(
     uint8_t count
 )
@@ -1061,12 +1111,10 @@ void ESP32_SetActiveFaultCount(
         count;
 }
 
-
 uint32_t ESP32_GetUptimeSeconds(void)
 {
     return HAL_GetTick() / 1000U;
 }
-
 
 /* ========================================================================= */
 /* UART callback                                                              */
@@ -1078,16 +1126,38 @@ void ESP32_UART_RxCpltCallback(
 {
     if (huart == &huart4)
     {
-        /*
-         * Put received byte into the ring buffer.
-         */
         ESP32_RX_PushByte(
             uart_rx_byte
         );
 
-        /*
-         * Immediately arm reception for the next byte.
-         */
         ESP32_StartReceive();
     }
+}
+
+/* ========================================================================= */
+/* UART error callback                                                       */
+/* ========================================================================= */
+
+void ESP32_UART_ErrorCallback(
+    UART_HandleTypeDef *huart
+)
+{
+    if (huart != &huart4)
+    {
+        return;
+    }
+
+    /*
+     * Discard the currently incomplete frame.
+     * The next valid frame will start a fresh parser.
+     */
+
+    rx_state =
+        ESP32_RX_WAIT_SOF1;
+
+    rx_payload_index = 0U;
+
+    (void)HAL_UART_AbortReceive_IT(huart);
+
+    ESP32_StartReceive();
 }

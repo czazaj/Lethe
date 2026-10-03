@@ -22,21 +22,17 @@ typedef enum
 
 typedef struct
 {
-    /* Reservoir levels */
     Water_Level_t sprinkler_reservoir;
     Water_Level_t mist_reservoir;
 
-    /* Safety permissions */
     uint8_t sprinklers_allowed;
     uint8_t mist_allowed;
 
-    /* Current actuator states */
     uint8_t sprinklers_running;
     uint8_t waterfall_running;
     uint8_t mist_running;
 
-    /* Current sprinkler PWM */
-    uint8_t sprinklers_pwm;
+    uint8_t sprinkler_pwm_percent;
 
 } Water_Controller_Status_t;
 

@@ -79,22 +79,15 @@ void LED_Off(
  */
 void LED_Rise(
     LED_Channel_t channel,
-    uint32_t duration_ms);
+    uint8_t start_percent,
+    uint32_t duration_ms
+);
 
-
-/*
- * Start a smooth transition from the current intensity
- * to 0%.
- *
- * The function is NON-BLOCKING.
- *
- * LED_Update() must be called periodically.
- */
 void LED_Fall(
     LED_Channel_t channel,
-    uint32_t duration_ms);
-
-
+    uint8_t start_percent,
+    uint32_t duration_ms
+);
 /*
  * Update active LED transitions.
  *

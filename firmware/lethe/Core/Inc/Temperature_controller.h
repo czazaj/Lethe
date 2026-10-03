@@ -49,25 +49,14 @@ typedef enum
  */
 typedef struct
 {
-    int16_t lamp1_temperature_x10;
-    int16_t lamp2_temperature_x10;
-    int16_t pcb_temperature_x10;
+    int16_t temperature_x10[TEMPERATURE_SENSOR_COUNT];
 
-    /*
-     * Terrarium temperature will remain 0 until the
-     * SHT41A is implemented.
-     */
     int16_t terrarium_temperature_x10;
+    int16_t terrarium_humidity_x10;
 
-    /*
-     * Relative humidity, %RH * 10.
-     *
-     * 0 until SHT41A is implemented.
-     */
-    uint16_t terrarium_humidity_x10;
+    uint8_t fan_pwm[FAN_COUNT];
 
 } Temperature_Controller_Status_t;
-
 
 /* ============================================================
  * INITIALIZATION
