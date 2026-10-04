@@ -329,122 +329,67 @@ int main(void)
   MX_TIM9_Init();
   /* USER CODE BEGIN 2 */
 
-
     /* ---------------------------------------------------------------------- */
-    /* FRAM / Configuration                                                   */
-    /* ---------------------------------------------------------------------- */
-
-    /*
-     * Load the persistent Lethe configuration from FRAM.
-     *
-     * Flash_Config_Init():
-     *
-     *  - initializes the FRAM
-     *  - checks both configuration slots
-     *  - selects the newest valid configuration
-     *  - loads defaults if no valid configuration exists
-     */
-    if (Flash_Config_Init() != HAL_OK)
-    {
-        /*
-         * FRAM failure should not prevent the rest of the firmware
-         * from starting.
-         *
-         * The FRAM module itself keeps the configuration in RAM.
-         */
-    }
-
-
-    /* ---------------------------------------------------------------------- */
-    /* ADC                                                                    */
+    /* ADC Controller                                                         */
     /* ---------------------------------------------------------------------- */
 
-    /*
-     * Initialize the ADC controller.
-     *
-     * This starts the DMA-based ADC measurement system.
-     */
     ADC_Controller_Init();
 
 
     /* ---------------------------------------------------------------------- */
-    /* TIM3                                                                   */
+    /* Start TIM3                                                             */
+    /*                                                                      */
+    /* TIM3 is used as the ADC trigger and also provides LED/water PWM.       */
     /* ---------------------------------------------------------------------- */
 
-    /*
-     * TIM3 has multiple responsibilities:
-     *
-     *   CH1 -> LED RED
-     *   CH2 -> LED WHITE
-     *   CH4 -> sprinkler PWM
-     *
-     * TIM3 is also used as the ADC trigger source.
-     *
-     * Therefore start the timer base here.
-     *
-     * Individual PWM channels are started by their controllers.
-     */
     if (HAL_TIM_Base_Start(&htim3) != HAL_OK)
     {
-        /*
-         * Timer start failure.
-         *
-         * The voltage controller will still initialize,
-         * but ADC triggering/PWM may not work correctly.
-         */
+        Error_Handler();
     }
 
 
     /* ---------------------------------------------------------------------- */
     /* Voltage Controller                                                     */
+    /*                                                                      */
+    /* IMPORTANT: The FRAM is powered from the 3V3 connector controlled by    */
+    /* the voltage/power system, so the voltage controller must be started    */
+    /* before attempting to access the FRAM.                                  */
     /* ---------------------------------------------------------------------- */
 
     Voltage_Controller_Init();
 
 
+    /*
+     * Give the voltage controller one immediate update before accessing
+     * the FRAM.
+     *
+     * This is important if EN_3V3_CON_B is normally enabled by
+     * Voltage_Controller_Update().
+     */
+    Voltage_Controller_Update();
+
+
     /* ---------------------------------------------------------------------- */
-    /* LED Controller                                                         */
+    /* FRAM Configuration                                                     */
+    /*                                                                      */
+    /* The FRAM is now powered, so SPI communication can safely begin.        */
+    /* ---------------------------------------------------------------------- */
+
+    if (Flash_Config_Init() != HAL_OK)
+    {
+        Error_Handler();
+    }
+
+
+    /* ---------------------------------------------------------------------- */
+    /* Remaining controllers                                                  */
     /* ---------------------------------------------------------------------- */
 
     LED_Init();
 
-
-    /* ---------------------------------------------------------------------- */
-    /* Temperature Controller                                                 */
-    /* ---------------------------------------------------------------------- */
-
     Temperature_Controller_Init();
 
-
-    /* ---------------------------------------------------------------------- */
-    /* Water Controller                                                       */
-    /* ---------------------------------------------------------------------- */
-
     Water_Controller_Init();
-
-
-    /*
-     * ESP32_Init() is intentionally NOT called here.
-     *
-     * It is called from StartESP32Task() after the RTOS scheduler
-     * has started.
-     *
-     * This keeps ESP32 communication initialization inside its
-     * communication task.
-     */
-
-
-    /*
-     * The local Interface/OLED is intentionally disabled.
-     *
-     * There is currently no:
-     *
-     *     Interface_Init();
-     *
-     * and no UI task.
-     *
-     * The ESP32 + Windows application is the active user interface.
-     */
 
 
   /* USER CODE END 2 */
@@ -470,78 +415,11 @@ int main(void)
   defaultTaskHandle = osThreadNew(StartDefaultTask, NULL, &defaultTask_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
-
-
-    /* ---------------------------------------------------------------------- */
-    /* Voltage Controller                                                     */
-    /* ---------------------------------------------------------------------- */
-
-    voltageTaskHandle =
-        osThreadNew(
-            StartVoltageTask,
-            NULL,
-            &voltageTask_attributes
-        );
-
-
-    /* ---------------------------------------------------------------------- */
-    /* LED Controller                                                         */
-    /* ---------------------------------------------------------------------- */
-
-    ledTaskHandle =
-        osThreadNew(
-            StartLEDTask,
-            NULL,
-            &ledTask_attributes
-        );
-
-
-    /* ---------------------------------------------------------------------- */
-    /* Temperature Controller                                                 */
-    /* ---------------------------------------------------------------------- */
-
-    temperatureTaskHandle =
-        osThreadNew(
-            StartTemperatureTask,
-            NULL,
-            &temperatureTask_attributes
-        );
-
-
-    /* ---------------------------------------------------------------------- */
-    /* Water Controller                                                       */
-    /* ---------------------------------------------------------------------- */
-
-    waterTaskHandle =
-        osThreadNew(
-            StartWaterTask,
-            NULL,
-            &waterTask_attributes
-        );
-
-
-    /* ---------------------------------------------------------------------- */
-    /* ESP32 Communication                                                    */
-    /* ---------------------------------------------------------------------- */
-
-    esp32TaskHandle =
-        osThreadNew(
-            StartESP32Task,
-            NULL,
-            &esp32Task_attributes
-        );
-
-
-    /*
-     * There is intentionally NO UI task.
-     *
-     * The local OLED/buttons/encoder interface is disabled.
-     */
-
-
+  /* add threads, ... */
   /* USER CODE END RTOS_THREADS */
 
   /* USER CODE BEGIN RTOS_EVENTS */
+  /* add events, ... */
   /* USER CODE END RTOS_EVENTS */
 
   /* Start scheduler */
@@ -1380,13 +1258,16 @@ static void MX_GPIO_Init(void)
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOD, EN_24V_E_Pin|EN_24V_F_Pin|EN_waterfall_Pin|EN_3V3_CON_A_Pin
-                          |EN_3V3_CON_B_Pin|EN_5V_CON_A_Pin|EN_5V_CON_B_Pin, GPIO_PIN_RESET);
+                          |EN_5V_CON_A_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(EN_24V_CON_A_GPIO_Port, EN_24V_CON_A_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOC, EN_230V_Pin|EN_5V_Pin|EN_3V3_Pin, GPIO_PIN_RESET);
+
+  /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(GPIOD, EN_3V3_CON_B_Pin|EN_5V_CON_B_Pin, GPIO_PIN_SET);
 
   /*Configure GPIO pin : CS_Pin */
   GPIO_InitStruct.Pin = CS_Pin;

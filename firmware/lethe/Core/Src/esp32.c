@@ -928,18 +928,6 @@ HAL_StatusTypeDef ESP32_Init(
 
     last_rx_tick = 0U;
 
-    /*
-     * ESP32 power:
-     *
-     * EN_5V_CON_A = PD3
-     */
-
-    HAL_GPIO_WritePin(
-        GPIOD,
-        GPIO_PIN_3,
-        GPIO_PIN_SET
-    );
-
     last_status_tick =
         HAL_GetTick();
 

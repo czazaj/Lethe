@@ -70,27 +70,6 @@ static void FRAM_GPIO_Init(void)
         FRAM_CS_Pin,
         GPIO_PIN_SET
     );
-
-    /* --------------------------------------------------------------------- */
-    /* FRAM power - PD2                                                     */
-    /* --------------------------------------------------------------------- */
-
-    GPIO_InitStruct.Pin = FRAM_POWER_Pin;
-    GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-    GPIO_InitStruct.Pull = GPIO_NOPULL;
-    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-
-    HAL_GPIO_Init(
-        FRAM_POWER_GPIO_Port,
-        &GPIO_InitStruct
-    );
-
-    HAL_GPIO_WritePin(
-        FRAM_POWER_GPIO_Port,
-        FRAM_POWER_Pin,
-        GPIO_PIN_SET
-    );
-
     /* --------------------------------------------------------------------- */
     /* SPI1 pins                                                             */
     /*                                                                       */

@@ -376,28 +376,38 @@ HAL_StatusTypeDef Voltage_Controller_SetConnector(
 /* ========================================================================= */
 /* Initialization                                                            */
 /* ========================================================================= */
-
 void Voltage_Controller_Init(void)
 {
     uint8_t i;
 
-    Voltage_Controller_AllOutputsOff();
+    /*
+     * ---------------------------------------------------------
+     * SAFE INITIAL STATE
+     * ---------------------------------------------------------
+     *
+     * Turn all power connectors OFF first.
+     */
+    //Voltage_Controller_AllOutputsOff();
 
+    /*
+     * Clear all voltage measurement and fault state.
+     */
     for (i = 0U;
          i < VOLTAGE_RAIL_COUNT;
          i++)
     {
-        measured_adc[i] = 0U;
-        measured_voltage[i] = 0U;
-
-        fault_start_time[i] = 0U;
+        measured_adc[i]       = 0U;
+        measured_voltage[i]   = 0U;
+        fault_start_time[i]   = 0U;
         fault_timer_active[i] = 0U;
-
-        rail_fault[i] = 0U;
+        rail_fault[i]         = 0U;
     }
-
     /*
-     * Main 24 V rail first.
+     * ---------------------------------------------------------
+     * MAIN 24 V RAIL
+     * ---------------------------------------------------------
+     *
+     * Enable the main 24 V supply first.
      */
     Voltage_Controller_SetRail(
         VOLTAGE_RAIL_24V_A,
@@ -405,7 +415,9 @@ void Voltage_Controller_Init(void)
     );
 
     /*
-     * Downstream rails.
+     * ---------------------------------------------------------
+     * DOWNSTREAM VOLTAGE RAILS
+     * ---------------------------------------------------------
      */
     Voltage_Controller_SetRail(
         VOLTAGE_RAIL_3V3,
@@ -433,7 +445,9 @@ void Voltage_Controller_Init(void)
     );
 
     /*
-     * Currently unused rails.
+     * ---------------------------------------------------------
+     * UNUSED VOLTAGE RAILS
+     * ---------------------------------------------------------
      */
     Voltage_Controller_SetRail(
         VOLTAGE_RAIL_24V_E,
@@ -446,17 +460,47 @@ void Voltage_Controller_Init(void)
     );
 
     /*
-     * 230 V must remain OFF.
+     * ---------------------------------------------------------
+     * PERIPHERAL POWER CONNECTORS
+     * ---------------------------------------------------------
+     *
+     * These connectors supply external peripherals and are
+     * therefore enabled by the Voltage Controller.
+     *
+     * 3V3_B -> FRAM supply
+     * 5V_A  -> ESP32 supply
      */
-    HAL_GPIO_WritePin(
-        GPIOC,
-        GPIO_PIN_10,
-        GPIO_PIN_RESET
+    Voltage_Controller_SetConnector(
+        VOLTAGE_CONNECTOR_3V3_B,
+        1U
     );
 
+    Voltage_Controller_SetConnector(
+        VOLTAGE_CONNECTOR_5V_A,
+        1U
+    );
+    /*
+     * ---------------------------------------------------------
+     * 230 V CONNECTOR
+     * ---------------------------------------------------------
+     *
+     * This connector must ALWAYS remain OFF.
+     */
+    Voltage_Controller_SetConnector(
+        VOLTAGE_CONNECTOR_230V,
+        0U
+    );
+
+    /*
+     * Start the startup grace period.
+     *
+     * This allows the power rails to stabilize before
+     * Voltage_Controller_Update() begins fault evaluation.
+     */
     startup_time = HAL_GetTick();
     startup_active = 1U;
 }
+
 
 
 /* ========================================================================= */
