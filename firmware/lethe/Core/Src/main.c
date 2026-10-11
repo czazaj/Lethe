@@ -20,12 +20,11 @@
 #include "Water_controller.h"
 #include "FRAM_config.h"
 #include "esp32.h"
-
+#include "Interface.h"
 /*
  * Local UI is currently disabled.
  *
  * Do NOT include:
- *   Interface.h
  *   Menu.h
  *   SH1106.h
  *   u8g2.h
@@ -86,7 +85,7 @@ osThreadId_t ledTaskHandle;
 osThreadId_t temperatureTaskHandle;
 osThreadId_t waterTaskHandle;
 osThreadId_t esp32TaskHandle;
-
+osThreadId_t interfaceTaskHandle;
 
 /* -------------------------------------------------------------------------- */
 /* RTOS task attributes                                                       */
@@ -132,6 +131,12 @@ const osThreadAttr_t esp32Task_attributes =
 };
 
 
+const osThreadAttr_t interfaceTask_attributes =
+{
+    .name = "InterfaceTask",
+    .stack_size = 1024 * 2,
+    .priority = osPriorityNormal,
+};
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -160,6 +165,7 @@ void StartLEDTask(void *argument);
 void StartTemperatureTask(void *argument);
 void StartWaterTask(void *argument);
 void StartESP32Task(void *argument);
+void StartInterfaceTask(void *argument);
 
 /* USER CODE END PFP */
 
@@ -173,14 +179,9 @@ void StartESP32Task(void *argument);
 
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 {
-    /*
-     * ESP32 module is connected to UART4.
-     *
-     * The ESP32 module decides whether this interrupt belongs
-     * to its communication layer.
-     */
     ESP32_UART_RxCpltCallback(huart);
 }
+
 
 
 /* -------------------------------------------------------------------------- */
@@ -268,22 +269,67 @@ void StartWaterTask(void *argument)
 
 void StartESP32Task(void *argument)
 {
-    (void)argument;
-
     /*
-     * Initialize ESP32 communication using the active
-     * configuration loaded from FRAM.
+     * Initialize ESP32 UART communication once.
      */
-    ESP32_Init(Flash_Config_GetData());
+    if (ESP32_Init() != HAL_OK)
+    {
+        /*
+         * Initialization failed.
+         */
+        for (;;)
+        {
+            osDelay(1000);
+        }
+    }
+
 
     for (;;)
     {
+        /*
+         * Process received ESP32 commands.
+         */
         ESP32_Update();
 
+
+        /*
+         * Run the task every 10 ms.
+         */
         osDelay(10);
     }
 }
 
+
+
+/* -------------------------------------------------------------------------- */
+/* Interface Task                                                             */
+/* -------------------------------------------------------------------------- */
+
+void StartInterfaceTask(void *argument)
+{
+    (void)argument;
+
+    for (;;)
+    {
+        Interface_Update();
+
+        /*
+         * The physical UI is currently disabled.
+         *
+         * This task is kept so that the Interface module has its own
+         * RTOS context and can later be extended with:
+         *
+         *     - OLED
+         *     - buttons
+         *     - encoder
+         *
+         * RGB commands from the desktop are handled immediately by
+         * Interface_SetRGB().
+         */
+
+        osDelay(10);
+    }
+}
 
 /* USER CODE END 0 */
 
@@ -338,8 +384,6 @@ int main(void)
 
     /* ---------------------------------------------------------------------- */
     /* Start TIM3                                                             */
-    /*                                                                      */
-    /* TIM3 is used as the ADC trigger and also provides LED/water PWM.       */
     /* ---------------------------------------------------------------------- */
 
     if (HAL_TIM_Base_Start(&htim3) != HAL_OK)
@@ -375,23 +419,28 @@ int main(void)
     /* The FRAM is now powered, so SPI communication can safely begin.        */
     /* ---------------------------------------------------------------------- */
 
-    if (Flash_Config_Init() != HAL_OK)
-    {
-        Error_Handler();
-    }
+    if (Flash_Config_TestAndReport(&huart4) != HAL_OK)
+       {
+           /* Keep the MCU alive so the ESP32 serial bridge can
+              display the diagnostic error message. */
+           while (1)
+           {
+               HAL_Delay(1000);
+           }
+       }
 
 
     /* ---------------------------------------------------------------------- */
     /* Remaining controllers                                                  */
     /* ---------------------------------------------------------------------- */
 
-    LED_Init();
+//    LED_Init();
 
-    Temperature_Controller_Init();
+//    Temperature_Controller_Init();
 
-    Water_Controller_Init();
+//    Water_Controller_Init();
 
-
+    Interface_Init();
   /* USER CODE END 2 */
 
   /* Init scheduler */
@@ -412,7 +461,33 @@ int main(void)
 
   /* Create the thread(s) */
   /* creation of defaultTask */
-  defaultTaskHandle = osThreadNew(StartDefaultTask, NULL, &defaultTask_attributes);
+  defaultTaskHandle = osThreadNew(StartDefaultTask,
+                                  NULL,
+                                  &defaultTask_attributes);
+
+  voltageTaskHandle = osThreadNew(StartVoltageTask,
+                                  NULL,
+                                  &voltageTask_attributes);
+/*
+  ledTaskHandle = osThreadNew(StartLEDTask,
+                              NULL,
+                              &ledTask_attributes);
+
+  temperatureTaskHandle = osThreadNew(StartTemperatureTask,
+                                      NULL,
+                                      &temperatureTask_attributes);
+
+  waterTaskHandle = osThreadNew(StartWaterTask,
+                                NULL,
+                                &waterTask_attributes);
+*/
+  esp32TaskHandle = osThreadNew(StartESP32Task,
+                                NULL,
+                                &esp32Task_attributes);
+
+  interfaceTaskHandle = osThreadNew(StartInterfaceTask,
+                                    NULL,
+                                    &interfaceTask_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -1257,7 +1332,7 @@ static void MX_GPIO_Init(void)
                           |EN_24V_D_Pin|EN_24V_CON_B_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOD, EN_24V_E_Pin|EN_24V_F_Pin|EN_waterfall_Pin|EN_3V3_CON_A_Pin
+  HAL_GPIO_WritePin(GPIOD, EN_24V_E_Pin|EN_12V_F_Pin|EN_waterfall_Pin|EN_3V3_CON_A_Pin
                           |EN_5V_CON_A_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
@@ -1295,9 +1370,9 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(GPIOE, &GPIO_InitStruct);
 
-  /*Configure GPIO pins : EN_24V_E_Pin EN_24V_F_Pin EN_waterfall_Pin EN_3V3_CON_A_Pin
+  /*Configure GPIO pins : EN_24V_E_Pin EN_12V_F_Pin EN_waterfall_Pin EN_3V3_CON_A_Pin
                            EN_3V3_CON_B_Pin EN_5V_CON_A_Pin EN_5V_CON_B_Pin */
-  GPIO_InitStruct.Pin = EN_24V_E_Pin|EN_24V_F_Pin|EN_waterfall_Pin|EN_3V3_CON_A_Pin
+  GPIO_InitStruct.Pin = EN_24V_E_Pin|EN_12V_F_Pin|EN_waterfall_Pin|EN_3V3_CON_A_Pin
                           |EN_3V3_CON_B_Pin|EN_5V_CON_A_Pin|EN_5V_CON_B_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;

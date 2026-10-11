@@ -1,3 +1,0 @@
-../Core/Src/Flash_config.c:10:17:Flash_Config_CalculateCRC	1
-../Core/Src/Flash_config.c:28:6:Flash_Config_Load	4
-../Core/Src/Flash_config.c:90:19:Flash_Config_Save	9

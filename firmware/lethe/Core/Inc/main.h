@@ -123,8 +123,8 @@ void Error_Handler(void);
 #define EN_24V_D_GPIO_Port GPIOB
 #define EN_24V_E_Pin GPIO_PIN_8
 #define EN_24V_E_GPIO_Port GPIOD
-#define EN_24V_F_Pin GPIO_PIN_9
-#define EN_24V_F_GPIO_Port GPIOD
+#define EN_12V_F_Pin GPIO_PIN_9
+#define EN_12V_F_GPIO_Port GPIOD
 #define LED_spare2_Pin GPIO_PIN_12
 #define LED_spare2_GPIO_Port GPIOD
 #define LED_spare1_Pin GPIO_PIN_13

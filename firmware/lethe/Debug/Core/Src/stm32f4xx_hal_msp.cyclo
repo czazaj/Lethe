@@ -13,4 +13,4 @@
 ../Core/Src/stm32f4xx_hal_msp.c:691:6:HAL_TIM_PWM_MspDeInit	5
 ../Core/Src/stm32f4xx_hal_msp.c:746:6:HAL_TIM_Base_MspDeInit	3
 ../Core/Src/stm32f4xx_hal_msp.c:779:6:HAL_UART_MspInit	3
-../Core/Src/stm32f4xx_hal_msp.c:847:6:HAL_UART_MspDeInit	3
+../Core/Src/stm32f4xx_hal_msp.c:850:6:HAL_UART_MspDeInit	3
