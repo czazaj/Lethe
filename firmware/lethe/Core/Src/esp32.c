@@ -1,5 +1,6 @@
 #include "ESP32.h"
-#include "Interface.h"
+#include "Gateway_Handle.h"
+#include "Debug.h"
 
 #include "stm32f4xx_hal.h"
 #include "cmsis_os.h"
@@ -37,6 +38,7 @@ extern UART_HandleTypeDef huart4;
  * One byte is received at a time using UART interrupt mode.
  */
 static uint8_t esp32_rx_byte;
+static uint8_t esp32_dropping_line = 0U;
 
 
 /* ============================================================================
@@ -83,7 +85,7 @@ static void ESP32_StartReceive(void)
  * Initialization
  * ========================================================================== */
 
-HAL_StatusTypeDef ESP32_Init(void)
+HAL_StatusTypeDef ESP32_Init(UART_HandleTypeDef *huart)
 {
     /*
      * Reset parser.
@@ -203,160 +205,51 @@ void ESP32_UART_RxCpltCallback(
  * Process one received byte
  * ========================================================================== */
 
+
 static void ESP32_ProcessByte(uint8_t byte)
 {
-    /* ------------------------------------------------------------------------
-     * Ignore carriage return
-     * ---------------------------------------------------------------------- */
-
+    /* Ignore CR in CRLF line endings. */
     if (byte == '\r')
     {
         return;
     }
 
-
-    /* ------------------------------------------------------------------------
-     * End of command
-     * ---------------------------------------------------------------------- */
-
     if (byte == '\n')
     {
-        unsigned int r = 0U;
-        unsigned int g = 0U;
-        unsigned int b = 0U;
-
-        /*
-         * Terminate the received string.
-         */
-        esp32_rx_buffer[esp32_rx_index] = '\0';
-
-
-        /*
-         * Parse the exact same command format as the old working code:
-         *
-         *     RGB R=1,G=0,B=1
-         */
-        int result = sscanf(
-            esp32_rx_buffer,
-            "RGB R=%u,G=%u,B=%u",
-            &r,
-            &g,
-            &b
-        );
-
-
-        if (result == 3)
+        if (esp32_dropping_line == 0U)
         {
-            /*
-             * Convert to simple ON/OFF.
-             *
-             *     0 = OFF
-             *     non-zero = ON
-             */
-            uint8_t red =
-                (r != 0U) ? 1U : 0U;
+            esp32_rx_buffer[esp32_rx_index] = '\0';
 
-            uint8_t green =
-                (g != 0U) ? 1U : 0U;
-
-            uint8_t blue =
-                (b != 0U) ? 1U : 0U;
-
-
-            /*
-             * Interface handles the actual RGB hardware.
-             *
-             *     0 = OFF
-             *     1 = FULL ON
-             */
-            Interface_SetRGB(
-                red,
-                green,
-                blue
-            );
-
-
-            /*
-             * Send confirmation to ESP32.
-             *
-             * This is now running from the FreeRTOS task,
-             * NOT from interrupt context.
-             */
-            char ack[64];
-
-            snprintf(
-                ack,
-                sizeof(ack),
-                "ACK: RGB R=%u,G=%u,B=%u\r\n",
-                red,
-                green,
-                blue
-            );
-
-            (void)HAL_UART_Transmit(
-                &huart4,
-                (uint8_t *)ack,
-                strlen(ack),
-                100U
-            );
+            if (esp32_rx_index > 0U)
+            {
+                Gateway_HandleCommand(esp32_rx_buffer);
+            }
         }
         else
         {
-            /*
-             * Invalid command.
-             */
-            const char error[] =
-                "ERR: INVALID RGB COMMAND\r\n";
-
-            (void)HAL_UART_Transmit(
-                &huart4,
-                (uint8_t *)error,
-                sizeof(error) - 1U,
-                100U
-            );
+            ESP32_SendText("ERR: COMMAND TOO LONG\r\n");
+            Debug_Printf("[ESP32] Discarded overlong command\r\n");
         }
 
-
-        /*
-         * Clear command buffer and prepare for the next command.
-         */
         esp32_rx_index = 0U;
-
-        memset(
-            esp32_rx_buffer,
-            0,
-            sizeof(esp32_rx_buffer)
-        );
-
+        esp32_dropping_line = 0U;
         return;
     }
 
-
-    /* ------------------------------------------------------------------------
-     * Normal character
-     * ---------------------------------------------------------------------- */
-
-    if (esp32_rx_index <
-        (ESP32_RX_BUFFER_SIZE - 1U))
+    /* Once overflow occurs, discard until the next newline. */
+    if (esp32_dropping_line != 0U)
     {
-        esp32_rx_buffer[
-            esp32_rx_index++
-        ] = (char)byte;
+        return;
+    }
+
+    if (esp32_rx_index < (ESP32_RX_BUFFER_SIZE - 1U))
+    {
+        esp32_rx_buffer[esp32_rx_index++] = (char)byte;
     }
     else
     {
-        /*
-         * Buffer overflow.
-         *
-         * Discard the incomplete command.
-         */
         esp32_rx_index = 0U;
-
-        memset(
-            esp32_rx_buffer,
-            0,
-            sizeof(esp32_rx_buffer)
-        );
+        esp32_dropping_line = 1U;
     }
 }
 
@@ -396,4 +289,19 @@ void ESP32_Update(void)
     {
         ESP32_ProcessByte(byte);
     }
+}
+
+void ESP32_SendText(const char *text)
+{
+    if (text == NULL)
+    {
+        return;
+    }
+
+    (void)HAL_UART_Transmit(
+        &huart4,
+        (uint8_t *)text,
+        (uint16_t)strlen(text),
+        500U
+    );
 }

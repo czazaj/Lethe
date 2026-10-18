@@ -7,6 +7,7 @@
   */
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
+#include <f3rtos.h>
 #include "main.h"
 #include "cmsis_os.h"
 
@@ -21,6 +22,7 @@
 #include "FRAM_config.h"
 #include "esp32.h"
 #include "Interface.h"
+#include "Debug.h"
 /*
  * Local UI is currently disabled.
  *
@@ -47,6 +49,15 @@
 /* USER CODE END PM */
 
 /* Private variables ---------------------------------------------------------*/
+
+/*
+ * DEBUG MODE
+ * Global diagnostic switch:
+ *   1U = print debug messages
+ *   0U = suppress debug messages
+ */
+uint8_t LETHE_DEBUG_MODE = 1U;
+
 ADC_HandleTypeDef hadc1;
 DMA_HandleTypeDef hdma_adc1;
 
@@ -75,68 +86,6 @@ const osThreadAttr_t defaultTask_attributes = {
   .priority = (osPriority_t) osPriorityNormal,
 };
 /* USER CODE BEGIN PV */
-
-/* -------------------------------------------------------------------------- */
-/* RTOS task handles                                                          */
-/* -------------------------------------------------------------------------- */
-
-osThreadId_t voltageTaskHandle;
-osThreadId_t ledTaskHandle;
-osThreadId_t temperatureTaskHandle;
-osThreadId_t waterTaskHandle;
-osThreadId_t esp32TaskHandle;
-osThreadId_t interfaceTaskHandle;
-
-/* -------------------------------------------------------------------------- */
-/* RTOS task attributes                                                       */
-/* -------------------------------------------------------------------------- */
-
-const osThreadAttr_t voltageTask_attributes =
-{
-    .name = "VoltageTask",
-    .stack_size = 1024 * 4,
-    .priority = osPriorityNormal,
-};
-
-
-const osThreadAttr_t ledTask_attributes =
-{
-    .name = "LEDTask",
-    .stack_size = 1024 * 4,
-    .priority = osPriorityNormal,
-};
-
-
-const osThreadAttr_t temperatureTask_attributes =
-{
-    .name = "TemperatureTask",
-    .stack_size = 1024 * 4,
-    .priority = osPriorityNormal,
-};
-
-
-const osThreadAttr_t waterTask_attributes =
-{
-    .name = "WaterTask",
-    .stack_size = 1024 * 4,
-    .priority = osPriorityNormal,
-};
-
-
-const osThreadAttr_t esp32Task_attributes =
-{
-    .name = "ESP32Task",
-    .stack_size = 1024 * 4,
-    .priority = osPriorityNormal,
-};
-
-
-const osThreadAttr_t interfaceTask_attributes =
-{
-    .name = "InterfaceTask",
-    .stack_size = 1024 * 2,
-    .priority = osPriorityNormal,
-};
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -159,19 +108,10 @@ static void MX_TIM9_Init(void);
 void StartDefaultTask(void *argument);
 
 /* USER CODE BEGIN PFP */
-
-void StartVoltageTask(void *argument);
-void StartLEDTask(void *argument);
-void StartTemperatureTask(void *argument);
-void StartWaterTask(void *argument);
-void StartESP32Task(void *argument);
-void StartInterfaceTask(void *argument);
-
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-
 
 /* -------------------------------------------------------------------------- */
 /* ESP32 UART receive callback                                                 */
@@ -180,155 +120,6 @@ void StartInterfaceTask(void *argument);
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 {
     ESP32_UART_RxCpltCallback(huart);
-}
-
-
-
-/* -------------------------------------------------------------------------- */
-/* Voltage Controller Task                                                    */
-/* -------------------------------------------------------------------------- */
-
-void StartVoltageTask(void *argument)
-{
-    (void)argument;
-
-    for (;;)
-    {
-        Voltage_Controller_Update();
-
-        /*
-         * Voltage monitoring does not need to run extremely fast.
-         * The controller itself handles its startup/fault timing.
-         */
-        osDelay(10);
-    }
-}
-
-
-/* -------------------------------------------------------------------------- */
-/* LED Controller Task                                                        */
-/* -------------------------------------------------------------------------- */
-
-void StartLEDTask(void *argument)
-{
-    (void)argument;
-
-    for (;;)
-    {
-        LED_Update();
-
-        osDelay(10);
-    }
-}
-
-
-/* -------------------------------------------------------------------------- */
-/* Temperature Controller Task                                                */
-/* -------------------------------------------------------------------------- */
-
-void StartTemperatureTask(void *argument)
-{
-    (void)argument;
-
-    for (;;)
-    {
-        Temperature_Controller_Update();
-
-        /*
-         * Temperature changes slowly, so 1 second is sufficient.
-         */
-        osDelay(1000);
-    }
-}
-
-
-/* -------------------------------------------------------------------------- */
-/* Water Controller Task                                                      */
-/* -------------------------------------------------------------------------- */
-
-void StartWaterTask(void *argument)
-{
-    (void)argument;
-
-    for (;;)
-    {
-        Water_Controller_Update();
-
-        /*
-         * Water sensors and actuator state do not require
-         * high-frequency processing.
-         */
-        osDelay(500);
-    }
-}
-
-
-/* -------------------------------------------------------------------------- */
-/* ESP32 Communication Task                                                   */
-/* -------------------------------------------------------------------------- */
-
-void StartESP32Task(void *argument)
-{
-    /*
-     * Initialize ESP32 UART communication once.
-     */
-    if (ESP32_Init() != HAL_OK)
-    {
-        /*
-         * Initialization failed.
-         */
-        for (;;)
-        {
-            osDelay(1000);
-        }
-    }
-
-
-    for (;;)
-    {
-        /*
-         * Process received ESP32 commands.
-         */
-        ESP32_Update();
-
-
-        /*
-         * Run the task every 10 ms.
-         */
-        osDelay(10);
-    }
-}
-
-
-
-/* -------------------------------------------------------------------------- */
-/* Interface Task                                                             */
-/* -------------------------------------------------------------------------- */
-
-void StartInterfaceTask(void *argument)
-{
-    (void)argument;
-
-    for (;;)
-    {
-        Interface_Update();
-
-        /*
-         * The physical UI is currently disabled.
-         *
-         * This task is kept so that the Interface module has its own
-         * RTOS context and can later be extended with:
-         *
-         *     - OLED
-         *     - buttons
-         *     - encoder
-         *
-         * RGB commands from the desktop are handled immediately by
-         * Interface_SetRGB().
-         */
-
-        osDelay(10);
-    }
 }
 
 /* USER CODE END 0 */
@@ -374,133 +165,78 @@ int main(void)
   MX_RTC_Init();
   MX_TIM9_Init();
   /* USER CODE BEGIN 2 */
+  /* Initialize ADC and start the timer required by the ADC controller. */
+  ADC_Controller_Init();
 
-    /* ---------------------------------------------------------------------- */
-    /* ADC Controller                                                         */
-    /* ---------------------------------------------------------------------- */
+  if (HAL_TIM_Base_Start(&htim3) != HAL_OK)
+  {
+      Error_Handler();
+  }
 
-    ADC_Controller_Init();
+  /* Voltage controller */
+  Debug_Printf("[CHECK] Before Voltage_Controller_Init\r\n");
+  Voltage_Controller_Init();
 
+  Debug_Printf("[CHECK] Before Voltage_Controller_Update\r\n");
+  Voltage_Controller_Update();
 
-    /* ---------------------------------------------------------------------- */
-    /* Start TIM3                                                             */
-    /* ---------------------------------------------------------------------- */
+  Debug_Printf("[CHECK] Before Debug_Init\r\n");
+  Debug_Init();
+  Debug_Printf("[CHECK] After Debug_Init\r\n");
 
-    if (HAL_TIM_Base_Start(&htim3) != HAL_OK)
-    {
-        Error_Handler();
-    }
+  /* FRAM configuration */
+  Debug_Printf("[CHECK] Before Flash_Config_Init\r\n");
+  if (Flash_Config_Init() != HAL_OK)
+  {
+      Debug_Printf("[ERROR] Flash_Config_Init failed\r\n");
+      Error_Handler();
+  }
+  Debug_Printf("[CHECK] After Flash_Config_Init\r\n");
 
+  FlashConfigData_t *config = Flash_Config_GetData();
 
-    /* ---------------------------------------------------------------------- */
-    /* Voltage Controller                                                     */
-    /*                                                                      */
-    /* IMPORTANT: The FRAM is powered from the 3V3 connector controlled by    */
-    /* the voltage/power system, so the voltage controller must be started    */
-    /* before attempting to access the FRAM.                                  */
-    /* ---------------------------------------------------------------------- */
+  Debug_Printf("[CHECK] Before Flash_Config_Load\r\n");
+  if (Flash_Config_Load(config) != HAL_OK)
+  {
+      Debug_Printf("[ERROR] Flash_Config_Load failed\r\n");
+      Error_Handler();
+  }
+  Debug_Printf("[CHECK] After Flash_Config_Load\r\n");
 
-    Voltage_Controller_Init();
+  /* ESP32 communication */
+  Debug_Printf("[CHECK] Before ESP32_Init\r\n");
+  if (ESP32_Init(&huart4) != HAL_OK)
+  {
+      Debug_Printf("[ERROR] ESP32_Init failed\r\n");
+      Error_Handler();
+  }
+  Debug_Printf("[CHECK] After ESP32_Init\r\n");
 
+  /* Interface and temperature controller */
+  Debug_Printf("[CHECK] Before Interface_Init\r\n");
+  Interface_Init();
+  Debug_Printf("[CHECK] After Interface_Init\r\n");
 
-    /*
-     * Give the voltage controller one immediate update before accessing
-     * the FRAM.
-     *
-     * This is important if EN_3V3_CON_B is normally enabled by
-     * Voltage_Controller_Update().
-     */
-    Voltage_Controller_Update();
+  Temperature_Controller_Init();
+  Debug_Printf("[CHECK] After Temperature_Controller_Init\r\n");
 
+  /* FreeRTOS */
+  Debug_Printf("[CHECK] Before osKernelInitialize\r\n");
+  osStatus_t status = osKernelInitialize();
 
-    /* ---------------------------------------------------------------------- */
-    /* FRAM Configuration                                                     */
-    /*                                                                      */
-    /* The FRAM is now powered, so SPI communication can safely begin.        */
-    /* ---------------------------------------------------------------------- */
+  Debug_Printf("[CHECK] osKernelInitialize returned %d\r\n",
+               (int)status);
 
-    if (Flash_Config_TestAndReport(&huart4) != HAL_OK)
-       {
-           /* Keep the MCU alive so the ESP32 serial bridge can
-              display the diagnostic error message. */
-           while (1)
-           {
-               HAL_Delay(1000);
-           }
-       }
+  Debug_Printf("[CHECK] Before Lethe_FreeRTOS_Init\r\n");
+  Lethe_FreeRTOS_Init();
+  Debug_Printf("[CHECK] After Lethe_FreeRTOS_Init\r\n");
 
+  Debug_Printf("[CHECK] Before osKernelStart\r\n");
+  status = osKernelStart();
 
-    /* ---------------------------------------------------------------------- */
-    /* Remaining controllers                                                  */
-    /* ---------------------------------------------------------------------- */
-
-//    LED_Init();
-
-//    Temperature_Controller_Init();
-
-//    Water_Controller_Init();
-
-    Interface_Init();
-  /* USER CODE END 2 */
-
-  /* Init scheduler */
-  osKernelInitialize();
-
-  /* USER CODE BEGIN RTOS_MUTEX */
-    /* add mutexes, ... */
-  /* USER CODE END RTOS_MUTEX */
-
-  /* USER CODE BEGIN RTOS_SEMAPHORES */
-  /* USER CODE END RTOS_SEMAPHORES */
-
-  /* USER CODE BEGIN RTOS_TIMERS */
-  /* USER CODE END RTOS_TIMERS */
-
-  /* USER CODE BEGIN RTOS_QUEUES */
-  /* USER CODE END RTOS_QUEUES */
-
-  /* Create the thread(s) */
-  /* creation of defaultTask */
-  defaultTaskHandle = osThreadNew(StartDefaultTask,
-                                  NULL,
-                                  &defaultTask_attributes);
-
-  voltageTaskHandle = osThreadNew(StartVoltageTask,
-                                  NULL,
-                                  &voltageTask_attributes);
-/*
-  ledTaskHandle = osThreadNew(StartLEDTask,
-                              NULL,
-                              &ledTask_attributes);
-
-  temperatureTaskHandle = osThreadNew(StartTemperatureTask,
-                                      NULL,
-                                      &temperatureTask_attributes);
-
-  waterTaskHandle = osThreadNew(StartWaterTask,
-                                NULL,
-                                &waterTask_attributes);
-*/
-  esp32TaskHandle = osThreadNew(StartESP32Task,
-                                NULL,
-                                &esp32Task_attributes);
-
-  interfaceTaskHandle = osThreadNew(StartInterfaceTask,
-                                    NULL,
-                                    &interfaceTask_attributes);
-
-  /* USER CODE BEGIN RTOS_THREADS */
-  /* add threads, ... */
-  /* USER CODE END RTOS_THREADS */
-
-  /* USER CODE BEGIN RTOS_EVENTS */
-  /* add events, ... */
-  /* USER CODE END RTOS_EVENTS */
-
-  /* Start scheduler */
-  osKernelStart();
-
-  /* We should never get here as control is now taken by the scheduler */
+  Debug_Printf("[ERROR] osKernelStart returned %d\r\n",
+               (int)status);
+  Error_Handler();  /* We should never get here as control is now taken by the scheduler */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
@@ -1415,13 +1151,13 @@ static void MX_GPIO_Init(void)
 /* USER CODE END Header_StartDefaultTask */
 void StartDefaultTask(void *argument)
 {
-  /* USER CODE BEGIN 5 */
-  /* Infinite loop */
-  for(;;)
-  {
-    osDelay(1);
-  }
-  /* USER CODE END 5 */
+    Debug_Printf("[TASK] Default task started\r\n");
+
+    for (;;)
+    {
+        Debug_Printf("[TASK] Default task running\r\n");
+        osDelay(1000);
+    }
 }
 
 /**

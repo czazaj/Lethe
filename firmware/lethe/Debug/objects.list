@@ -1,5 +1,7 @@
 "./Core/Src/ADC.o"
+"./Core/Src/Debug.o"
 "./Core/Src/FRAM_config.o"
+"./Core/Src/Gateway_Handle.o"
 "./Core/Src/Interface.o"
 "./Core/Src/LED_controller.o"
 "./Core/Src/Menu.o"

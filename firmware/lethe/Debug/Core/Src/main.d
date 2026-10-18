@@ -1,5 +1,5 @@
-Core/Src/main.o: ../Core/Src/main.c ../Core/Inc/main.h \
- ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h \
+Core/Src/main.o: ../Core/Src/main.c ../Core/Inc/f3rtos.h \
+ ../Core/Inc/main.h ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h \
  ../Core/Inc/stm32f4xx_hal_conf.h \
  ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_rcc.h \
  ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h \
@@ -49,7 +49,8 @@ Core/Src/main.o: ../Core/Src/main.c ../Core/Inc/main.h \
  ../Core/Inc/ADC.h ../Core/Inc/main.h ../Core/Inc/Voltage_controller.h \
  ../Core/Inc/LED_controller.h ../Core/Inc/Temperature_controller.h \
  ../Core/Inc/Water_controller.h ../Core/Inc/FRAM_config.h \
- ../Core/Inc/esp32.h ../Core/Inc/Interface.h
+ ../Core/Inc/esp32.h ../Core/Inc/Interface.h ../Core/Inc/Debug.h
+../Core/Inc/f3rtos.h:
 ../Core/Inc/main.h:
 ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h:
 ../Core/Inc/stm32f4xx_hal_conf.h:
@@ -107,3 +108,4 @@ Core/Src/main.o: ../Core/Src/main.c ../Core/Inc/main.h \
 ../Core/Inc/FRAM_config.h:
 ../Core/Inc/esp32.h:
 ../Core/Inc/Interface.h:
+../Core/Inc/Debug.h:
