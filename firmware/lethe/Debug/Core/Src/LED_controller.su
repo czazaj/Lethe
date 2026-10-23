@@ -4,9 +4,10 @@
 ../Core/Src/LED_controller.c:165:6:LED_Init	16	static
 ../Core/Src/LED_controller.c:194:6:LED_Update	40	static
 ../Core/Src/LED_controller.c:255:6:LED_Set	16	static
-../Core/Src/LED_controller.c:275:6:LED_Rise	16	static
-../Core/Src/LED_controller.c:300:6:LED_Fall	16	static
-../Core/Src/LED_controller.c:325:9:LED_GetIntensity	16	static
-../Core/Src/LED_controller.c:340:9:LED_IsOn	16	static
-../Core/Src/LED_controller.c:355:9:LED_IsTransitionActive	16	static
-../Core/Src/LED_controller.c:370:6:LED_GetAllIntensities	24	static
+../Core/Src/LED_controller.c:276:6:LED_Off	16	static
+../Core/Src/LED_controller.c:284:6:LED_Rise	16	static
+../Core/Src/LED_controller.c:309:6:LED_Fall	16	static
+../Core/Src/LED_controller.c:334:9:LED_GetIntensity	16	static
+../Core/Src/LED_controller.c:349:9:LED_IsOn	16	static
+../Core/Src/LED_controller.c:364:9:LED_IsTransitionActive	16	static
+../Core/Src/LED_controller.c:379:6:LED_GetAllIntensities	24	static

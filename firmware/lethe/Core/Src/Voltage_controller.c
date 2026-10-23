@@ -312,7 +312,55 @@ HAL_StatusTypeDef Voltage_Controller_SetRail(
 
     return HAL_OK;
 }
+/*
+ * Clear a remembered rail fault and explicitly re-enable the rail.
+ *
+ * The unused 24V_E and 12V_F rails remain disabled.
+ * Returns HAL_OK on success, HAL_ERROR otherwise.
+ */
+HAL_StatusTypeDef Voltage_Controller_ReEnableRail(
+    Voltage_Rail_t rail)
+{
+    if (rail >= VOLTAGE_RAIL_COUNT)
+    {
+        Debug_Printf(
+            "[Voltage] ERROR: invalid rail index %u\r\n",
+            (unsigned int)rail
+        );
 
+        return HAL_ERROR;
+    }
+
+    /*
+     * These rails are intentionally disabled in the current design.
+     * Do not clear their fault state or attempt to enable them.
+     */
+    if ((rail == VOLTAGE_RAIL_24V_E) ||
+        (rail == VOLTAGE_RAIL_12V_F))
+    {
+        Debug_Printf(
+            "[Voltage] ERROR: rail %u is disabled by configuration\r\n",
+            (unsigned int)rail
+        );
+
+        return HAL_ERROR;
+    }
+
+    /*
+     * Explicit recovery request: clear the remembered fault and
+     * reset its detection timer before attempting to enable the rail.
+     */
+    rail_fault[rail] = 0U;
+    fault_timer_active[rail] = 0U;
+    fault_start_time[rail] = 0U;
+
+    Debug_Printf(
+        "[Voltage] Re-enable requested for rail %u\r\n",
+        (unsigned int)rail
+    );
+
+    return Voltage_Controller_SetRail(rail, 1U);
+}
 /* ========================================================================= */
 /* All outputs off                                                            */
 /* ========================================================================= */
@@ -854,7 +902,30 @@ uint8_t Voltage_Controller_IsHealthy(Voltage_Rail_t rail)
         monitor_voltage_mv
     );
 }
+/*
+ * Return 1 if any monitored rail has a remembered fault.
+ */
+uint8_t Voltage_Controller_HasFault(void)
+{
+    uint8_t i;
 
+    for (i = 0U; i < VOLTAGE_RAIL_COUNT; i++)
+    {
+        if (rail_fault[i] != 0U)
+        {
+            return 1U;
+        }
+    }
+
+    return 0U;
+}
+/*
+ * Return 1 while the startup stabilization delay is active.
+ */
+uint8_t Voltage_Controller_IsStarting(void)
+{
+    return startup_active;
+}
 /* ========================================================================= */
 /* Fault getters and clearing                                                */
 /* ========================================================================= */

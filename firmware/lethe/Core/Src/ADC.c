@@ -1,8 +1,8 @@
 #include "ADC.h"
-
-
+#include "stm32f4xx_hal.h"
+#include "main.h"
 extern ADC_HandleTypeDef hadc1;
-
+extern TIM_HandleTypeDef htim3;
 
 /*
  * DMA buffer
@@ -43,6 +43,10 @@ void ADC_Controller_Init(void)
         (uint32_t *)adc_dma_buffer,
         ADC_CHANNEL_COUNT
     );
+
+	if (HAL_TIM_Base_Start(&htim3) != HAL_OK) {
+		Error_Handler();
+	}
 }
 
 

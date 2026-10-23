@@ -268,6 +268,15 @@ void LED_Set(
         intensity);
 }
 
+/*
+ * Turn one LED channel completely OFF.
+ *
+ * Cancels any active transition and sets intensity to 0%.
+ */
+void LED_Off(LED_Channel_t channel)
+{
+    LED_Set(channel, 0U);
+}
 /* ========================================================================= */
 /* Non-blocking rise                                                         */
 /* ========================================================================= */

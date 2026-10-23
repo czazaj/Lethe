@@ -1,4 +1,11 @@
-Core/Src/main.o: ../Core/Src/main.c ../Core/Inc/f3rtos.h \
+Core/Src/main.o: ../Core/Src/main.c \
+ ../Middlewares/Third_Party/FreeRTOS/Source/include/freertos.h \
+ ../Core/Inc/FreeRTOSConfig.h \
+ ../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h \
+ ../Middlewares/Third_Party/FreeRTOS/Source/include/portable.h \
+ ../Middlewares/Third_Party/FreeRTOS/Source/include/deprecated_definitions.h \
+ ../Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h \
+ ../Middlewares/Third_Party/FreeRTOS/Source/include/mpu_wrappers.h \
  ../Core/Inc/main.h ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h \
  ../Core/Inc/stm32f4xx_hal_conf.h \
  ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_rcc.h \
@@ -37,20 +44,21 @@ Core/Src/main.o: ../Core/Src/main.c ../Core/Inc/f3rtos.h \
  ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h \
  ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os.h \
  ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h \
- ../Core/Inc/FreeRTOSConfig.h \
- ../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h \
- ../Middlewares/Third_Party/FreeRTOS/Source/include/portable.h \
- ../Middlewares/Third_Party/FreeRTOS/Source/include/deprecated_definitions.h \
- ../Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h \
- ../Middlewares/Third_Party/FreeRTOS/Source/include/mpu_wrappers.h \
  ../Middlewares/Third_Party/FreeRTOS/Source/include/task.h \
  ../Middlewares/Third_Party/FreeRTOS/Source/include/list.h \
  ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os2.h \
- ../Core/Inc/ADC.h ../Core/Inc/main.h ../Core/Inc/Voltage_controller.h \
- ../Core/Inc/LED_controller.h ../Core/Inc/Temperature_controller.h \
- ../Core/Inc/Water_controller.h ../Core/Inc/FRAM_config.h \
- ../Core/Inc/esp32.h ../Core/Inc/Interface.h ../Core/Inc/Debug.h
-../Core/Inc/f3rtos.h:
+ ../Core/Inc/ADC.h ../Core/Inc/main.h ../Core/Inc/ESP32.h \
+ ../Core/Inc/Gateway_Handle.h ../Core/Inc/LED_controller.h \
+ ../Core/Inc/Water_controller.h ../Core/Inc/Temperature_controller.h \
+ ../Core/Inc/Voltage_controller.h ../Core/Inc/FRAM_config.h \
+ ../Core/Inc/Interface.h ../Core/Inc/Debug.h ../Core/Inc/f3rtos.h
+../Middlewares/Third_Party/FreeRTOS/Source/include/freertos.h:
+../Core/Inc/FreeRTOSConfig.h:
+../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h:
+../Middlewares/Third_Party/FreeRTOS/Source/include/portable.h:
+../Middlewares/Third_Party/FreeRTOS/Source/include/deprecated_definitions.h:
+../Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h:
+../Middlewares/Third_Party/FreeRTOS/Source/include/mpu_wrappers.h:
 ../Core/Inc/main.h:
 ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h:
 ../Core/Inc/stm32f4xx_hal_conf.h:
@@ -90,22 +98,18 @@ Core/Src/main.o: ../Core/Src/main.c ../Core/Inc/f3rtos.h \
 ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h:
 ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os.h:
 ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h:
-../Core/Inc/FreeRTOSConfig.h:
-../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h:
-../Middlewares/Third_Party/FreeRTOS/Source/include/portable.h:
-../Middlewares/Third_Party/FreeRTOS/Source/include/deprecated_definitions.h:
-../Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h:
-../Middlewares/Third_Party/FreeRTOS/Source/include/mpu_wrappers.h:
 ../Middlewares/Third_Party/FreeRTOS/Source/include/task.h:
 ../Middlewares/Third_Party/FreeRTOS/Source/include/list.h:
 ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os2.h:
 ../Core/Inc/ADC.h:
 ../Core/Inc/main.h:
-../Core/Inc/Voltage_controller.h:
+../Core/Inc/ESP32.h:
+../Core/Inc/Gateway_Handle.h:
 ../Core/Inc/LED_controller.h:
-../Core/Inc/Temperature_controller.h:
 ../Core/Inc/Water_controller.h:
+../Core/Inc/Temperature_controller.h:
+../Core/Inc/Voltage_controller.h:
 ../Core/Inc/FRAM_config.h:
-../Core/Inc/esp32.h:
 ../Core/Inc/Interface.h:
 ../Core/Inc/Debug.h:
+../Core/Inc/f3rtos.h:

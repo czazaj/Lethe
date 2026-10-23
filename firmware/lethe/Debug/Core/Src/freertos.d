@@ -46,8 +46,8 @@ Core/Src/freertos.o: ../Core/Src/freertos.c \
  ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h \
  ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os.h \
  ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os2.h \
- ../Core/Inc/f3rtos.h ../Core/Inc/esp32.h ../Core/Inc/FRAM_config.h \
- ../Core/Inc/main.h ../Core/Inc/Voltage_controller.h \
+ ../Core/Inc/f3rtos.h ../Core/Inc/ESP32.h \
+ ../Core/Inc/Voltage_controller.h ../Core/Inc/main.h \
  ../Core/Inc/LED_controller.h ../Core/Inc/Temperature_controller.h \
  ../Core/Inc/Water_controller.h ../Core/Inc/Interface.h \
  ../Core/Inc/Debug.h
@@ -100,10 +100,9 @@ Core/Src/freertos.o: ../Core/Src/freertos.c \
 ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os.h:
 ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os2.h:
 ../Core/Inc/f3rtos.h:
-../Core/Inc/esp32.h:
-../Core/Inc/FRAM_config.h:
-../Core/Inc/main.h:
+../Core/Inc/ESP32.h:
 ../Core/Inc/Voltage_controller.h:
+../Core/Inc/main.h:
 ../Core/Inc/LED_controller.h:
 ../Core/Inc/Temperature_controller.h:
 ../Core/Inc/Water_controller.h:
