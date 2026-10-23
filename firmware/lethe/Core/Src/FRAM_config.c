@@ -1,4 +1,3 @@
-
 #include "FRAM_config.h"
 #include "Debug.h"
 #include "stm32f4xx_hal.h"
@@ -10,15 +9,12 @@
 #include <string.h>
 
 /*
- * IMPORTANT:
- * Change this handle if your diagnostic UART is not UART4.
- * Debug output must use a UART that can safely carry text.
- *
- * If UART4 is simultaneously used for binary ESP32/STM32 protocol
- * frames, disable FRAM_DEBUG_UART output or use a separate debug UART.
+ * UART4 is reserved for STM32 <-> ESP32 protocol traffic.
+ * FRAM diagnostic output is routed to USART2 so verbose SPI logging cannot
+ * interfere with the PC application's communication through the ESP32.
  */
 extern SPI_HandleTypeDef hspi1;
-extern UART_HandleTypeDef huart4;
+extern UART_HandleTypeDef huart2;
 
 #define FRAM_CMD_WREN       0x06U
 #define FRAM_CMD_RDSR       0x05U
@@ -83,13 +79,14 @@ static void FRAM_Debug(const char *format, ...)
     }
 
     /*
-     * Diagnostic UART only.
-     * Do not enable this output on a UART carrying binary protocol data.
+     * USART2 is the dedicated diagnostic UART.
+     * Never send verbose FRAM diagnostics through UART4, because UART4 is
+     * used by ESP32_Init() for the live PC-app protocol.
      */
-    if (huart4.Instance != NULL)
+    if (huart2.Instance != NULL)
     {
         (void)HAL_UART_Transmit(
-            &huart4,
+            &huart2,
             (uint8_t *)line,
             (uint16_t)length,
             FRAM_UART_TIMEOUT);
@@ -97,7 +94,7 @@ static void FRAM_Debug(const char *format, ...)
         static const uint8_t newline[] = "\r\n";
 
         (void)HAL_UART_Transmit(
-            &huart4,
+            &huart2,
             (uint8_t *)newline,
             sizeof(newline) - 1U,
             FRAM_UART_TIMEOUT);

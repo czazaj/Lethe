@@ -1,10 +1,16 @@
+
 #include "Temperature_controller.h"
+#include "FRAM_config.h"
+#include "Debug.h"
 #include "ADC.h"
+
+#include <stdlib.h>
 #include <stddef.h>
+#include <stdint.h>
 #include <math.h>
 
 /* ========================================================================= */
-/* External peripherals                                                      */
+/* External peripherals                                                       */
 /* ========================================================================= */
 
 extern TIM_HandleTypeDef htim2;
@@ -57,15 +63,15 @@ static uint8_t fan_pwm[FAN_COUNT] =
     FAN_DEFAULT_PWM_PERCENT
 };
 
-static int16_t temperature_x10[TEMPERATURE_SENSOR_COUNT] =
-{
-    0,
-    0,
-    0
-};
+static int16_t temperature_x10[TEMPERATURE_SENSOR_COUNT] = { 0, 0, 0 };
 
 static int16_t terrarium_temperature_x10 = 0;
-static uint16_t terrarium_humidity_x10 = 0;
+static uint16_t terrarium_humidity_x10 = 0U;
+
+static const char * const fan_names[FAN_COUNT] =
+{
+    "PCB", "Lamp1", "Lamp2", "Terrarium"
+};
 
 /* ========================================================================= */
 /* Private fan mapping                                                       */
@@ -125,6 +131,8 @@ void Temperature_Controller_SetFanPWM(
 
     if (fan >= FAN_COUNT)
     {
+        Debug_Printf("[Temperature] ERROR: invalid fan index %u\r\n",
+                     (unsigned int)fan);
         return;
     }
 
@@ -134,12 +142,12 @@ void Temperature_Controller_SetFanPWM(
     }
 
     Temperature_Controller_GetFanTimerChannel(
-        fan,
-        &htim,
-        &channel);
+        fan, &htim, &channel);
 
     if (htim == NULL)
     {
+        Debug_Printf("[Temperature] ERROR: no timer for fan %u\r\n",
+                     (unsigned int)fan);
         return;
     }
 
@@ -151,8 +159,7 @@ void Temperature_Controller_SetFanPWM(
     }
     else
     {
-        compare =
-            ((uint32_t)pwm_percent * arr + 50U) / 100U;
+        compare = ((uint32_t)pwm_percent * arr + 50U) / 100U;
     }
 
     if (compare > arr)
@@ -162,14 +169,15 @@ void Temperature_Controller_SetFanPWM(
 
     fan_pwm[fan] = pwm_percent;
 
-    __HAL_TIM_SET_COMPARE(
-        htim,
-        channel,
-        compare);
+    __HAL_TIM_SET_COMPARE(htim, channel, compare);
+
+    Debug_Printf(
+        "[Temperature] Fan %s set to %u%%\r\n",
+        fan_names[fan],
+        (unsigned int)pwm_percent);
 }
 
-uint8_t Temperature_Controller_GetFanPWM(
-    Fan_Channel_t fan)
+uint8_t Temperature_Controller_GetFanPWM(Fan_Channel_t fan)
 {
     if (fan >= FAN_COUNT)
     {
@@ -179,39 +187,28 @@ uint8_t Temperature_Controller_GetFanPWM(
     return fan_pwm[fan];
 }
 
-void Temperature_Controller_FanOff(
-    Fan_Channel_t fan)
+void Temperature_Controller_FanOff(Fan_Channel_t fan)
 {
-    Temperature_Controller_SetFanPWM(
-        fan,
-        0U);
+    Temperature_Controller_SetFanPWM(fan, 0U);
 }
 
 void Temperature_Controller_SetDefaultFanPWM(void)
 {
-    Temperature_Controller_SetFanPWM(
-        FAN_PCB,
-        FAN_DEFAULT_PWM_PERCENT);
-
-    Temperature_Controller_SetFanPWM(
-        FAN_LAMP1,
-        FAN_DEFAULT_PWM_PERCENT);
-
-    Temperature_Controller_SetFanPWM(
-        FAN_LAMP2,
-        FAN_DEFAULT_PWM_PERCENT);
-
-    Temperature_Controller_SetFanPWM(
-        FAN_TERRARIUM,
-        FAN_DEFAULT_PWM_PERCENT);
+    Temperature_Controller_SetFanPWM(FAN_PCB, FAN_DEFAULT_PWM_PERCENT);
+    Temperature_Controller_SetFanPWM(FAN_LAMP1, FAN_DEFAULT_PWM_PERCENT);
+    Temperature_Controller_SetFanPWM(FAN_LAMP2, FAN_DEFAULT_PWM_PERCENT);
+    Temperature_Controller_SetFanPWM(FAN_TERRARIUM, FAN_DEFAULT_PWM_PERCENT);
 }
 
 /* ========================================================================= */
 /* NTC conversion                                                            */
 /* ========================================================================= */
 
-int16_t Temperature_Controller_NTCToTemperature(
-    uint16_t adc_raw)
+/*
+ * Returns temperature in degrees Celsius multiplied by 10.
+ * The circuit assumes a 10k pull-up to 3.3 V and an NTC to GND.
+ */
+int16_t Temperature_Controller_NTCToTemperature(uint16_t adc_raw)
 {
     double adc_voltage;
     double ntc_resistance;
@@ -229,72 +226,40 @@ int16_t Temperature_Controller_NTCToTemperature(
     }
 
     adc_voltage =
-        ((double)adc_raw *
-         (double)TEMPERATURE_ADC_VREF_MV) /
+        ((double)adc_raw * (double)TEMPERATURE_ADC_VREF_MV) /
         (double)TEMPERATURE_ADC_MAX_VALUE;
 
-    /*
-     * Circuit:
-     *
-     * 3V3
-     *  |
-     * 10k pull-up
-     *  |
-     *  +---- ADC
-     *  |
-     * NTC
-     *  |
-     * GND
-     */
-
     ntc_resistance =
-        ((double)TEMPERATURE_NTC_PULLUP_OHM *
-         adc_voltage) /
-        ((double)TEMPERATURE_ADC_VREF_MV -
-         adc_voltage);
+        ((double)TEMPERATURE_NTC_PULLUP_OHM * adc_voltage) /
+        ((double)TEMPERATURE_ADC_VREF_MV - adc_voltage);
 
     if (ntc_resistance <= 0.0)
     {
         return -400;
     }
 
-    /*
-     * Beta equation:
-     *
-     * 1/T = 1/T0 + ln(R/R0)/B
-     */
-
     temperature_kelvin =
         1.0 /
         (
-            (1.0 /
-             ((double)TEMPERATURE_NTC_T0_K_X100 / 100.0))
-            +
+            (1.0 / ((double)TEMPERATURE_NTC_T0_K_X100 / 100.0)) +
             (
-                log(
-                    ntc_resistance /
-                    (double)TEMPERATURE_NTC_R25_OHM
-                )
-                /
+                log(ntc_resistance / (double)TEMPERATURE_NTC_R25_OHM) /
                 (double)TEMPERATURE_NTC_BETA
             )
         );
 
-    temperature_celsius =
-        temperature_kelvin - 273.15;
+    temperature_celsius = temperature_kelvin - 273.15;
 
     if (temperature_celsius > 125.0)
     {
         temperature_celsius = 125.0;
     }
-
-    if (temperature_celsius < -40.0)
+    else if (temperature_celsius < -40.0)
     {
         temperature_celsius = -40.0;
     }
 
-    return (int16_t)lround(
-        temperature_celsius * 10.0);
+    return (int16_t)lround(temperature_celsius * 10.0);
 }
 
 /* ========================================================================= */
@@ -315,17 +280,14 @@ void Temperature_Controller_Update(void)
         Temperature_Controller_NTCToTemperature(
             ADC_Controller_GetValue(ADC_CH_PCB_NTC));
 
-    /*
-     * SHT41A is intentionally not accessed yet.
-     */
+    /* SHT41A is intentionally not accessed yet. */
 }
 
 /* ========================================================================= */
 /* Generic temperature getter                                                */
 /* ========================================================================= */
 
-int16_t Temperature_Controller_GetTemperature(
-    Temperature_Sensor_t sensor)
+int16_t Temperature_Controller_GetTemperature(Temperature_Sensor_t sensor)
 {
     if (sensor >= TEMPERATURE_SENSOR_COUNT)
     {
@@ -337,20 +299,17 @@ int16_t Temperature_Controller_GetTemperature(
 
 int16_t Temperature_Controller_GetLamp1Temperature(void)
 {
-    return Temperature_Controller_GetTemperature(
-        TEMPERATURE_SENSOR_LAMP1);
+    return Temperature_Controller_GetTemperature(TEMPERATURE_SENSOR_LAMP1);
 }
 
 int16_t Temperature_Controller_GetLamp2Temperature(void)
 {
-    return Temperature_Controller_GetTemperature(
-        TEMPERATURE_SENSOR_LAMP2);
+    return Temperature_Controller_GetTemperature(TEMPERATURE_SENSOR_LAMP2);
 }
 
 int16_t Temperature_Controller_GetPCBTemperature(void)
 {
-    return Temperature_Controller_GetTemperature(
-        TEMPERATURE_SENSOR_PCB);
+    return Temperature_Controller_GetTemperature(TEMPERATURE_SENSOR_PCB);
 }
 
 int16_t Temperature_Controller_GetTerrariumTemperature(void)
@@ -369,9 +328,7 @@ uint16_t Temperature_Controller_GetTerrariumHumidity(void)
 
 HAL_StatusTypeDef Temperature_Controller_SHT41_Init(void)
 {
-    /*
-     * SHT41A hardware is not currently being used.
-     */
+    /* SHT41A hardware is not currently being used. */
     return HAL_OK;
 }
 
@@ -381,14 +338,12 @@ HAL_StatusTypeDef Temperature_Controller_SHT41_Read(
 {
     if (temperature_x10_out != NULL)
     {
-        *temperature_x10_out =
-            terrarium_temperature_x10;
+        *temperature_x10_out = terrarium_temperature_x10;
     }
 
     if (humidity_x10_out != NULL)
     {
-        *humidity_x10_out =
-            terrarium_humidity_x10;
+        *humidity_x10_out = terrarium_humidity_x10;
     }
 
     return HAL_OK;
@@ -400,27 +355,80 @@ HAL_StatusTypeDef Temperature_Controller_SHT41_Read(
 
 void Temperature_Controller_Init(void)
 {
-    HAL_TIM_PWM_Start(
-        FAN_PCB_TIMER,
-        FAN_PCB_CHANNEL);
+    FlashConfigData_t *config = Flash_Config_GetData();
+    HAL_StatusTypeDef status;
+    uint8_t i;
 
-    HAL_TIM_PWM_Start(
-        FAN_LAMP1_TIMER,
-        FAN_LAMP1_CHANNEL);
+    Debug_Printf("[Temperature] Initialization started\r\n");
 
-    HAL_TIM_PWM_Start(
-        FAN_LAMP2_TIMER,
-        FAN_LAMP2_CHANNEL);
+    status = HAL_TIM_PWM_Start(FAN_PCB_TIMER, FAN_PCB_CHANNEL);
+    if (status != HAL_OK)
+    {
+        Debug_Printf("[Temperature] ERROR: PCB fan PWM start failed\r\n");
+    }
 
-    HAL_TIM_PWM_Start(
-        FAN_TERRARIUM_TIMER,
-        FAN_TERRARIUM_CHANNEL);
+    status = HAL_TIM_PWM_Start(FAN_LAMP1_TIMER, FAN_LAMP1_CHANNEL);
+    if (status != HAL_OK)
+    {
+        Debug_Printf("[Temperature] ERROR: Lamp1 fan PWM start failed\r\n");
+    }
 
-    Temperature_Controller_SetDefaultFanPWM();
+    status = HAL_TIM_PWM_Start(FAN_LAMP2_TIMER, FAN_LAMP2_CHANNEL);
+    if (status != HAL_OK)
+    {
+        Debug_Printf("[Temperature] ERROR: Lamp2 fan PWM start failed\r\n");
+    }
+
+    status = HAL_TIM_PWM_Start(FAN_TERRARIUM_TIMER, FAN_TERRARIUM_CHANNEL);
+    if (status != HAL_OK)
+    {
+        Debug_Printf("[Temperature] ERROR: Terrarium fan PWM start failed\r\n");
+    }
+
+    if (config != NULL)
+    {
+        /*
+         * The FRAM structure's field order differs from FAN_COUNT order,
+         * so map each named field explicitly.
+         */
+        Temperature_Controller_SetFanPWM(FAN_PCB, config->fan.pcb_percent);
+        Temperature_Controller_SetFanPWM(FAN_LAMP1, config->fan.lamp1_percent);
+        Temperature_Controller_SetFanPWM(FAN_LAMP2, config->fan.lamp2_percent);
+        Temperature_Controller_SetFanPWM(
+            FAN_TERRARIUM, config->fan.terrarium_percent);
+
+        Debug_Printf(
+            "[Temperature] Saved targets: Lamp1=%d.%d C, Lamp2=%d.%d C, PCB=%d.%d C, Terrarium=%d.%d C\r\n",
+            (int)(config->temperature.lamp1_target_c10 / 10),
+            (int)abs(config->temperature.lamp1_target_c10 % 10),
+            (int)(config->temperature.lamp2_target_c10 / 10),
+            (int)abs(config->temperature.lamp2_target_c10 % 10),
+            (int)(config->temperature.pcb_target_c10 / 10),
+            (int)abs(config->temperature.pcb_target_c10 % 10),
+            (int)(config->temperature.terrarium_target_c10 / 10),
+            (int)abs(config->temperature.terrarium_target_c10 % 10));
+    }
+    else
+    {
+        Debug_Printf(
+            "[Temperature] WARNING: FRAM configuration pointer is NULL; using fallback fan speeds\r\n");
+
+        Temperature_Controller_SetDefaultFanPWM();
+    }
+
+    for (i = 0U; i < FAN_COUNT; i++)
+    {
+        Debug_Printf(
+            "[Temperature] Fan %s startup value: %u%%\r\n",
+            fan_names[i],
+            (unsigned int)fan_pwm[i]);
+    }
+
+    Debug_Printf("[Temperature] Initialization complete\r\n");
 }
 
 /* ========================================================================= */
-/* Status                                                                     */
+/* Status                                                                    */
 /* ========================================================================= */
 
 void Temperature_Controller_GetStatus(
@@ -435,19 +443,14 @@ void Temperature_Controller_GetStatus(
 
     for (i = 0U; i < TEMPERATURE_SENSOR_COUNT; i++)
     {
-        status->temperature_x10[i] =
-            temperature_x10[i];
+        status->temperature_x10[i] = temperature_x10[i];
     }
 
-    status->terrarium_temperature_x10 =
-        terrarium_temperature_x10;
-
-    status->terrarium_humidity_x10 =
-        terrarium_humidity_x10;
+    status->terrarium_temperature_x10 = terrarium_temperature_x10;
+    status->terrarium_humidity_x10 = terrarium_humidity_x10;
 
     for (i = 0U; i < FAN_COUNT; i++)
     {
-        status->fan_pwm[i] =
-            fan_pwm[i];
+        status->fan_pwm[i] = fan_pwm[i];
     }
 }

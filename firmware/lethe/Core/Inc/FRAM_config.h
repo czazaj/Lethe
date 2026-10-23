@@ -1,4 +1,3 @@
-
 #ifndef FRAM_CONFIG_H
 #define FRAM_CONFIG_H
 

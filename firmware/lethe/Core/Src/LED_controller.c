@@ -1,16 +1,21 @@
+
 #include "LED_controller.h"
+#include "FRAM_config.h"
+#include "Debug.h"
 #include "main.h"
+
 #include <stddef.h>
+#include <stdint.h>
 
 /* ========================================================================= */
-/* External timers                                                          */
+/* External timers                                                           */
 /* ========================================================================= */
 
 extern TIM_HandleTypeDef htim3;
 extern TIM_HandleTypeDef htim4;
 
 /* ========================================================================= */
-/* LED hardware configuration                                                */
+/* LED hardware mapping                                                      */
 /* ========================================================================= */
 
 #define LED_WHITE_TIMER       (&htim3)
@@ -30,10 +35,6 @@ extern TIM_HandleTypeDef htim4;
 
 #define LED_CH6_TIMER         (&htim4)
 #define LED_CH6_CHANNEL       TIM_CHANNEL_1
-
-/* ========================================================================= */
-/* Internal state                                                            */
-/* ========================================================================= */
 
 typedef struct
 {
@@ -60,8 +61,12 @@ static const LED_Hardware_t led_hardware[LED_CHANNEL_COUNT] =
     { LED_CH6_TIMER,   LED_CH6_CHANNEL   }
 };
 
-static uint8_t led_intensity[LED_CHANNEL_COUNT];
+static const char * const led_names[LED_CHANNEL_COUNT] =
+{
+    "White", "Red", "Green", "Blue", "Ch5", "Ch6"
+};
 
+static uint8_t led_intensity[LED_CHANNEL_COUNT];
 static LED_Transition_t led_transition[LED_CHANNEL_COUNT];
 
 /* ========================================================================= */
@@ -84,8 +89,7 @@ static uint32_t LED_PercentToCompare(
         percent = 100U;
     }
 
-    arr = __HAL_TIM_GET_AUTORELOAD(
-        led_hardware[channel].timer);
+    arr = __HAL_TIM_GET_AUTORELOAD(led_hardware[channel].timer);
 
     if (percent == 100U)
     {
@@ -99,8 +103,6 @@ static void LED_ApplyIntensity(
     LED_Channel_t channel,
     uint8_t percent)
 {
-    uint32_t compare;
-
     if (channel >= LED_CHANNEL_COUNT)
     {
         return;
@@ -111,12 +113,10 @@ static void LED_ApplyIntensity(
         percent = 100U;
     }
 
-    compare = LED_PercentToCompare(channel, percent);
-
     __HAL_TIM_SET_COMPARE(
         led_hardware[channel].timer,
         led_hardware[channel].channel,
-        compare);
+        LED_PercentToCompare(channel, percent));
 
     led_intensity[channel] = percent;
 }
@@ -139,41 +139,43 @@ static void LED_StartTransition(
     if (duration_ms == 0U)
     {
         led_transition[channel].active = 0U;
-
-        LED_ApplyIntensity(
-            channel,
-            target_percent);
-
+        LED_ApplyIntensity(channel, target_percent);
         return;
     }
 
     led_transition[channel].active = 1U;
-    led_transition[channel].start_percent =
-        led_intensity[channel];
-    led_transition[channel].target_percent =
-        target_percent;
-    led_transition[channel].start_time =
-        HAL_GetTick();
-    led_transition[channel].duration_ms =
-        duration_ms;
+    led_transition[channel].start_percent = led_intensity[channel];
+    led_transition[channel].target_percent = target_percent;
+    led_transition[channel].start_time = HAL_GetTick();
+    led_transition[channel].duration_ms = duration_ms;
 }
 
 /* ========================================================================= */
 /* Initialization                                                            */
 /* ========================================================================= */
 
+/*
+ * FRAM must already have been initialized and loaded before this function.
+ *
+ * Saved enabled channels restore their target brightness.
+ * Disabled channels are started at 0%.
+ */
 void LED_Init(void)
 {
+    FlashConfigData_t *config = Flash_Config_GetData();
     uint8_t i;
+
+    Debug_Printf("[LED] Initialization started\r\n");
 
     for (i = 0U; i < LED_CHANNEL_COUNT; i++)
     {
-        HAL_TIM_PWM_Start(
+        HAL_StatusTypeDef pwm_status;
+
+        pwm_status = HAL_TIM_PWM_Start(
             led_hardware[i].timer,
             led_hardware[i].channel);
 
         led_intensity[i] = 0U;
-
         led_transition[i].active = 0U;
         led_transition[i].start_percent = 0U;
         led_transition[i].target_percent = 0U;
@@ -184,7 +186,60 @@ void LED_Init(void)
             led_hardware[i].timer,
             led_hardware[i].channel,
             0U);
+
+        if (pwm_status != HAL_OK)
+        {
+            Debug_Printf(
+                "[LED] ERROR: PWM start failed for %s\r\n",
+                led_names[i]);
+            continue;
+        }
+
+        if (config != NULL)
+        {
+            uint8_t enabled =
+                config->led.channel[i].enabled;
+
+            uint8_t target =
+                config->led.channel[i].target_percent;
+
+            if (target > 100U)
+            {
+                Debug_Printf(
+                    "[LED] WARNING: %s target %u%% is invalid; clamping to 100%%\r\n",
+                    led_names[i],
+                    (unsigned int)target);
+
+                target = 100U;
+            }
+
+            if (enabled != 0U)
+            {
+                LED_ApplyIntensity((LED_Channel_t)i, target);
+            }
+            else
+            {
+                LED_ApplyIntensity((LED_Channel_t)i, 0U);
+            }
+
+            Debug_Printf(
+                "[LED] %s restored: enabled=%u, target=%u%%, applied=%u%%\r\n",
+                led_names[i],
+                (unsigned int)(enabled != 0U),
+                (unsigned int)target,
+                (unsigned int)led_intensity[i]);
+        }
+        else
+        {
+            LED_ApplyIntensity((LED_Channel_t)i, 0U);
+
+            Debug_Printf(
+                "[LED] WARNING: FRAM configuration pointer is NULL; %s set to 0%%\r\n",
+                led_names[i]);
+        }
     }
+
+    Debug_Printf("[LED] Initialization complete\r\n");
 }
 
 /* ========================================================================= */
@@ -194,9 +249,7 @@ void LED_Init(void)
 void LED_Update(void)
 {
     uint8_t i;
-    uint32_t now;
-
-    now = HAL_GetTick();
+    uint32_t now = HAL_GetTick();
 
     for (i = 0U; i < LED_CHANNEL_COUNT; i++)
     {
@@ -204,13 +257,12 @@ void LED_Update(void)
         int32_t difference;
         int32_t value;
 
-        if (!led_transition[i].active)
+        if (led_transition[i].active == 0U)
         {
             continue;
         }
 
-        elapsed =
-            now - led_transition[i].start_time;
+        elapsed = now - led_transition[i].start_time;
 
         if (elapsed >= led_transition[i].duration_ms)
         {
@@ -219,6 +271,11 @@ void LED_Update(void)
                 led_transition[i].target_percent);
 
             led_transition[i].active = 0U;
+
+            Debug_Printf(
+                "[LED] %s transition complete: %u%%\r\n",
+                led_names[i],
+                (unsigned int)led_intensity[i]);
 
             continue;
         }
@@ -236,15 +293,12 @@ void LED_Update(void)
         {
             value = 0;
         }
-
-        if (value > 100)
+        else if (value > 100)
         {
             value = 100;
         }
 
-        LED_ApplyIntensity(
-            (LED_Channel_t)i,
-            (uint8_t)value);
+        LED_ApplyIntensity((LED_Channel_t)i, (uint8_t)value);
     }
 }
 
@@ -252,31 +306,34 @@ void LED_Update(void)
 /* Direct LED control                                                        */
 /* ========================================================================= */
 
-void LED_Set(
-    LED_Channel_t channel,
-    uint8_t intensity)
+void LED_Set(LED_Channel_t channel, uint8_t intensity)
 {
     if (channel >= LED_CHANNEL_COUNT)
     {
+        Debug_Printf("[LED] ERROR: invalid channel %u\r\n",
+                     (unsigned int)channel);
         return;
     }
 
-    led_transition[channel].active = 0U;
+    if (intensity > 100U)
+    {
+        intensity = 100U;
+    }
 
-    LED_ApplyIntensity(
-        channel,
-        intensity);
+    led_transition[channel].active = 0U;
+    LED_ApplyIntensity(channel, intensity);
+
+    Debug_Printf(
+        "[LED] %s set to %u%%\r\n",
+        led_names[channel],
+        (unsigned int)intensity);
 }
 
-/*
- * Turn one LED channel completely OFF.
- *
- * Cancels any active transition and sets intensity to 0%.
- */
 void LED_Off(LED_Channel_t channel)
 {
     LED_Set(channel, 0U);
 }
+
 /* ========================================================================= */
 /* Non-blocking rise                                                         */
 /* ========================================================================= */
@@ -296,10 +353,13 @@ void LED_Rise(
         target_percent = led_intensity[channel];
     }
 
-    LED_StartTransition(
-        channel,
-        target_percent,
-        duration_ms);
+    Debug_Printf(
+        "[LED] %s rising toward %u%% over %lu ms\r\n",
+        led_names[channel],
+        (unsigned int)target_percent,
+        (unsigned long)duration_ms);
+
+    LED_StartTransition(channel, target_percent, duration_ms);
 }
 
 /* ========================================================================= */
@@ -321,18 +381,20 @@ void LED_Fall(
         target_percent = led_intensity[channel];
     }
 
-    LED_StartTransition(
-        channel,
-        target_percent,
-        duration_ms);
+    Debug_Printf(
+        "[LED] %s falling toward %u%% over %lu ms\r\n",
+        led_names[channel],
+        (unsigned int)target_percent,
+        (unsigned long)duration_ms);
+
+    LED_StartTransition(channel, target_percent, duration_ms);
 }
 
 /* ========================================================================= */
 /* Get intensity                                                             */
 /* ========================================================================= */
 
-uint8_t LED_GetIntensity(
-    LED_Channel_t channel)
+uint8_t LED_GetIntensity(LED_Channel_t channel)
 {
     if (channel >= LED_CHANNEL_COUNT)
     {
@@ -346,8 +408,7 @@ uint8_t LED_GetIntensity(
 /* Is LED on                                                                 */
 /* ========================================================================= */
 
-uint8_t LED_IsOn(
-    LED_Channel_t channel)
+uint8_t LED_IsOn(LED_Channel_t channel)
 {
     if (channel >= LED_CHANNEL_COUNT)
     {
@@ -361,8 +422,7 @@ uint8_t LED_IsOn(
 /* Is transition active                                                      */
 /* ========================================================================= */
 
-uint8_t LED_IsTransitionActive(
-    LED_Channel_t channel)
+uint8_t LED_IsTransitionActive(LED_Channel_t channel)
 {
     if (channel >= LED_CHANNEL_COUNT)
     {
@@ -376,8 +436,7 @@ uint8_t LED_IsTransitionActive(
 /* Get all intensities                                                       */
 /* ========================================================================= */
 
-void LED_GetAllIntensities(
-    uint8_t *intensities)
+void LED_GetAllIntensities(uint8_t *intensities)
 {
     uint8_t i;
 

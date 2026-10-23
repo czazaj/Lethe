@@ -27,14 +27,14 @@ typedef enum
  * OUTPUT CONNECTORS
  * ============================================================ */
 
+/* ============================================================
+ * OUTPUT CONNECTORS
+ * ============================================================ */
+
 typedef enum
 {
     VOLTAGE_CONNECTOR_24V_A = 0,
     VOLTAGE_CONNECTOR_24V_B,
-    VOLTAGE_CONNECTOR_24V_C,
-    VOLTAGE_CONNECTOR_24V_D,
-    VOLTAGE_CONNECTOR_24V_E,
-    VOLTAGE_CONNECTOR_12V_F,
 
     VOLTAGE_CONNECTOR_3V3_A,
     VOLTAGE_CONNECTOR_3V3_B,
