@@ -76,8 +76,14 @@ static void StartLEDTask(void *argument)
 static void StartTemperatureTask(void *argument)
 {
     (void)argument;
-    Debug_Printf("[RTOS] temperature task started\r\n");
-    for (;;) { Temperature_Controller_Update(); osDelay(1000U); }
+
+    Debug_Printf("[RTOS] Temperature task started\r\n");
+
+    for (;;)
+    {
+        Temperature_Controller_Update();
+        osDelay(1000U);
+    }
 }
 static void StartWaterTask(void *argument)
 {
@@ -130,23 +136,12 @@ void Lethe_FreeRTOS_Init(void)
     }
     Debug_Printf("[RTOS] LED task created\r\n");
 
-    RTOS_PrintHeapInfo("Before temperature task");
-
-    osThreadId_t temperatureTaskHandle =
-        osThreadNew(
-            StartTemperatureTask,
-            NULL,
-            &temperatureTask_attributes
-        );
-
-    if (temperatureTaskHandle == NULL)
+    if (osThreadNew(StartTemperatureTask,
+                    NULL,
+                    &temperatureTask_attributes) == NULL)
     {
-        RTOS_PrintHeapInfo("After temperature task failure");
-        Debug_Printf("[RTOS][ERROR] Temperature task creation failed\r\n");
         Error_Handler();
     }
-
-    RTOS_PrintHeapInfo("After temperature task creation");
 
     Debug_Printf("[RTOS] Creating water task...\r\n");
     if (osThreadNew(StartWaterTask, NULL, &waterTask_attributes) == NULL)

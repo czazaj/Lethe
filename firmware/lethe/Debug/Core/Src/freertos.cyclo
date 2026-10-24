@@ -3,6 +3,6 @@
 ../Core/Src/freertos.c:64:13:StartInterfaceTask	1
 ../Core/Src/freertos.c:70:13:StartLEDTask	1
 ../Core/Src/freertos.c:76:13:StartTemperatureTask	1
-../Core/Src/freertos.c:82:13:StartWaterTask	1
-../Core/Src/freertos.c:89:13:RTOS_PrintHeapInfo	1
-../Core/Src/freertos.c:99:6:Lethe_FreeRTOS_Init	7
+../Core/Src/freertos.c:88:13:StartWaterTask	1
+../Core/Src/freertos.c:95:13:RTOS_PrintHeapInfo	1
+../Core/Src/freertos.c:105:6:Lethe_FreeRTOS_Init	7
