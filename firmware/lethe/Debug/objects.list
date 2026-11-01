@@ -5,6 +5,7 @@
 "./Core/Src/Interface.o"
 "./Core/Src/LED_controller.o"
 "./Core/Src/Menu.o"
+"./Core/Src/RTC.o"
 "./Core/Src/Temperature_controller.o"
 "./Core/Src/Voltage_controller.o"
 "./Core/Src/Water_controller.o"

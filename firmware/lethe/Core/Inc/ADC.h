@@ -4,7 +4,7 @@
 #include "main.h"
 
 #define ADC_CHANNEL_COUNT    12U
-
+#define ADC_INDEX_ENVIRONMENT_NTC 11U
 /*
  * ADC buffer indexes.
  * These correspond to the ADC ranks configured in CubeMX.
