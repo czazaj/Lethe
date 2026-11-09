@@ -51,7 +51,8 @@ Core/Src/main.o: ../Core/Src/main.c \
  ../Core/Inc/Gateway_Handle.h ../Core/Inc/LED_controller.h \
  ../Core/Inc/Water_controller.h ../Core/Inc/Temperature_controller.h \
  ../Core/Inc/Voltage_controller.h ../Core/Inc/FRAM_config.h \
- ../Core/Inc/Interface.h ../Core/Inc/Debug.h ../Core/Inc/f3rtos.h
+ ../Core/Inc/Interface.h ../Core/Inc/Debug.h ../Core/Inc/f3rtos.h \
+ ../Core/Inc/RTC.h
 ../Middlewares/Third_Party/FreeRTOS/Source/include/freertos.h:
 ../Core/Inc/FreeRTOSConfig.h:
 ../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h:
@@ -113,3 +114,4 @@ Core/Src/main.o: ../Core/Src/main.c \
 ../Core/Inc/Interface.h:
 ../Core/Inc/Debug.h:
 ../Core/Inc/f3rtos.h:
+../Core/Inc/RTC.h:
