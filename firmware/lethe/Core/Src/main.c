@@ -166,7 +166,6 @@ int main(void)
   /* USER CODE BEGIN 2 */
   	/* Initialize ADC/DMA and start the TIM3 trigger. */
   	ADC_Controller_Init();
-
   	/* Initialize the voltage controller and other hardware controllers. */
   	Voltage_Controller_Init();
   	Voltage_Controller_Update();
@@ -178,7 +177,7 @@ int main(void)
   	Debug_Printf("[CHECK] Before osKernelInitialize\r\n");
 
   	osStatus_t status = osKernelInitialize();
-
+  	Debug_Init();
   	if (status != osOK)
   	{
   	    Debug_Printf("[ERROR] osKernelInitialize failed: %d\r\n",
