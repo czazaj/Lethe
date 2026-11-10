@@ -21,9 +21,9 @@ Idx Name          Size      VMA       LMA       File off  Algn
                   CONTENTS, ALLOC, LOAD, READONLY, DATA
   8 .data         0000006c  20000000  0801588c  00017000  2**2
                   CONTENTS, ALLOC, LOAD, DATA
-  9 .bss          000052d4  2000006c  080158f8  0001706c  2**2
+  9 .bss          00006ab4  2000006c  080158f8  0001706c  2**2
                   ALLOC
- 10 ._user_heap_stack 00000600  20005340  080158f8  00017340  2**0
+ 10 ._user_heap_stack 00000600  20006b20  080158f8  00017b20  2**0
                   ALLOC
  11 .ARM.attributes 00000030  00000000  00000000  0001706c  2**0
                   CONTENTS, READONLY
@@ -17477,7 +17477,7 @@ void *_sbrk(ptrdiff_t incr)
  8007174:	20050000 	.word	0x20050000
  8007178:	00000400 	.word	0x00000400
  800717c:	200008a0 	.word	0x200008a0
- 8007180:	20005340 	.word	0x20005340
+ 8007180:	20006b20 	.word	0x20006b20
 
 08007184 <SystemInit>:
   *         configuration.
@@ -17599,7 +17599,7 @@ LoopFillZerobss:
   ldr r2, =_sbss
  80071f0:	2000006c 	.word	0x2000006c
   ldr r4, =_ebss
- 80071f4:	20005340 	.word	0x20005340
+ 80071f4:	20006b20 	.word	0x20006b20
 
 080071f8 <ADC_IRQHandler>:
  * @retval None       
@@ -46177,12 +46177,12 @@ void *pvReturn = NULL;
  80111ba:	3728      	adds	r7, #40	@ 0x28
  80111bc:	46bd      	mov	sp, r7
  80111be:	bd80      	pop	{r7, pc}
- 80111c0:	200051e0 	.word	0x200051e0
- 80111c4:	200051f4 	.word	0x200051f4
- 80111c8:	200051e4 	.word	0x200051e4
- 80111cc:	200051d8 	.word	0x200051d8
- 80111d0:	200051e8 	.word	0x200051e8
- 80111d4:	200051ec 	.word	0x200051ec
+ 80111c0:	200069c0 	.word	0x200069c0
+ 80111c4:	200069d4 	.word	0x200069d4
+ 80111c8:	200069c4 	.word	0x200069c4
+ 80111cc:	200069b8 	.word	0x200069b8
+ 80111d0:	200069c8 	.word	0x200069c8
+ 80111d4:	200069cc 	.word	0x200069cc
 
 080111d8 <vPortFree>:
 /*-----------------------------------------------------------*/
@@ -46315,9 +46315,9 @@ BlockLink_t *pxLink;
  801128e:	46bd      	mov	sp, r7
  8011290:	bd80      	pop	{r7, pc}
  8011292:	bf00      	nop
- 8011294:	200051f4 	.word	0x200051f4
- 8011298:	200051e4 	.word	0x200051e4
- 801129c:	200051f0 	.word	0x200051f0
+ 8011294:	200069d4 	.word	0x200069d4
+ 8011298:	200069c4 	.word	0x200069c4
+ 801129c:	200069d0 	.word	0x200069d0
 
 080112a0 <prvHeapInit>:
 	/* This just exists to keep the linker quiet. */
@@ -46333,7 +46333,7 @@ BlockLink_t *pxFirstFreeBlock;
 uint8_t *pucAlignedHeap;
 size_t uxAddress;
 size_t xTotalHeapSize = configTOTAL_HEAP_SIZE;
- 80112a6:	f44f 5370 	mov.w	r3, #15360	@ 0x3c00
+ 80112a6:	f245 33e0 	movw	r3, #21472	@ 0x53e0
  80112aa:	60bb      	str	r3, [r7, #8]
 
 	/* Ensure the heap starts on a correctly aligned boundary. */
@@ -46451,11 +46451,11 @@ size_t xTotalHeapSize = configTOTAL_HEAP_SIZE;
  8011346:	f85d 7b04 	ldr.w	r7, [sp], #4
  801134a:	4770      	bx	lr
  801134c:	200015d8 	.word	0x200015d8
- 8011350:	200051d8 	.word	0x200051d8
- 8011354:	200051e0 	.word	0x200051e0
- 8011358:	200051e8 	.word	0x200051e8
- 801135c:	200051e4 	.word	0x200051e4
- 8011360:	200051f4 	.word	0x200051f4
+ 8011350:	200069b8 	.word	0x200069b8
+ 8011354:	200069c0 	.word	0x200069c0
+ 8011358:	200069c8 	.word	0x200069c8
+ 801135c:	200069c4 	.word	0x200069c4
+ 8011360:	200069d4 	.word	0x200069d4
 
 08011364 <prvInsertBlockIntoFreeList>:
 /*-----------------------------------------------------------*/
@@ -46599,8 +46599,8 @@ uint8_t *puc;
  8011408:	f85d 7b04 	ldr.w	r7, [sp], #4
  801140c:	4770      	bx	lr
  801140e:	bf00      	nop
- 8011410:	200051d8 	.word	0x200051d8
- 8011414:	200051e0 	.word	0x200051e0
+ 8011410:	200069b8 	.word	0x200069b8
+ 8011414:	200069c0 	.word	0x200069c0
 
 08011418 <_strtoul_l.isra.0>:
  8011418:	e92d 43f0 	stmdb	sp!, {r4, r5, r6, r7, r8, r9, lr}
@@ -47024,7 +47024,7 @@ uint8_t *puc;
  80117b2:	e7ca      	b.n	801174a <_free_r+0x22>
  80117b4:	bd38      	pop	{r3, r4, r5, pc}
  80117b6:	bf00      	nop
- 80117b8:	2000533c 	.word	0x2000533c
+ 80117b8:	20006b1c 	.word	0x20006b1c
 
 080117bc <sbrk_aligned>:
  80117bc:	b570      	push	{r4, r5, r6, lr}
@@ -47054,7 +47054,7 @@ uint8_t *puc;
  80117f6:	d1f2      	bne.n	80117de <sbrk_aligned+0x22>
  80117f8:	e7ef      	b.n	80117da <sbrk_aligned+0x1e>
  80117fa:	bf00      	nop
- 80117fc:	20005338 	.word	0x20005338
+ 80117fc:	20006b18 	.word	0x20006b18
 
 08011800 <_malloc_r>:
  8011800:	e92d 43f8 	stmdb	sp!, {r3, r4, r5, r6, r7, r8, r9, lr}
@@ -47164,19 +47164,19 @@ uint8_t *puc;
  80118f6:	6005      	str	r5, [r0, #0]
  80118f8:	e7d6      	b.n	80118a8 <_malloc_r+0xa8>
  80118fa:	bf00      	nop
- 80118fc:	2000533c 	.word	0x2000533c
+ 80118fc:	20006b1c 	.word	0x20006b1c
 
 08011900 <__malloc_lock>:
  8011900:	4801      	ldr	r0, [pc, #4]	@ (8011908 <__malloc_lock+0x8>)
  8011902:	f7ff bf01 	b.w	8011708 <__retarget_lock_acquire_recursive>
  8011906:	bf00      	nop
- 8011908:	20005334 	.word	0x20005334
+ 8011908:	20006b14 	.word	0x20006b14
 
 0801190c <__malloc_unlock>:
  801190c:	4801      	ldr	r0, [pc, #4]	@ (8011914 <__malloc_unlock+0x8>)
  801190e:	f7ff befc 	b.w	801170a <__retarget_lock_release_recursive>
  8011912:	bf00      	nop
- 8011914:	20005334 	.word	0x20005334
+ 8011914:	20006b14 	.word	0x20006b14
 
 08011918 <__ssputs_r>:
  8011918:	e92d 47f0 	stmdb	sp!, {r4, r5, r6, r7, r8, r9, sl, lr}
@@ -48590,7 +48590,7 @@ uint8_t *puc;
  8012666:	b103      	cbz	r3, 801266a <_sbrk_r+0x1a>
  8012668:	6023      	str	r3, [r4, #0]
  801266a:	bd38      	pop	{r3, r4, r5, pc}
- 801266c:	20005330 	.word	0x20005330
+ 801266c:	20006b10 	.word	0x20006b10
 
 08012670 <_realloc_r>:
  8012670:	e92d 41f0 	stmdb	sp!, {r4, r5, r6, r7, r8, lr}
