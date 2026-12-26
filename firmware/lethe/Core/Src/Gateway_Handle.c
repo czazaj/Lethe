@@ -12,7 +12,7 @@
  *                                        (Lamp 1, Lamp 2, PCB, Ambient)
  *          <fan0..fan3>,                 4 values, 0..100 %
  *          <sprinklers>,<waterfall>,<mist>,            0/1 running
- *          <sprinkler_water>,<mist_water>,             0/1 available
+ *          <sprinkler_water>,<reserved>,               0/1; reserved = 1
  *          <starting>,<fault>,                         0/1
  *          <debug_mode>,                 0/1  (LETHE_DEBUG_MODE, main.c)
  *          <demo_state>                  0..6 (Demo_State_t)
@@ -1172,7 +1172,7 @@ static void HandleStatus(void)
             (ws.waterfall_running != 0U) ? 1U : 0U,
             (ws.mist_running != 0U) ? 1U : 0U,
             (Water_Controller_IsSprinklerWaterAvailable() != 0U) ? 1U : 0U,
-            (Water_Controller_IsMistWaterAvailable() != 0U) ? 1U : 0U,
+            1U,   /* reserved (no mist sensor); keeps the field positions */
             (Voltage_Controller_IsStarting() != 0U) ? 1U : 0U,
             (Voltage_Controller_HasFault() != 0U) ? 1U : 0U,
             /* 31st value: DEBUG_MODE, strictly 0 or 1. */

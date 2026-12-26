@@ -23,10 +23,8 @@ typedef enum
 typedef struct
 {
     Water_Level_t sprinkler_reservoir;
-    Water_Level_t mist_reservoir;
 
     uint8_t sprinklers_allowed;
-    uint8_t mist_allowed;
 
     uint8_t sprinklers_running;
     uint8_t waterfall_running;
@@ -59,7 +57,6 @@ void Water_Controller_Init(void);
  * This function:
  *
  *     - reads sprinkler reservoir sensor
- *     - reads mist reservoir sensor
  *     - updates water availability
  *     - disables an affected actuator if its reservoir
  *       becomes empty
@@ -81,11 +78,7 @@ void Water_Controller_UpdateSensors(void);
 
 Water_Level_t Water_Controller_GetSprinklerWaterLevel(void);
 
-Water_Level_t Water_Controller_GetMistWaterLevel(void);
-
 uint8_t Water_Controller_IsSprinklerWaterAvailable(void);
-
-uint8_t Water_Controller_IsMistWaterAvailable(void);
 
 
 /* ============================================================

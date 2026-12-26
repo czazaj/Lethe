@@ -30,9 +30,6 @@ extern TIM_HandleTypeDef htim3;
 #define SPRINKLER_SENSOR_PORT      GPIOE
 #define SPRINKLER_SENSOR_PIN       GPIO_PIN_0
 
-#define MIST_SENSOR_PORT           GPIOE
-#define MIST_SENSOR_PIN            GPIO_PIN_1
-
 #define SPRINKLER_PWM_CHANNEL      TIM_CHANNEL_4
 
 /* ========================================================================= */
@@ -40,10 +37,8 @@ extern TIM_HandleTypeDef htim3;
 /* ========================================================================= */
 
 static Water_Level_t sprinkler_water_level = WATER_LEVEL_LOW;
-static Water_Level_t mist_water_level = WATER_LEVEL_LOW;
 
 static uint8_t sprinklers_allowed = 0U;
-static uint8_t mist_allowed = 0U;
 
 static uint8_t sprinklers_running = 0U;
 static uint8_t waterfall_running = 0U;
@@ -60,15 +55,6 @@ static Water_Level_t Water_Controller_ReadSprinklerSensor(void)
     return (HAL_GPIO_ReadPin(
                 SPRINKLER_SENSOR_PORT,
                 SPRINKLER_SENSOR_PIN) == GPIO_PIN_RESET)
-        ? WATER_LEVEL_LOW
-        : WATER_LEVEL_OK;
-}
-
-static Water_Level_t Water_Controller_ReadMistSensor(void)
-{
-    return (HAL_GPIO_ReadPin(
-                MIST_SENSOR_PORT,
-                MIST_SENSOR_PIN) == GPIO_PIN_RESET)
         ? WATER_LEVEL_LOW
         : WATER_LEVEL_OK;
 }
@@ -179,16 +165,11 @@ void Water_Controller_Update(void)
 void Water_Controller_UpdateSensors(void)
 {
     Water_Level_t previous_sprinkler_level = sprinkler_water_level;
-    Water_Level_t previous_mist_level = mist_water_level;
 
     sprinkler_water_level = Water_Controller_ReadSprinklerSensor();
-    mist_water_level = Water_Controller_ReadMistSensor();
 
     sprinklers_allowed =
         (sprinkler_water_level == WATER_LEVEL_OK) ? 1U : 0U;
-
-    mist_allowed =
-        (mist_water_level == WATER_LEVEL_OK) ? 1U : 0U;
 
     if (sprinkler_water_level != previous_sprinkler_level)
     {
@@ -199,28 +180,12 @@ void Water_Controller_UpdateSensors(void)
                 : "LOW");
     }
 
-    if (mist_water_level != previous_mist_level)
-    {
-        Debug_Printf(
-            "[Water] Mist reservoir: %s\r\n",
-            (mist_water_level == WATER_LEVEL_OK)
-                ? "water available"
-                : "LOW");
-    }
-
     /* Stop the affected pump immediately if its reservoir becomes low. */
     if ((sprinklers_allowed == 0U) && (sprinklers_running != 0U))
     {
         Debug_Printf(
             "[Water] SAFETY: stopping sprinklers because reservoir is LOW\r\n");
         Water_Controller_Sprinklers_Off();
-    }
-
-    if ((mist_allowed == 0U) && (mist_running != 0U))
-    {
-        Debug_Printf(
-            "[Water] SAFETY: stopping mist because reservoir is LOW\r\n");
-        Water_Controller_Mist_Off();
     }
 }
 
@@ -233,19 +198,9 @@ Water_Level_t Water_Controller_GetSprinklerWaterLevel(void)
     return sprinkler_water_level;
 }
 
-Water_Level_t Water_Controller_GetMistWaterLevel(void)
-{
-    return mist_water_level;
-}
-
 uint8_t Water_Controller_IsSprinklerWaterAvailable(void)
 {
     return sprinklers_allowed;
-}
-
-uint8_t Water_Controller_IsMistWaterAvailable(void)
-{
-    return mist_allowed;
 }
 
 /* ========================================================================= */
@@ -397,13 +352,7 @@ uint8_t Water_Controller_Waterfall_IsRunning(void)
 
 void Water_Controller_Mist_On(void)
 {
-    if (mist_allowed == 0U)
-    {
-        Debug_Printf(
-            "[Water] BLOCKED: mist start rejected; reservoir is LOW\r\n");
-        return;
-    }
-
+    /* No level sensor on the mist reservoir: nothing can block a start. */
     if (mist_running != 0U)
     {
         return;
@@ -451,10 +400,8 @@ void Water_Controller_GetStatus(Water_Controller_Status_t *status)
     }
 
     status->sprinkler_reservoir = sprinkler_water_level;
-    status->mist_reservoir = mist_water_level;
 
     status->sprinklers_allowed = sprinklers_allowed;
-    status->mist_allowed = mist_allowed;
 
     status->sprinklers_running = sprinklers_running;
     status->waterfall_running = waterfall_running;

@@ -382,7 +382,7 @@ static void Demo_RunWater(uint32_t now)
 
         if (Water_Controller_Mist_IsRunning() == 0U)
         {
-            Debug_Printf("[Demo] mist did not start (reservoir empty?)\r\n");
+            Debug_Printf("[Demo] mist did not start\r\n");
         }
 
         Debug_Printf("[Demo] water: mist\r\n");

@@ -299,8 +299,7 @@ static uint8_t WaterIsRunning(uint8_t a)
 static uint8_t WaterHasWater(uint8_t a)
 {
     if (a == 0U) return Water_Controller_IsSprinklerWaterAvailable();
-    if (a == 2U) return Water_Controller_IsMistWaterAvailable();
-    return 1U;   /* the waterfall has no level sensor */
+    return 1U;   /* waterfall and mist have no level sensor */
 }
 
 static void WaterUpdate(const FlashConfigData_t *cfg, uint16_t now_min)
@@ -326,7 +325,7 @@ static void WaterUpdate(const FlashConfigData_t *cfg, uint16_t now_min)
 
             WaterSwitch(a, desired);
 
-            /* Sprinklers/mist refuse to start while the reservoir is low. */
+            /* Sprinklers refuse to start while the reservoir is low. */
             water_retry[a] = ((desired != 0U) && (WaterIsRunning(a) == 0U)) ? 1U : 0U;
         }
         else if ((desired != 0U) && (water_retry[a] != 0U) && (WaterHasWater(a) != 0U))
