@@ -12,4 +12,9 @@ done
 objcopy --weaken-symbol=Flash_Config_GetData --weaken-symbol=Flash_Config_GetDefaultData "$OUT/FRAM_config.o"
 gcc "$OUT"/*.o -Wl,--gc-sections -Wl,--unresolved-symbols=ignore-all -static -o "$OUT/t"
 "$OUT/t"
+for f in tests/firmware/test_rails.c $F/Core/Src/Voltage_controller.c; do
+    gcc -c -w -DSTM32F413xx -DUSE_HAL_DRIVER $INC "$f" -o "$OUT/r_$(basename "$f" .c).o"
+done
+gcc "$OUT"/r_*.o -o "$OUT/r"
+"$OUT/r"
 rm -rf "$OUT"

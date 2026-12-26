@@ -81,8 +81,8 @@ typedef struct
  * 24V_B   -> PB13
  * 24V_C   -> PB14
  * 24V_D   -> PB15
- * 24V_E   -> PD8  (disabled)
- * 24V_F   -> PD9  (water pump rail)
+ * 24V_E   -> PD8  (input disconnected: never enabled, reads 0)
+ * 24V_F   -> PD9  (water pump rail, bridged to 24 V: cannot be switched off)
  */
 
 static const Voltage_GPIO_t rail_outputs[VOLTAGE_RAIL_COUNT] =
@@ -255,6 +255,15 @@ HAL_StatusTypeDef Voltage_Controller_SetRail(
         );
 
         return enable ? HAL_ERROR : HAL_OK;
+    }
+
+    /*
+     * 24V_F is bridged to 24 V on the board, so switching it off would not
+     * remove power. Refuse instead of reporting a rail as off.
+     */
+    if ((rail == VOLTAGE_RAIL_24V_F) && (enable == 0U))
+    {
+        return HAL_ERROR;
     }
 
     requested_state = enable ? GPIO_PIN_SET : GPIO_PIN_RESET;
@@ -599,8 +608,8 @@ void Voltage_Controller_Update(void)
     measured_adc[VOLTAGE_RAIL_24V_D] =
         ADC_Controller_GetValue(ADC_CH_24V_D);
 
-    measured_adc[VOLTAGE_RAIL_24V_E] =
-        ADC_Controller_GetValue(ADC_CH_24V_E);
+    /* Disconnected input: ignore whatever the floating channel picks up. */
+    measured_adc[VOLTAGE_RAIL_24V_E] = 0U;
 
     measured_adc[VOLTAGE_RAIL_24V_F] =
         ADC_Controller_GetValue(ADC_CH_24V_F);
