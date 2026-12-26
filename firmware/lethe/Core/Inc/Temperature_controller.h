@@ -4,22 +4,17 @@
 #include "main.h"
 #include <stdint.h>
 
-/* ============================================================
- * TEMPERATURE SENSOR DEFINITIONS
- * ============================================================ */
-
+/* All temperatures are stored as degrees Celsius multiplied by 10. */
 typedef enum
 {
     TEMPERATURE_SENSOR_LAMP1 = 0,
     TEMPERATURE_SENSOR_LAMP2,
     TEMPERATURE_SENSOR_PCB,
+	TEMPERATURE_SENSOR_AMBIENT,
+
     TEMPERATURE_SENSOR_COUNT
+
 } Temperature_Sensor_t;
-
-
-/* ============================================================
- * FAN DEFINITIONS
- * ============================================================ */
 
 typedef enum
 {
@@ -30,128 +25,155 @@ typedef enum
     FAN_COUNT
 } Fan_Channel_t;
 
+typedef enum
+{
+    TEMPERATURE_SERVO_LAMP1 = 0,
+    TEMPERATURE_SERVO_LAMP2,
+    TEMPERATURE_SERVO_COUNT
+} Temperature_Servo_t;
 
-/* ============================================================
- * INITIALIZATION
- * ============================================================ */
+typedef struct
+{
+    int16_t temperature_x10[TEMPERATURE_SENSOR_COUNT];
 
-/*
- * Initialize the temperature controller.
- *
- * This starts all four fan PWM outputs at the default
- * 50% duty cycle.
- *
- * The SHT41A is NOT initialized here yet.
- */
+    int16_t terrarium_temperature_x10;
+    uint16_t terrarium_humidity_x10;
+
+    uint8_t fan_pwm[FAN_COUNT];
+    uint8_t servo_angle_deg[TEMPERATURE_SERVO_COUNT];
+
+    uint8_t sht41_ok;
+    uint8_t day_mode;
+    uint8_t humidity_purge_override;
+
+    /* Bit n set = NTC n is open/shorted (n = Temperature_Sensor_t). */
+    uint8_t sensor_fault_mask;
+
+} Temperature_Controller_Status_t;
+
+
+/* Initialization and periodic update */
 void Temperature_Controller_Init(void);
-
-
-/* ============================================================
- * UPDATE
- * ============================================================ */
-
-/*
- * Update temperature measurements.
- *
- * The NTC temperatures are calculated from the ADC DMA values.
- *
- * SHT41A is intentionally not used yet.
- */
 void Temperature_Controller_Update(void);
 
 
-/* ============================================================
- * NTC TEMPERATURE READING
- * ============================================================ */
-
-/*
- * Get temperature of a selected NTC.
- *
- * Return value:
- *     Temperature in degrees Celsius * 10
- *
- * Example:
- *
- *     253 = 25.3 °C
- *     250 = 25.0 °C
- *     187 = 18.7 °C
- *
- * This format avoids using floating point in the rest
- * of the application.
- */
+/* Temperature getters */
 int16_t Temperature_Controller_GetTemperature(
     Temperature_Sensor_t sensor);
 
-
-/*
- * Convenience functions.
- */
 int16_t Temperature_Controller_GetLamp1Temperature(void);
 int16_t Temperature_Controller_GetLamp2Temperature(void);
 int16_t Temperature_Controller_GetPCBTemperature(void);
+int16_t Temperature_Controller_GetAmbientTemperature(void);
+
+int16_t Temperature_Controller_GetTerrariumTemperature(void);
+uint16_t Temperature_Controller_GetTerrariumHumidity(void);
+
+uint8_t Temperature_Controller_IsSHT41Ready(void);
 
 
-/* ============================================================
- * FAN CONTROL
- * ============================================================ */
+/* Read the complete controller status */
+void Temperature_Controller_GetStatus(
+    Temperature_Controller_Status_t *status);
 
-/*
- * Set fan PWM duty cycle.
+
+/* Fan control
  *
- * pwm_percent:
- *     0   = OFF
- *     50  = 50%
- *     100 = 100%
+ * SetFanPWM writes the PWM directly. The automatic control rewrites every
+ * fan once per second, so use the override functions for manual control.
  */
 void Temperature_Controller_SetFanPWM(
     Fan_Channel_t fan,
     uint8_t pwm_percent);
 
-
 /*
- * Get current fan PWM duty cycle.
+ * Manual fan override. The fan follows pwm_percent instead of the automatic
+ * control until Temperature_Controller_ClearFanOverride() is called or
+ * 10 minutes have passed. Thermal protection stays active: while the
+ * automatic control demands 70 % or more, it wins over the override.
  */
+void Temperature_Controller_SetFanOverride(
+    Fan_Channel_t fan,
+    uint8_t pwm_percent);
+
+void Temperature_Controller_ClearFanOverride(
+    Fan_Channel_t fan);
+
+uint8_t Temperature_Controller_IsFanOverrideActive(
+    Fan_Channel_t fan);
+
 uint8_t Temperature_Controller_GetFanPWM(
     Fan_Channel_t fan);
 
-
-/*
- * Turn a fan off.
- */
 void Temperature_Controller_FanOff(
     Fan_Channel_t fan);
 
-
-/*
- * Set all fans to the default 50%.
- */
 void Temperature_Controller_SetDefaultFanPWM(void);
 
 
-/* ============================================================
- * SHT41A
- * ============================================================ */
+/* Servo control
+ *
+ * Angle range: 0..180 degrees.
+ * Application positions:
+ *   0 degrees  = closed
+ *   90 degrees = open
+ */
+void Temperature_Controller_SetServoAngle(
+    Temperature_Servo_t servo,
+    uint8_t angle_deg);
+
+uint8_t Temperature_Controller_GetServoAngle(
+    Temperature_Servo_t servo);
 
 /*
- * These functions are prepared for later implementation.
+ * External servo ownership (used by the demo).
  *
- * DO NOT call them yet because the SHT41A circuitry is not
- * currently ready.
+ * While active, the automatic control no longer moves the servos; only
+ * Temperature_Controller_SetServoAngle() does. When released, the automatic
+ * control commands its own positions again within one control cycle (1 s).
  */
+void Temperature_Controller_SetServoOverride(uint8_t active);
 
+uint8_t Temperature_Controller_IsServoOverrideActive(void);
+
+
+/* Humidity purge override.
+ *
+ * Water_Controller can enable this when humidity remains too high.
+ * When enabled:
+ *   - hot-air input is closed;
+ *   - terrarium exhaust fan runs at 100%.
+ *
+ * Water_Controller must disable it when the purge is finished.
+ */
+void Temperature_Controller_SetHumidityPurgeOverride(
+    uint8_t active);
+
+uint8_t Temperature_Controller_IsHumidityPurgeOverrideActive(void);
+
+
+/*
+ * Terrarium day/night target, driven by the scheduler (Scheduler.c) from
+ * the day/night start times stored in the configuration.
+ *
+ *   day_mode    : 1 = day period, 0 = night period
+ *   target_c10  : terrarium temperature to regulate to, degC x 10
+ */
+void Temperature_Controller_SetTerrariumSchedule(
+    uint8_t day_mode,
+    int16_t target_c10);
+
+int16_t Temperature_Controller_GetTerrariumTarget(void);
+
+/* Bit mask of failed NTC sensors (bit n = Temperature_Sensor_t n). */
+uint8_t Temperature_Controller_GetSensorFaultMask(void);
+
+
+/* SHT41 sensor functions */
 HAL_StatusTypeDef Temperature_Controller_SHT41_Init(void);
 
 HAL_StatusTypeDef Temperature_Controller_SHT41_Read(
     int16_t *temperature_x10,
     uint16_t *humidity_x10);
-
-
-/*
- * Convenience functions for the future SHT41A sensor.
- */
-int16_t Temperature_Controller_GetTerrariumTemperature(void);
-
-uint16_t Temperature_Controller_GetTerrariumHumidity(void);
-
 
 #endif /* TEMPERATURE_CONTROLLER_H */

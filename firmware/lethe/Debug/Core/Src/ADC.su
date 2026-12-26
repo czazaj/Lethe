@@ -1,3 +1,2 @@
 ../Core/Src/ADC.c:39:6:ADC_Controller_Init	8	static
-../Core/Src/ADC.c:56:6:ADC_Controller_Update	4	static
-../Core/Src/ADC.c:69:10:ADC_Controller_GetValue	16	static
+../Core/Src/ADC.c:60:10:ADC_Controller_GetValue	16	static

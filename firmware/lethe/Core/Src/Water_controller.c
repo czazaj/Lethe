@@ -1,538 +1,411 @@
+
 #include "Water_controller.h"
+#include "FRAM_config.h"
+#include "Debug.h"
+#include "main.h"
 
+#include <stddef.h>
+#include <stdint.h>
 
-/* ============================================================
- * External peripherals
- * ============================================================ */
+/* ========================================================================= */
+/* External peripherals                                                      */
+/* ========================================================================= */
 
 extern TIM_HandleTypeDef htim3;
 
+/* ========================================================================= */
+/* GPIO configuration                                                        */
+/* ========================================================================= */
 
-/* ============================================================
- * GPIO configuration
- * ============================================================ */
-
-/*
- * Sprinkler pump enable
- */
 #define SPRINKLER_EN_PORT          GPIOB
 #define SPRINKLER_EN_PIN           GPIO_PIN_1
 
-/*
- * Waterfall pump enable
- */
 #define WATERFALL_EN_PORT          GPIOD
 #define WATERFALL_EN_PIN           GPIO_PIN_0
 
-/*
- * Mist maker enable
- */
 #define MIST_EN_PORT               GPIOB
-#define MIST_EN_PIN               GPIO_PIN_2
+#define MIST_EN_PIN                GPIO_PIN_2
 
-/*
- * Water sensors
- *
- * Sensor output:
- *      HIGH = water available
- *      LOW  = water low
- */
+/* HIGH = water available; LOW = water low. */
 #define SPRINKLER_SENSOR_PORT      GPIOE
 #define SPRINKLER_SENSOR_PIN       GPIO_PIN_0
 
-#define MIST_SENSOR_PORT           GPIOE
-#define MIST_SENSOR_PIN            GPIO_PIN_1
-
-
-/* ============================================================
- * Timer configuration
- * ============================================================ */
-
-/*
- * TIM3 CH4 is used for sprinkler PWM.
- */
 #define SPRINKLER_PWM_CHANNEL      TIM_CHANNEL_4
 
-
-/* ============================================================
- * Internal state
- * ============================================================ */
+/* ========================================================================= */
+/* Internal state                                                            */
+/* ========================================================================= */
 
 static Water_Level_t sprinkler_water_level = WATER_LEVEL_LOW;
-static Water_Level_t mist_water_level      = WATER_LEVEL_LOW;
 
+static uint8_t sprinklers_allowed = 0U;
 
-/*
- * Safety permissions.
- *
- * These are determined automatically from the sensors.
- */
-static uint8_t sprinklers_allowed = 0;
-static uint8_t mist_allowed       = 0;
+static uint8_t sprinklers_running = 0U;
+static uint8_t waterfall_running = 0U;
+static uint8_t mist_running = 0U;
 
+static uint8_t sprinkler_pwm_percent = 100U;
 
-/*
- * Current actuator states.
- */
-static uint8_t sprinklers_running = 0;
-static uint8_t waterfall_running  = 0;
-static uint8_t mist_running       = 0;
-
-
-/*
- * Requested sprinkler PWM.
- *
- * This value is kept even when the sprinkler is OFF.
- *
- * Example:
- *
- *     SetPWM(50)
- *     Off()
- *     On()
- *
- * The sprinkler will start again at 50%.
- */
-static uint8_t sprinkler_pwm_percent = 100;
-
-
-/* ============================================================
- * Private functions
- * ============================================================ */
+/* ========================================================================= */
+/* Private sensor functions                                                  */
+/* ========================================================================= */
 
 static Water_Level_t Water_Controller_ReadSprinklerSensor(void)
 {
-    if (HAL_GPIO_ReadPin(
-            SPRINKLER_SENSOR_PORT,
-            SPRINKLER_SENSOR_PIN) == GPIO_PIN_RESET)
-    {
-        return WATER_LEVEL_LOW;
-    }
-
-    return WATER_LEVEL_OK;
+    return (HAL_GPIO_ReadPin(
+                SPRINKLER_SENSOR_PORT,
+                SPRINKLER_SENSOR_PIN) == GPIO_PIN_RESET)
+        ? WATER_LEVEL_LOW
+        : WATER_LEVEL_OK;
 }
 
-
-static Water_Level_t Water_Controller_ReadMistSensor(void)
+static void Water_Controller_LogSchedule(
+    const char *name,
+    const FlashConfig_WaterSchedule_t *schedule)
 {
-    if (HAL_GPIO_ReadPin(
-            MIST_SENSOR_PORT,
-            MIST_SENSOR_PIN) == GPIO_PIN_RESET)
+    uint8_t i;
+
+    if (schedule == NULL)
     {
-        return WATER_LEVEL_LOW;
+        return;
     }
 
-    return WATER_LEVEL_OK;
+    for (i = 0U; i < LETHE_MAX_WATER_EVENTS; i++)
+    {
+        const FlashConfig_WaterEvent_t *event = &schedule->event[i];
+
+        Debug_Printf(
+            "[Water] %s event %u: enabled=%u, start=%u min, duration=%u min\r\n",
+            name,
+            (unsigned int)i,
+            (unsigned int)(event->enabled != 0U),
+            (unsigned int)event->start_minute,
+            (unsigned int)event->duration_minutes);
+    }
 }
 
-
-/* ============================================================
- * Initialization
- * ============================================================ */
+/* ========================================================================= */
+/* Initialization                                                            */
+/* ========================================================================= */
 
 void Water_Controller_Init(void)
 {
-    /*
-     * Make sure all water-related outputs are OFF
-     * during initialization.
-     */
+    FlashConfigData_t *config = Flash_Config_GetData();
+    HAL_StatusTypeDef pwm_status;
 
-    HAL_GPIO_WritePin(
-            SPRINKLER_EN_PORT,
-            SPRINKLER_EN_PIN,
-            GPIO_PIN_RESET);
+    Debug_Printf("[Water] Initialization started\r\n");
 
-    HAL_GPIO_WritePin(
-            WATERFALL_EN_PORT,
-            WATERFALL_EN_PIN,
-            GPIO_PIN_RESET);
+    /* Always leave pumps OFF during initialization. */
+    HAL_GPIO_WritePin(SPRINKLER_EN_PORT, SPRINKLER_EN_PIN, GPIO_PIN_RESET);
+    HAL_GPIO_WritePin(WATERFALL_EN_PORT, WATERFALL_EN_PIN, GPIO_PIN_RESET);
+    HAL_GPIO_WritePin(MIST_EN_PORT, MIST_EN_PIN, GPIO_PIN_RESET);
 
-    HAL_GPIO_WritePin(
-            MIST_EN_PORT,
-            MIST_EN_PIN,
-            GPIO_PIN_RESET);
+    sprinklers_running = 0U;
+    waterfall_running = 0U;
+    mist_running = 0U;
 
+    /* Start the sprinkler PWM with its physical output at zero. */
+    pwm_status = HAL_TIM_PWM_Start(&htim3, SPRINKLER_PWM_CHANNEL);
 
-    /*
-     * Start sprinkler PWM.
-     */
-    HAL_TIM_PWM_Start(
-            &htim3,
-            SPRINKLER_PWM_CHANNEL);
+    __HAL_TIM_SET_COMPARE(&htim3, SPRINKLER_PWM_CHANNEL, 0U);
 
-
-    /*
-     * Set default requested sprinkler PWM to 0%.
-     */
-    Water_Controller_Sprinklers_SetPWM(0);
-
+    if (pwm_status != HAL_OK)
+    {
+        Debug_Printf("[Water] ERROR: sprinkler PWM start failed\r\n");
+    }
+    else
+    {
+        Debug_Printf("[Water] Sprinkler PWM started; output held at 0\r\n");
+    }
 
     /*
-     * Read water sensors immediately.
+     * The current FRAM schema stores water schedules, not a manual
+     * sprinkler PWM setting. The scheduler reads the shared config and
+     * decides when an event should activate an output.
      */
+    if (config != NULL)
+    {
+        Debug_Printf("[Water] Saved schedules loaded from shared configuration\r\n");
+
+        Water_Controller_LogSchedule(
+            "Sprinklers", &config->water.sprinklers);
+
+        Water_Controller_LogSchedule(
+            "Waterfall", &config->water.waterfall);
+
+        Water_Controller_LogSchedule(
+            "Mist", &config->water.mist);
+    }
+    else
+    {
+        Debug_Printf(
+            "[Water] WARNING: FRAM configuration pointer is NULL; schedules unavailable\r\n");
+    }
+
     Water_Controller_UpdateSensors();
+
+    Debug_Printf(
+        "[Water] Initialization complete; pumps remain OFF until commanded\r\n");
 }
 
-
-/* ============================================================
- * Periodic update
- * ============================================================ */
+/* ========================================================================= */
+/* Periodic update                                                           */
+/* ========================================================================= */
 
 void Water_Controller_Update(void)
 {
-    /*
-     * Read current reservoir levels.
-     */
+    /* Scheduling is handled by the higher-level application layer. */
     Water_Controller_UpdateSensors();
-
-
-    /*
-     * Safety handling is performed inside
-     * Water_Controller_UpdateSensors().
-     *
-     * No scheduling is performed here.
-     */
 }
 
-
-/* ============================================================
- * Water sensors
- * ============================================================ */
+/* ========================================================================= */
+/* Water sensors                                                             */
+/* ========================================================================= */
 
 void Water_Controller_UpdateSensors(void)
 {
-    /*
-     * Read sprinkler reservoir.
-     */
-    sprinkler_water_level =
-            Water_Controller_ReadSprinklerSensor();
+    Water_Level_t previous_sprinkler_level = sprinkler_water_level;
 
+    sprinkler_water_level = Water_Controller_ReadSprinklerSensor();
 
-    /*
-     * Read mist reservoir.
-     */
-    mist_water_level =
-            Water_Controller_ReadMistSensor();
+    sprinklers_allowed =
+        (sprinkler_water_level == WATER_LEVEL_OK) ? 1U : 0U;
 
-
-    /* --------------------------------------------------------
-     * Update sprinkler permission
-     * -------------------------------------------------------- */
-
-    if (sprinkler_water_level == WATER_LEVEL_OK)
+    if (sprinkler_water_level != previous_sprinkler_level)
     {
-        sprinklers_allowed = 1;
-    }
-    else
-    {
-        sprinklers_allowed = 0;
-
-        /*
-         * Safety shutdown.
-         *
-         * If the sprinkler reservoir becomes empty while
-         * the pump is running, immediately turn it OFF.
-         */
-        if (sprinklers_running)
-        {
-            Water_Controller_Sprinklers_Off();
-        }
+        Debug_Printf(
+            "[Water] Sprinkler reservoir: %s\r\n",
+            (sprinkler_water_level == WATER_LEVEL_OK)
+                ? "water available"
+                : "LOW");
     }
 
-
-    /* --------------------------------------------------------
-     * Update mist permission
-     * -------------------------------------------------------- */
-
-    if (mist_water_level == WATER_LEVEL_OK)
+    /* Stop the affected pump immediately if its reservoir becomes low. */
+    if ((sprinklers_allowed == 0U) && (sprinklers_running != 0U))
     {
-        mist_allowed = 1;
-    }
-    else
-    {
-        mist_allowed = 0;
-
-        /*
-         * Safety shutdown.
-         */
-        if (mist_running)
-        {
-            Water_Controller_Mist_Off();
-        }
+        Debug_Printf(
+            "[Water] SAFETY: stopping sprinklers because reservoir is LOW\r\n");
+        Water_Controller_Sprinklers_Off();
     }
 }
 
-
-/* ============================================================
- * Sensor getters
- * ============================================================ */
+/* ========================================================================= */
+/* Sensor getters                                                            */
+/* ========================================================================= */
 
 Water_Level_t Water_Controller_GetSprinklerWaterLevel(void)
 {
     return sprinkler_water_level;
 }
 
-
-Water_Level_t Water_Controller_GetMistWaterLevel(void)
-{
-    return mist_water_level;
-}
-
-
 uint8_t Water_Controller_IsSprinklerWaterAvailable(void)
 {
     return sprinklers_allowed;
 }
 
-
-uint8_t Water_Controller_IsMistWaterAvailable(void)
-{
-    return mist_allowed;
-}
-
-
-/* ============================================================
- * Sprinklers
- * ============================================================ */
+/* ========================================================================= */
+/* Sprinklers                                                                */
+/* ========================================================================= */
 
 void Water_Controller_Sprinklers_On(void)
 {
-    /*
-     * Safety interlock.
-     *
-     * Never allow the sprinkler to start when the reservoir
-     * is empty.
-     */
-    if (!sprinklers_allowed)
+    if (sprinklers_allowed == 0U)
+    {
+        Debug_Printf(
+            "[Water] BLOCKED: sprinkler start rejected; reservoir is LOW\r\n");
+        return;
+    }
+
+    if (sprinklers_running != 0U)
     {
         return;
     }
 
+    Water_Controller_Sprinklers_SetPWM(sprinkler_pwm_percent);
 
-    /*
-     * Make sure the requested PWM is applied before enabling
-     * the pump.
-     */
-    Water_Controller_Sprinklers_SetPWM(
-            sprinkler_pwm_percent);
-
-
-    /*
-     * Enable sprinkler pump.
-     */
     HAL_GPIO_WritePin(
-            SPRINKLER_EN_PORT,
-            SPRINKLER_EN_PIN,
-            GPIO_PIN_SET);
+        SPRINKLER_EN_PORT,
+        SPRINKLER_EN_PIN,
+        GPIO_PIN_SET);
 
+    sprinklers_running = 1U;
 
-    sprinklers_running = 1;
+    Debug_Printf(
+        "[Water] Sprinklers ON, requested PWM=%u%%\r\n",
+        (unsigned int)sprinkler_pwm_percent);
 }
-
 
 void Water_Controller_Sprinklers_Off(void)
 {
-    /*
-     * Disable sprinkler pump.
-     */
     HAL_GPIO_WritePin(
-            SPRINKLER_EN_PORT,
-            SPRINKLER_EN_PIN,
-            GPIO_PIN_RESET);
+        SPRINKLER_EN_PORT,
+        SPRINKLER_EN_PIN,
+        GPIO_PIN_RESET);
 
+    /* Retain the requested percentage but force physical PWM to zero. */
+    __HAL_TIM_SET_COMPARE(&htim3, SPRINKLER_PWM_CHANNEL, 0U);
 
-    /*
-     * Set PWM output to zero while OFF.
-     *
-     * The requested PWM percentage is NOT changed.
-     */
-    __HAL_TIM_SET_COMPARE(
-            &htim3,
-            SPRINKLER_PWM_CHANNEL,
-            0);
+    if (sprinklers_running != 0U)
+    {
+        Debug_Printf("[Water] Sprinklers OFF\r\n");
+    }
 
-
-    sprinklers_running = 0;
+    sprinklers_running = 0U;
 }
-
 
 void Water_Controller_Sprinklers_SetPWM(uint8_t percent)
 {
     uint32_t period;
     uint32_t compare;
 
-
-    /*
-     * Limit value to 0-100%.
-     */
-    if (percent > 100)
+    if (percent > 100U)
     {
-        percent = 100;
+        percent = 100U;
     }
 
-
-    /*
-     * Remember requested PWM.
-     */
     sprinkler_pwm_percent = percent;
-
-
-    /*
-     * Get current timer period.
-     */
     period = __HAL_TIM_GET_AUTORELOAD(&htim3);
 
+    if (percent == 100U)
+    {
+        compare = period;
+    }
+    else
+    {
+        compare = ((uint32_t)percent * period) / 100U;
+    }
 
-    /*
-     * Calculate compare value.
-     *
-     * 0%   -> 0
-     * 50%  -> approximately half period
-     * 100% -> ARR
-     */
-    compare = ((period + 1U) * percent) / 100U;
-
-
-    /*
-     * Prevent compare from exceeding ARR.
-     */
     if (compare > period)
     {
         compare = period;
     }
 
-
-    /*
-     * Only apply the PWM directly if the sprinkler
-     * is currently running.
-     *
-     * If it is OFF, the requested percentage is simply
-     * remembered and restored when On() is called.
-     */
-    if (sprinklers_running)
+    /* Do not energize PWM while the sprinkler pump is OFF. */
+    if (sprinklers_running != 0U)
     {
         __HAL_TIM_SET_COMPARE(
-                &htim3,
-                SPRINKLER_PWM_CHANNEL,
-                compare);
+            &htim3,
+            SPRINKLER_PWM_CHANNEL,
+            compare);
     }
-}
 
+    Debug_Printf(
+        "[Water] Sprinkler PWM request stored: %u%%\r\n",
+        (unsigned int)percent);
+}
 
 uint8_t Water_Controller_Sprinklers_GetPWM(void)
 {
     return sprinkler_pwm_percent;
 }
 
-
 uint8_t Water_Controller_Sprinklers_IsRunning(void)
 {
     return sprinklers_running;
 }
 
-
-/* ============================================================
- * Waterfall
- * ============================================================ */
+/* ========================================================================= */
+/* Waterfall                                                                 */
+/* ========================================================================= */
 
 void Water_Controller_Waterfall_On(void)
 {
-    /*
-     * No water sensor is associated with the waterfall.
-     *
-     * Therefore there is no water-level safety check here.
-     */
+    if (waterfall_running != 0U)
+    {
+        return;
+    }
 
+    /* No water-level sensor is fitted to the waterfall pump. */
     HAL_GPIO_WritePin(
-            WATERFALL_EN_PORT,
-            WATERFALL_EN_PIN,
-            GPIO_PIN_SET);
+        WATERFALL_EN_PORT,
+        WATERFALL_EN_PIN,
+        GPIO_PIN_SET);
 
+    waterfall_running = 1U;
 
-    waterfall_running = 1;
+    Debug_Printf("[Water] Waterfall ON\r\n");
 }
-
 
 void Water_Controller_Waterfall_Off(void)
 {
     HAL_GPIO_WritePin(
-            WATERFALL_EN_PORT,
-            WATERFALL_EN_PIN,
-            GPIO_PIN_RESET);
+        WATERFALL_EN_PORT,
+        WATERFALL_EN_PIN,
+        GPIO_PIN_RESET);
 
+    if (waterfall_running != 0U)
+    {
+        Debug_Printf("[Water] Waterfall OFF\r\n");
+    }
 
-    waterfall_running = 0;
+    waterfall_running = 0U;
 }
-
 
 uint8_t Water_Controller_Waterfall_IsRunning(void)
 {
     return waterfall_running;
 }
 
-
-/* ============================================================
- * Mist / fog
- * ============================================================ */
+/* ========================================================================= */
+/* Mist / fog                                                                */
+/* ========================================================================= */
 
 void Water_Controller_Mist_On(void)
 {
-    /*
-     * Safety interlock.
-     */
-    if (!mist_allowed)
+    /* No level sensor on the mist reservoir: nothing can block a start. */
+    if (mist_running != 0U)
     {
         return;
     }
 
-
     HAL_GPIO_WritePin(
-            MIST_EN_PORT,
-            MIST_EN_PIN,
-            GPIO_PIN_SET);
+        MIST_EN_PORT,
+        MIST_EN_PIN,
+        GPIO_PIN_SET);
 
+    mist_running = 1U;
 
-    mist_running = 1;
+    Debug_Printf("[Water] Mist ON\r\n");
 }
-
 
 void Water_Controller_Mist_Off(void)
 {
     HAL_GPIO_WritePin(
-            MIST_EN_PORT,
-            MIST_EN_PIN,
-            GPIO_PIN_RESET);
+        MIST_EN_PORT,
+        MIST_EN_PIN,
+        GPIO_PIN_RESET);
 
+    if (mist_running != 0U)
+    {
+        Debug_Printf("[Water] Mist OFF\r\n");
+    }
 
-    mist_running = 0;
+    mist_running = 0U;
 }
-
 
 uint8_t Water_Controller_Mist_IsRunning(void)
 {
     return mist_running;
 }
 
+/* ========================================================================= */
+/* Status                                                                    */
+/* ========================================================================= */
 
-/* ============================================================
- * Status
- * ============================================================ */
-
-void Water_Controller_GetStatus(
-        Water_Controller_Status_t *status)
+void Water_Controller_GetStatus(Water_Controller_Status_t *status)
 {
     if (status == NULL)
     {
         return;
     }
 
-
     status->sprinkler_reservoir = sprinkler_water_level;
-    status->mist_reservoir      = mist_water_level;
 
-    status->sprinklers_allowed  = sprinklers_allowed;
-    status->mist_allowed        = mist_allowed;
+    status->sprinklers_allowed = sprinklers_allowed;
 
-    status->sprinklers_running  = sprinklers_running;
-    status->waterfall_running   = waterfall_running;
-    status->mist_running        = mist_running;
+    status->sprinklers_running = sprinklers_running;
+    status->waterfall_running = waterfall_running;
+    status->mist_running = mist_running;
+
+    status->sprinkler_pwm_percent = sprinkler_pwm_percent;
 }

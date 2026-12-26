@@ -59,6 +59,8 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
+#define CS_Pin GPIO_PIN_2
+#define CS_GPIO_Port GPIOE
 #define NTC1_Pin GPIO_PIN_0
 #define NTC1_GPIO_Port GPIOC
 #define NTC2_Pin GPIO_PIN_1
@@ -87,8 +89,8 @@ void Error_Handler(void);
 #define MONITOR_24V_F_GPIO_Port GPIOC
 #define MONITOR_SPARE_Pin GPIO_PIN_0
 #define MONITOR_SPARE_GPIO_Port GPIOB
-#define EN_PUMP1_Pin GPIO_PIN_1
-#define EN_PUMP1_GPIO_Port GPIOB
+#define EN_sprinklers_Pin GPIO_PIN_1
+#define EN_sprinklers_GPIO_Port GPIOB
 #define EN_MIST_Pin GPIO_PIN_2
 #define EN_MIST_GPIO_Port GPIOB
 #define BUTTON1_Pin GPIO_PIN_7
@@ -111,8 +113,8 @@ void Error_Handler(void);
 #define ENCODER_A_GPIO_Port GPIOE
 #define OLED_SCL_Pin GPIO_PIN_10
 #define OLED_SCL_GPIO_Port GPIOB
-#define EN__24V_Pin GPIO_PIN_12
-#define EN__24V_GPIO_Port GPIOB
+#define EN_24V_A_Pin GPIO_PIN_12
+#define EN_24V_A_GPIO_Port GPIOB
 #define EN_24V_B_Pin GPIO_PIN_13
 #define EN_24V_B_GPIO_Port GPIOB
 #define EN_24V_C_Pin GPIO_PIN_14
@@ -121,8 +123,8 @@ void Error_Handler(void);
 #define EN_24V_D_GPIO_Port GPIOB
 #define EN_24V_E_Pin GPIO_PIN_8
 #define EN_24V_E_GPIO_Port GPIOD
-#define EN_24V_F_Pin GPIO_PIN_9
-#define EN_24V_F_GPIO_Port GPIOD
+#define EN_12V_F_Pin GPIO_PIN_9
+#define EN_12V_F_GPIO_Port GPIOD
 #define LED_spare2_Pin GPIO_PIN_12
 #define LED_spare2_GPIO_Port GPIOD
 #define LED_spare1_Pin GPIO_PIN_13
@@ -145,8 +147,8 @@ void Error_Handler(void);
 #define G_GPIO_Port GPIOA
 #define R_Pin GPIO_PIN_10
 #define R_GPIO_Port GPIOA
-#define EN__24V_A_Pin GPIO_PIN_12
-#define EN__24V_A_GPIO_Port GPIOA
+#define EN_24V_CON_A_Pin GPIO_PIN_12
+#define EN_24V_CON_A_GPIO_Port GPIOA
 #define SWDIO_Pin GPIO_PIN_13
 #define SWDIO_GPIO_Port GPIOA
 #define FAN1_Pin GPIO_PIN_15
@@ -157,20 +159,20 @@ void Error_Handler(void);
 #define EN_5V_GPIO_Port GPIOC
 #define EN_3V3_Pin GPIO_PIN_12
 #define EN_3V3_GPIO_Port GPIOC
-#define EN_PUMP2_Pin GPIO_PIN_0
-#define EN_PUMP2_GPIO_Port GPIOD
-#define EN_3V3_A_Pin GPIO_PIN_1
-#define EN_3V3_A_GPIO_Port GPIOD
-#define EN_3V3_B_Pin GPIO_PIN_2
-#define EN_3V3_B_GPIO_Port GPIOD
-#define EN_5V_A_Pin GPIO_PIN_3
-#define EN_5V_A_GPIO_Port GPIOD
-#define EN_5V_B_Pin GPIO_PIN_4
-#define EN_5V_B_GPIO_Port GPIOD
+#define EN_waterfall_Pin GPIO_PIN_0
+#define EN_waterfall_GPIO_Port GPIOD
+#define EN_3V3_CON_A_Pin GPIO_PIN_1
+#define EN_3V3_CON_A_GPIO_Port GPIOD
+#define EN_3V3_CON_B_Pin GPIO_PIN_2
+#define EN_3V3_CON_B_GPIO_Port GPIOD
+#define EN_5V_CON_A_Pin GPIO_PIN_3
+#define EN_5V_CON_A_GPIO_Port GPIOD
+#define EN_5V_CON_B_Pin GPIO_PIN_4
+#define EN_5V_CON_B_GPIO_Port GPIOD
 #define FAN2_Pin GPIO_PIN_3
 #define FAN2_GPIO_Port GPIOB
-#define EN__24V_B_Pin GPIO_PIN_6
-#define EN__24V_B_GPIO_Port GPIOB
+#define EN_24V_CON_B_Pin GPIO_PIN_6
+#define EN_24V_CON_B_GPIO_Port GPIOB
 #define SHT41_TERR_SDA_Pin GPIO_PIN_7
 #define SHT41_TERR_SDA_GPIO_Port GPIOB
 #define SHT41_TERR_SCL_Pin GPIO_PIN_8
@@ -183,6 +185,7 @@ void Error_Handler(void);
 #define WATER_SENS2_GPIO_Port GPIOE
 
 /* USER CODE BEGIN Private defines */
+extern uint8_t LETHE_DEBUG_MODE; /* defined in main.c */
 
 /* USER CODE END Private defines */
 

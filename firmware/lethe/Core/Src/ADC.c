@@ -1,8 +1,8 @@
 #include "ADC.h"
-
-
+#include "stm32f4xx_hal.h"
+#include "main.h"
 extern ADC_HandleTypeDef hadc1;
-
+extern TIM_HandleTypeDef htim3;
 
 /*
  * DMA buffer
@@ -16,7 +16,7 @@ extern ADC_HandleTypeDef hadc1;
  * [2]  PCB_NTC
  * [3]  monitor_3V3
  * [4]  monitor_5V
- * [5]  monitor_+24V
+ * [5]  monitor_24V_A
  * [6]  monitor_24V_B
  * [7]  monitor_24V_C
  * [8]  monitor_24V_D
@@ -43,19 +43,10 @@ void ADC_Controller_Init(void)
         (uint32_t *)adc_dma_buffer,
         ADC_CHANNEL_COUNT
     );
-}
 
-
-/**
- * @brief ADC application update.
- *
- * Nothing needs to be done here.
- *
- * ADC + DMA are running completely in hardware.
- */
-void ADC_Controller_Update(void)
-{
-    /* Nothing to do */
+	if (HAL_TIM_Base_Start(&htim3) != HAL_OK) {
+		Error_Handler();
+	}
 }
 
 

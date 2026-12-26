@@ -1,0 +1,7 @@
+../Core/Src/Interface.c:23:13:Interface_RGB_Write	16	static
+../Core/Src/Interface.c:43:6:Interface_Init	8	static
+../Core/Src/Interface.c:75:6:Interface_SetRGB	16	static
+../Core/Src/Interface.c:105:10:Interface_GetRed	4	static
+../Core/Src/Interface.c:110:10:Interface_GetGreen	4	static
+../Core/Src/Interface.c:115:10:Interface_GetBlue	4	static
+../Core/Src/Interface.c:120:6:Interface_Update	4	static

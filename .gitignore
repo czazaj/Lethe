@@ -7,4 +7,4 @@ firmware/lethe/Debug/
 software/
 firmware/esp32/
 firmware/lethe_v1.0/
-firmware/.metadata/
+firmware/.metadata

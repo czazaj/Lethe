@@ -1,0 +1,9 @@
+../Core/Src/freertos.c:66:13:StartESP32Task	1
+../Core/Src/freertos.c:72:13:StartVoltageTask	1
+../Core/Src/freertos.c:78:13:StartInterfaceTask	1
+../Core/Src/freertos.c:84:13:StartLEDTask	1
+../Core/Src/freertos.c:91:13:StartTemperatureTask	1
+../Core/Src/freertos.c:103:13:StartWaterTask	1
+../Core/Src/freertos.c:110:13:StartSchedulerTask	1
+../Core/Src/freertos.c:118:13:RTOS_PrintHeapInfo	1
+../Core/Src/freertos.c:128:6:Lethe_FreeRTOS_Init	8

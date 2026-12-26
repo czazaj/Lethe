@@ -1,48 +1,44 @@
 /* USER CODE BEGIN Header */
 /**
-  ******************************************************************************
-  * @file           : main.c
-  * @brief          : Main program body
-  ******************************************************************************
-  * @attention
-  *
-  * Copyright (c) 2026 STMicroelectronics.
-  * All rights reserved.
-  *
-  * This software is licensed under terms that can be found in the LICENSE file
-  * in the root directory of this software component.
-  * If no LICENSE file comes with this software, it is provided AS-IS.
-  *
-  ******************************************************************************
-  */
+ ******************************************************************************
+ * @file           : main.c
+ * @brief          : Main program body
+ ******************************************************************************
+ */
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include "cmsis_os.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "LED_controller.h"
-#include "User_interface.h"
-#include "Voltage_controller.h"
-#include "u8g2.h"
-#include "SH1106.h"
+
 #include "ADC.h"
+#include "ESP32.h"
+#include "Gateway_Handle.h"
+#include "LED_controller.h"
+#include "Water_controller.h"
 #include "Temperature_controller.h"
+#include "Voltage_controller.h"
+#include "FRAM_config.h"
+#include "Interface.h"
+#include "Debug.h"
+#include "f3rtos.h"
+#include "RTC.h"
+
+
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
 /* USER CODE BEGIN PTD */
-
 /* USER CODE END PTD */
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
 /* USER CODE BEGIN PM */
-
 /* USER CODE END PM */
 
 /* Private variables ---------------------------------------------------------*/
@@ -66,8 +62,15 @@ TIM_HandleTypeDef htim9;
 UART_HandleTypeDef huart4;
 UART_HandleTypeDef huart2;
 
+/* Definitions for defaultTask */
+osThreadId_t defaultTaskHandle;
+const osThreadAttr_t defaultTask_attributes = {
+  .name = "defaultTask",
+  .stack_size = 512 * 4,
+  .priority = (osPriority_t) osPriorityNormal,
+};
 /* USER CODE BEGIN PV */
-
+uint8_t LETHE_DEBUG_MODE = 1U;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -87,12 +90,25 @@ static void MX_TIM3_Init(void);
 static void MX_TIM4_Init(void);
 static void MX_RTC_Init(void);
 static void MX_TIM9_Init(void);
-/* USER CODE BEGIN PFP */
+void StartDefaultTask(void *argument);
 
+/* USER CODE BEGIN PFP */
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+
+/* -------------------------------------------------------------------------- */
+/* ESP32 UART receive callback                                                 */
+/* -------------------------------------------------------------------------- */
+
+void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) {
+	ESP32_UART_RxCpltCallback(huart);
+}
+
+void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart) {
+	ESP32_UART_ErrorCallback(huart);
+}
 
 /* USER CODE END 0 */
 
@@ -104,7 +120,6 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -113,14 +128,12 @@ int main(void)
   HAL_Init();
 
   /* USER CODE BEGIN Init */
-
   /* USER CODE END Init */
 
   /* Configure the system clock */
   SystemClock_Config();
 
   /* USER CODE BEGIN SysInit */
-
   /* USER CODE END SysInit */
 
   /* Initialize all configured peripherals */
@@ -141,15 +154,68 @@ int main(void)
   MX_TIM9_Init();
   /* USER CODE BEGIN 2 */
 
-  ADC_Controller_Init();
-  HAL_TIM_Base_Start(&htim3);
-  Voltage_Controller_Init();
-  LED_Init();
-  Temperature_Controller_Init();
+  Debug_Printf("[BOOT] Lethe startup\r\n");
 
-  SH1106_Init();
-  UI_Init();
+  RTC_Lethe_Init();
+  ADC_Controller_Init();
+
+  Voltage_Controller_Init();
+
+  HAL_Delay(10U); /* let the switched FRAM supply settle */
+
+  if ((Flash_Config_Init() != HAL_OK) ||
+      (Flash_Config_Load(Flash_Config_GetData()) != HAL_OK))
+  {
+      Flash_Config_SetDefaults(Flash_Config_GetData()); /* RAM only */
+  }
+
+  LED_Init();
+  Water_Controller_Init();
+  Temperature_Controller_Init();
+  Interface_Init();
+
+  ESP32_Init(&huart4);
+
+  Debug_Printf("[BOOT] Initializing FreeRTOS\r\n");
+
   /* USER CODE END 2 */
+
+  /* Init scheduler */
+  osKernelInitialize();
+
+  /* USER CODE BEGIN RTOS_MUTEX */
+  /* add mutexes, ... */
+  /* USER CODE END RTOS_MUTEX */
+
+  /* USER CODE BEGIN RTOS_SEMAPHORES */
+  /* add semaphores, ... */
+  /* USER CODE END RTOS_SEMAPHORES */
+
+  /* USER CODE BEGIN RTOS_TIMERS */
+  /* start timers, add new ones, ... */
+  /* USER CODE END RTOS_TIMERS */
+
+  /* USER CODE BEGIN RTOS_QUEUES */
+  /* add queues, ... */
+  /* USER CODE END RTOS_QUEUES */
+
+  /* Create the thread(s) */
+  /* creation of defaultTask */
+  defaultTaskHandle = osThreadNew(StartDefaultTask, NULL, &defaultTask_attributes);
+
+  /* USER CODE BEGIN RTOS_THREADS */
+  /* add threads, ... */
+  /* USER CODE END RTOS_THREADS */
+
+  /* USER CODE BEGIN RTOS_EVENTS */
+  /* add events, ... */
+  Lethe_FreeRTOS_Init();
+  /* USER CODE END RTOS_EVENTS */
+
+  /* Start scheduler */
+  osKernelStart();
+
+  /* We should never get here as control is now taken by the scheduler */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
@@ -158,10 +224,6 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-
-	  Voltage_Controller_Update();
-	  UI_Update();
-	  Temperature_Controller_Update();
   }
   /* USER CODE END 3 */
 }
@@ -183,10 +245,10 @@ void SystemClock_Config(void)
   /** Initializes the RCC Oscillators according to the specified parameters
   * in the RCC_OscInitTypeDef structure.
   */
-  RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSI|RCC_OSCILLATORTYPE_LSI;
+  RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSI|RCC_OSCILLATORTYPE_LSE;
+  RCC_OscInitStruct.LSEState = RCC_LSE_BYPASS;
   RCC_OscInitStruct.HSIState = RCC_HSI_ON;
   RCC_OscInitStruct.HSICalibrationValue = RCC_HSICALIBRATION_DEFAULT;
-  RCC_OscInitStruct.LSIState = RCC_LSI_ON;
   RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
   RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSI;
   RCC_OscInitStruct.PLL.PLLM = 8;
@@ -660,7 +722,7 @@ static void MX_TIM3_Init(void)
 
   /* USER CODE END TIM3_Init 1 */
   htim3.Instance = TIM3;
-  htim3.Init.Prescaler = 99;
+  htim3.Init.Prescaler = 499;
   htim3.Init.CounterMode = TIM_COUNTERMODE_UP;
   htim3.Init.Period = 999;
   htim3.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
@@ -696,6 +758,10 @@ static void MX_TIM3_Init(void)
   {
     Error_Handler();
   }
+  if (HAL_TIM_PWM_ConfigChannel(&htim3, &sConfigOC, TIM_CHANNEL_4) != HAL_OK)
+  {
+    Error_Handler();
+  }
   /* USER CODE BEGIN TIM3_Init 2 */
 
   /* USER CODE END TIM3_Init 2 */
@@ -722,7 +788,7 @@ static void MX_TIM4_Init(void)
 
   /* USER CODE END TIM4_Init 1 */
   htim4.Instance = TIM4;
-  htim4.Init.Prescaler = 99;
+  htim4.Init.Prescaler = 499;
   htim4.Init.CounterMode = TIM_COUNTERMODE_UP;
   htim4.Init.Period = 1999;
   htim4.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
@@ -948,7 +1014,7 @@ static void MX_DMA_Init(void)
 
   /* DMA interrupt init */
   /* DMA2_Stream0_IRQn interrupt configuration */
-  HAL_NVIC_SetPriority(DMA2_Stream0_IRQn, 0, 0);
+  HAL_NVIC_SetPriority(DMA2_Stream0_IRQn, 5, 0);
   HAL_NVIC_EnableIRQ(DMA2_Stream0_IRQn);
 
 }
@@ -966,31 +1032,44 @@ static void MX_GPIO_Init(void)
   /* USER CODE END MX_GPIO_Init_1 */
 
   /* GPIO Ports Clock Enable */
+  __HAL_RCC_GPIOE_CLK_ENABLE();
   __HAL_RCC_GPIOC_CLK_ENABLE();
   __HAL_RCC_GPIOH_CLK_ENABLE();
   __HAL_RCC_GPIOA_CLK_ENABLE();
   __HAL_RCC_GPIOB_CLK_ENABLE();
-  __HAL_RCC_GPIOE_CLK_ENABLE();
   __HAL_RCC_GPIOD_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOB, EN_PUMP1_Pin|EN_MIST_Pin|EN__24V_Pin|EN_24V_B_Pin
-                          |EN_24V_C_Pin|EN_24V_D_Pin|EN__24V_B_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(CS_GPIO_Port, CS_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOD, EN_24V_E_Pin|EN_24V_F_Pin|EN_PUMP2_Pin|EN_3V3_A_Pin
-                          |EN_3V3_B_Pin|EN_5V_A_Pin|EN_5V_B_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOB, EN_MIST_Pin|EN_24V_A_Pin|EN_24V_B_Pin|EN_24V_C_Pin
+                          |EN_24V_D_Pin|EN_24V_CON_B_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(EN__24V_A_GPIO_Port, EN__24V_A_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOD, EN_24V_E_Pin|EN_12V_F_Pin|EN_waterfall_Pin|EN_3V3_CON_A_Pin
+                          |EN_5V_CON_A_Pin, GPIO_PIN_RESET);
+
+  /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(EN_24V_CON_A_GPIO_Port, EN_24V_CON_A_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOC, EN_230V_Pin|EN_5V_Pin|EN_3V3_Pin, GPIO_PIN_RESET);
 
-  /*Configure GPIO pins : EN_PUMP1_Pin EN_MIST_Pin EN__24V_Pin EN_24V_B_Pin
-                           EN_24V_C_Pin EN_24V_D_Pin EN__24V_B_Pin */
-  GPIO_InitStruct.Pin = EN_PUMP1_Pin|EN_MIST_Pin|EN__24V_Pin|EN_24V_B_Pin
-                          |EN_24V_C_Pin|EN_24V_D_Pin|EN__24V_B_Pin;
+  /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(GPIOD, EN_3V3_CON_B_Pin|EN_5V_CON_B_Pin, GPIO_PIN_SET);
+
+  /*Configure GPIO pin : CS_Pin */
+  GPIO_InitStruct.Pin = CS_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(CS_GPIO_Port, &GPIO_InitStruct);
+
+  /*Configure GPIO pins : EN_MIST_Pin EN_24V_A_Pin EN_24V_B_Pin EN_24V_C_Pin
+                           EN_24V_D_Pin EN_24V_CON_B_Pin */
+  GPIO_InitStruct.Pin = EN_MIST_Pin|EN_24V_A_Pin|EN_24V_B_Pin|EN_24V_C_Pin
+                          |EN_24V_D_Pin|EN_24V_CON_B_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
@@ -1006,21 +1085,21 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(GPIOE, &GPIO_InitStruct);
 
-  /*Configure GPIO pins : EN_24V_E_Pin EN_24V_F_Pin EN_PUMP2_Pin EN_3V3_A_Pin
-                           EN_3V3_B_Pin EN_5V_A_Pin EN_5V_B_Pin */
-  GPIO_InitStruct.Pin = EN_24V_E_Pin|EN_24V_F_Pin|EN_PUMP2_Pin|EN_3V3_A_Pin
-                          |EN_3V3_B_Pin|EN_5V_A_Pin|EN_5V_B_Pin;
+  /*Configure GPIO pins : EN_24V_E_Pin EN_12V_F_Pin EN_waterfall_Pin EN_3V3_CON_A_Pin
+                           EN_3V3_CON_B_Pin EN_5V_CON_A_Pin EN_5V_CON_B_Pin */
+  GPIO_InitStruct.Pin = EN_24V_E_Pin|EN_12V_F_Pin|EN_waterfall_Pin|EN_3V3_CON_A_Pin
+                          |EN_3V3_CON_B_Pin|EN_5V_CON_A_Pin|EN_5V_CON_B_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
 
-  /*Configure GPIO pin : EN__24V_A_Pin */
-  GPIO_InitStruct.Pin = EN__24V_A_Pin;
+  /*Configure GPIO pin : EN_24V_CON_A_Pin */
+  GPIO_InitStruct.Pin = EN_24V_CON_A_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(EN__24V_A_GPIO_Port, &GPIO_InitStruct);
+  HAL_GPIO_Init(EN_24V_CON_A_GPIO_Port, &GPIO_InitStruct);
 
   /*Configure GPIO pins : EN_230V_Pin EN_5V_Pin EN_3V3_Pin */
   GPIO_InitStruct.Pin = EN_230V_Pin|EN_5V_Pin|EN_3V3_Pin;
@@ -1036,7 +1115,51 @@ static void MX_GPIO_Init(void)
 
 /* USER CODE BEGIN 4 */
 
+/*
+ * Additional user functions can be placed here.
+ */
+
 /* USER CODE END 4 */
+
+/* USER CODE BEGIN Header_StartDefaultTask */
+/**
+ * @brief  Function implementing the defaultTask thread.
+ * @param  argument: Not used
+ * @retval None
+ */
+/* USER CODE END Header_StartDefaultTask */
+void StartDefaultTask(void *argument)
+{
+  /* USER CODE BEGIN 5 */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END 5 */
+}
+
+/**
+  * @brief  Period elapsed callback in non blocking mode
+  * @note   This function is called  when TIM6 interrupt took place, inside
+  * HAL_TIM_IRQHandler(). It makes a direct call to HAL_IncTick() to increment
+  * a global variable "uwTick" used as application time base.
+  * @param  htim : TIM handle
+  * @retval None
+  */
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
+{
+  /* USER CODE BEGIN Callback 0 */
+
+  /* USER CODE END Callback 0 */
+  if (htim->Instance == TIM6)
+  {
+    HAL_IncTick();
+  }
+  /* USER CODE BEGIN Callback 1 */
+
+  /* USER CODE END Callback 1 */
+}
 
 /**
   * @brief  This function is executed in case of error occurrence.
@@ -1045,11 +1168,10 @@ static void MX_GPIO_Init(void)
 void Error_Handler(void)
 {
   /* USER CODE BEGIN Error_Handler_Debug */
-  /* User can add his own implementation to report the HAL error return state */
-  __disable_irq();
-  while (1)
-  {
-  }
+	/* User can add his own implementation to report the HAL error return state */
+	__disable_irq();
+	while (1) {
+	}
   /* USER CODE END Error_Handler_Debug */
 }
 #ifdef USE_FULL_ASSERT

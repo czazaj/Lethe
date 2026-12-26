@@ -9,7 +9,10 @@ RM := rm -rf
 
 # All of the sources participating in the build are defined here
 -include sources.mk
--include Drivers/u8g2/csrc/subdir.mk
+-include Middlewares/Third_Party/FreeRTOS/Source/portable/MemMang/subdir.mk
+-include Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/subdir.mk
+-include Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/subdir.mk
+-include Middlewares/Third_Party/FreeRTOS/Source/subdir.mk
 -include Drivers/STM32F4xx_HAL_Driver/Src/subdir.mk
 -include Core/Startup/subdir.mk
 -include Core/Src/subdir.mk
@@ -61,8 +64,8 @@ all: main-build
 main-build: lethe.elf secondary-outputs
 
 # Tool invocations
-lethe.elf lethe.map: $(OBJS) $(USER_OBJS) C:\Users\czazaj\Desktop\wszystko\projekty\lethe\firmware\lethe\STM32F413VGTX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-gcc -o "lethe.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m4 -T"C:\Users\czazaj\Desktop\wszystko\projekty\lethe\firmware\lethe\STM32F413VGTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="lethe.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+lethe.elf lethe.map: $(OBJS) $(USER_OBJS) C:\Users\Dindu_Nuffin\Desktop\wszystko\projekty\Lethe\firmware\lethe\STM32F413VGTX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-gcc -o "lethe.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m4 -T"C:\Users\Dindu_Nuffin\Desktop\wszystko\projekty\Lethe\firmware\lethe\STM32F413VGTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="lethe.map" -Wl,--gc-sections -static -z noexecstack --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
 	@echo 'Finished building target: $@'
 	@echo ' '
 
