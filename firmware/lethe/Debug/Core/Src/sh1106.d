@@ -35,8 +35,6 @@ Core/Src/sh1106.o: ../Core/Src/sh1106.c ../Core/Inc/SH1106.h \
  ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h \
  ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h \
  ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h \
- C:/Users/czazaj/Desktop/wszystko/projekty/lethe/firmware/lethe/Drivers/u8g2/csrc/u8g2.h \
- C:/Users/czazaj/Desktop/wszystko/projekty/lethe/firmware/lethe/Drivers/u8g2/csrc/u8x8.h \
  ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os2.h
 ../Core/Inc/SH1106.h:
 ../Core/Inc/main.h:
@@ -76,6 +74,4 @@ Core/Src/sh1106.o: ../Core/Src/sh1106.c ../Core/Inc/SH1106.h \
 ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h:
 ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h:
 ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h:
-C:/Users/czazaj/Desktop/wszystko/projekty/lethe/firmware/lethe/Drivers/u8g2/csrc/u8g2.h:
-C:/Users/czazaj/Desktop/wszystko/projekty/lethe/firmware/lethe/Drivers/u8g2/csrc/u8x8.h:
 ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os2.h:

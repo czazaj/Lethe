@@ -65,8 +65,8 @@ all: main-build
 main-build: lethe.elf secondary-outputs
 
 # Tool invocations
-lethe.elf lethe.map: $(OBJS) $(USER_OBJS) C:\Users\czazaj\Desktop\wszystko\projekty\lethe\firmware\lethe\STM32F413VGTX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-gcc -o "lethe.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m4 -T"C:\Users\czazaj\Desktop\wszystko\projekty\lethe\firmware\lethe\STM32F413VGTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="lethe.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+lethe.elf lethe.map: $(OBJS) $(USER_OBJS) C:\Users\Dindu_Nuffin\Desktop\wszystko\projekty\Lethe\firmware\lethe\STM32F413VGTX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-gcc -o "lethe.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m4 -T"C:\Users\Dindu_Nuffin\Desktop\wszystko\projekty\Lethe\firmware\lethe\STM32F413VGTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="lethe.map" -Wl,--gc-sections -static -z noexecstack --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
 	@echo 'Finished building target: $@'
 	@echo ' '
 

@@ -2,7 +2,7 @@
 #define SH1106_H
 
 #include "main.h"
-#include "u8g2.h"
+//#include "u8g2.h"
 
 /*
  * Global display object.
