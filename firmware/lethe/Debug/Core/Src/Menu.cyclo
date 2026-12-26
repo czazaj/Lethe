@@ -1,4 +1,0 @@
-../Core/Src/Menu.c:21:6:Menu_Init	1
-../Core/Src/Menu.c:32:6:Menu_Update	1
-../Core/Src/Menu.c:43:6:Menu_HandleButton	1
-../Core/Src/Menu.c:56:6:Menu_GetView	2

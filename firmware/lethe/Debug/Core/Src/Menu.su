@@ -1,4 +1,0 @@
-../Core/Src/Menu.c:21:6:Menu_Init	4	static
-../Core/Src/Menu.c:32:6:Menu_Update	4	static
-../Core/Src/Menu.c:43:6:Menu_HandleButton	16	static
-../Core/Src/Menu.c:56:6:Menu_GetView	16	static

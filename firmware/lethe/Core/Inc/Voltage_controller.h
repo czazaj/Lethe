@@ -17,7 +17,7 @@ typedef enum
     VOLTAGE_RAIL_24V_C,
     VOLTAGE_RAIL_24V_D,
     VOLTAGE_RAIL_24V_E,
-    VOLTAGE_RAIL_24V_F,      /* water pump rail (was 12V_F) */
+    VOLTAGE_RAIL_24V_F,
 
     VOLTAGE_RAIL_COUNT
 } Voltage_Rail_t;
