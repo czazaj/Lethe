@@ -413,10 +413,10 @@ void Flash_Config_SetDefaults(FlashConfigData_t *config)
 
     for (uint8_t i = 0U; i < LETHE_LED_CHANNELS; i++)
     {
-        config->led.channel[i].rise_start_minute = 0U;
-        config->led.channel[i].rise_duration_minutes = 0U;
-        config->led.channel[i].fall_start_minute = 0U;
-        config->led.channel[i].fall_duration_minutes = 0U;
+        config->led.channel[i].rise_start_minute = 8U * 60U;
+        config->led.channel[i].rise_duration_minutes = 30U;
+        config->led.channel[i].fall_start_minute = 20U * 60U;
+        config->led.channel[i].fall_duration_minutes = 30U;
     }
 
     config->water.waterfall.event[0].enabled = 1U;
@@ -450,6 +450,11 @@ void Flash_Config_SetDefaults(FlashConfigData_t *config)
 
     config->temperature.lamp1_target_c10 = 350;
     config->temperature.lamp2_target_c10 = 350;
+
+    config->temperature.day_start_minute = 8U * 60U;
+    config->temperature.night_start_minute = 20U * 60U;
+    config->temperature.terrarium_day_target_c10 = 250;
+    config->temperature.terrarium_night_target_c10 = 220;
 
     FRAM_Debug("[FRAM] Default configuration generated");
 }
@@ -531,7 +536,15 @@ uint8_t Flash_Config_IsValid(const FlashConfigData_t *config)
         config->temperature.pcb_target_c10 < -400 ||
         config->temperature.pcb_target_c10 > 1000 ||
         config->temperature.terrarium_target_c10 < -400 ||
-        config->temperature.terrarium_target_c10 > 1000)
+        config->temperature.terrarium_target_c10 > 1000 ||
+        config->temperature.day_start_minute >= 1440U ||
+        config->temperature.night_start_minute >= 1440U ||
+        config->temperature.day_start_minute ==
+            config->temperature.night_start_minute ||
+        config->temperature.terrarium_day_target_c10 < -400 ||
+        config->temperature.terrarium_day_target_c10 > 1000 ||
+        config->temperature.terrarium_night_target_c10 < -400 ||
+        config->temperature.terrarium_night_target_c10 > 1000)
     {
         return 0U;
     }
@@ -815,6 +828,8 @@ static HAL_StatusTypeDef EnsureDefaultRecord(void)
 /* -------------------------------------------------------------------------- */
 
 
+static uint8_t g_load_source = 0U;
+
 HAL_StatusTypeDef Flash_Config_Init(void)
 {
     GPIO_InitTypeDef gpio = {0};
@@ -874,6 +889,9 @@ HAL_StatusTypeDef Flash_Config_Init(void)
 HAL_StatusTypeDef Flash_Config_Load(FlashConfigData_t *config)
 {
     FRAM_ConfigRecord_t user_record;
+    uint8_t restored = 0U;
+
+    g_load_source = 0U;
 
     if (!g_initialized)
     {
@@ -894,6 +912,7 @@ HAL_StatusTypeDef Flash_Config_Load(FlashConfigData_t *config)
         FRAM_Debug("[FRAM] LOAD failed: factory defaults unavailable");
         return HAL_ERROR;
     }
+
 
     FRAM_Debug("[FRAM] Checking user configuration record");
 
@@ -947,10 +966,13 @@ HAL_StatusTypeDef Flash_Config_Load(FlashConfigData_t *config)
             user_record.message,
             sizeof(g_user_message) - 1U);
 
+        restored = 1U;
+
         g_user_message[sizeof(g_user_message) - 1U] = '\0';
     }
 
     memcpy(config, &g_user_config, sizeof(*config));
+    g_load_source = (restored != 0U) ? 2U : 1U;
 
     FRAM_Debug("[FRAM] Configuration loaded successfully");
 
@@ -1026,6 +1048,11 @@ HAL_StatusTypeDef Flash_Config_Save(const FlashConfigData_t *config)
 FlashConfigData_t *Flash_Config_GetData(void)
 {
     return &g_user_config;
+}
+
+uint8_t Flash_Config_GetLoadSource(void)
+{
+    return g_load_source;
 }
 
 const FlashConfigData_t *Flash_Config_GetDefaultData(void)

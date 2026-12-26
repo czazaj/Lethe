@@ -166,9 +166,12 @@ int main(void)
 
   Voltage_Controller_Init();
 
-  if (Flash_Config_Init() == HAL_OK)
+  HAL_Delay(10U); /* let the switched FRAM supply settle */
+
+  if ((Flash_Config_Init() != HAL_OK) ||
+      (Flash_Config_Load(Flash_Config_GetData()) != HAL_OK))
   {
-      Flash_Config_Load(Flash_Config_GetData());
+      Flash_Config_SetDefaults(Flash_Config_GetData()); /* RAM only */
   }
 
   LED_Init();

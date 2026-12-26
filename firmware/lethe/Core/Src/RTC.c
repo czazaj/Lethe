@@ -91,3 +91,24 @@ uint32_t RTC_Lethe_GetUnixLikeSeconds(void)
         (((uint32_t)t.Minutes)*60UL)+
         t.Seconds;
 }
+
+uint32_t RTC_Lethe_SecondsOfDay(void)
+{
+    RTC_TimeTypeDef t;
+    RTC_DateTypeDef d;
+
+    RTC_Lethe_GetTime(&t,&d);
+
+    return (uint32_t)t.Hours*3600UL+(uint32_t)t.Minutes*60UL+t.Seconds;
+}
+
+/* The RTC starts in year 00; a real date means it was set over the link. */
+uint8_t RTC_Lethe_IsTimeValid(void)
+{
+    RTC_TimeTypeDef t;
+    RTC_DateTypeDef d;
+
+    RTC_Lethe_GetTime(&t,&d);
+
+    return (d.Year >= 24U) ? 1U : 0U;
+}

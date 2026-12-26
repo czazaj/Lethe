@@ -46,6 +46,9 @@ typedef struct
     uint8_t day_mode;
     uint8_t humidity_purge_override;
 
+    /* Bit n set = NTC n is open/shorted (n = Temperature_Sensor_t). */
+    uint8_t sensor_fault_mask;
+
 } Temperature_Controller_Status_t;
 
 
@@ -74,10 +77,30 @@ void Temperature_Controller_GetStatus(
     Temperature_Controller_Status_t *status);
 
 
-/* Fan control */
+/* Fan control
+ *
+ * SetFanPWM writes the PWM directly. The automatic control rewrites every
+ * fan once per second, so use the override functions for manual control.
+ */
 void Temperature_Controller_SetFanPWM(
     Fan_Channel_t fan,
     uint8_t pwm_percent);
+
+/*
+ * Manual fan override. The fan follows pwm_percent instead of the automatic
+ * control until Temperature_Controller_ClearFanOverride() is called or
+ * 10 minutes have passed. Thermal protection stays active: while the
+ * automatic control demands 70 % or more, it wins over the override.
+ */
+void Temperature_Controller_SetFanOverride(
+    Fan_Channel_t fan,
+    uint8_t pwm_percent);
+
+void Temperature_Controller_ClearFanOverride(
+    Fan_Channel_t fan);
+
+uint8_t Temperature_Controller_IsFanOverrideActive(
+    Fan_Channel_t fan);
 
 uint8_t Temperature_Controller_GetFanPWM(
     Fan_Channel_t fan);
@@ -102,6 +125,17 @@ void Temperature_Controller_SetServoAngle(
 uint8_t Temperature_Controller_GetServoAngle(
     Temperature_Servo_t servo);
 
+/*
+ * External servo ownership (used by the demo).
+ *
+ * While active, the automatic control no longer moves the servos; only
+ * Temperature_Controller_SetServoAngle() does. When released, the automatic
+ * control commands its own positions again within one control cycle (1 s).
+ */
+void Temperature_Controller_SetServoOverride(uint8_t active);
+
+uint8_t Temperature_Controller_IsServoOverrideActive(void);
+
 
 /* Humidity purge override.
  *
@@ -116,6 +150,23 @@ void Temperature_Controller_SetHumidityPurgeOverride(
     uint8_t active);
 
 uint8_t Temperature_Controller_IsHumidityPurgeOverrideActive(void);
+
+
+/*
+ * Terrarium day/night target, driven by the scheduler (Scheduler.c) from
+ * the day/night start times stored in the configuration.
+ *
+ *   day_mode    : 1 = day period, 0 = night period
+ *   target_c10  : terrarium temperature to regulate to, degC x 10
+ */
+void Temperature_Controller_SetTerrariumSchedule(
+    uint8_t day_mode,
+    int16_t target_c10);
+
+int16_t Temperature_Controller_GetTerrariumTarget(void);
+
+/* Bit mask of failed NTC sensors (bit n = Temperature_Sensor_t n). */
+uint8_t Temperature_Controller_GetSensorFaultMask(void);
 
 
 /* SHT41 sensor functions */

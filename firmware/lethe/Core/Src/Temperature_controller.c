@@ -12,7 +12,6 @@
 extern TIM_HandleTypeDef htim2;
 extern TIM_HandleTypeDef htim8;
 extern I2C_HandleTypeDef hi2c1;
-extern RTC_HandleTypeDef hrtc;
 
 /* NTC: 10k at 25 C, beta 3950 K, with 10k pull-up to 3V3. */
 #define TEMPERATURE_NTC_R25_OHM              10000.0
@@ -34,18 +33,32 @@ extern RTC_HandleTypeDef hrtc;
 #define FAN_DEFAULT_PWM_PERCENT              50U
 #define FAN_TERRARIUM_MIN_PERCENT            20U
 
-/* Linear cooling ranges: 0% at start temperature, 100% 20 C above it. */
-#define PCB_FAN_START_C10                    400
-#define PCB_FAN_FULL_C10                     600
-#define LAMP_FAN_START_C10                   400
-#define LAMP_FAN_FULL_DELTA_C10              200
+/*
+ * Linear cooling range: 0% at the fan start temperature, 100% 20 C above it.
+ * The start temperatures come from the configuration (lamp1/lamp2/pcb
+ * targets); this value is used when the configuration is unavailable.
+ */
+#define FAN_START_DEFAULT_C10                400
+#define FAN_FULL_DELTA_C10                   200
 
-/* Terrarium day/night schedule uses the RTC local time. */
-#define TERRARIUM_DAY_START_HOUR             8U
-#define TERRARIUM_NIGHT_START_HOUR           20U
-#define TERRARIUM_DAY_TARGET_C10             200
-#define TERRARIUM_NIGHT_TARGET_C10           180
+/*
+ * Terrarium day/night: the target temperature and the times at which day
+ * and night begin come from the configuration and are applied by the
+ * scheduler through Temperature_Controller_SetTerrariumSchedule().
+ */
+#define TERRARIUM_DEFAULT_TARGET_C10         200
 #define TERRARIUM_HYSTERESIS_C10             10  /* 1.0 C total band */
+
+/* Manual fan override (see Temperature_Controller_SetFanOverride). */
+#define FAN_OVERRIDE_TIMEOUT_MS              (10UL * 60UL * 1000UL)
+#define FAN_OVERRIDE_GUARD_PERCENT           70U
+
+/* NTC input range that is considered a working sensor. */
+#define NTC_ADC_SHORT_MAX                    5U
+#define NTC_ADC_OPEN_MIN                     4090U
+#define TEMPERATURE_FAULT_OPEN_C10           (-400)
+#define TEMPERATURE_FAULT_SHORT_C10          1250
+#define AMBIENT_FALLBACK_C10                 250  /* control only, not reported */
 #define TERRARIUM_FAN_FULL_DELTA_C10         50  /* 100% at target + 5 C */
 
 /* Ambient compensation: 10% additional fan capability per C above ambient. */
@@ -54,8 +67,12 @@ extern RTC_HandleTypeDef hrtc;
 
 /* Servo pins: Servo1 PC9/TIM8_CH4, Servo2 PC8/TIM8_CH3. */
 #define SERVO_PWM_PERIOD_US                  20000U
-#define SERVO_MIN_PULSE_US                   500U
-#define SERVO_MAX_PULSE_US                   2500U
+/*
+ * Pulse range verified with the servo test sketch (50 Hz, 550..2450 us for
+ * 0..180 degrees). Wider values risk driving the servos against their stops.
+ */
+#define SERVO_MIN_PULSE_US                   550U
+#define SERVO_MAX_PULSE_US                   2450U
 #define SERVO_CLOSED_ANGLE_DEG               0U
 #define SERVO_OPEN_ANGLE_DEG                 90U
 
@@ -79,6 +96,13 @@ static uint8_t servo_angle[TEMPERATURE_SERVO_COUNT] = { 0U, 0U };
 static uint8_t terrarium_heat_request = 0U;
 static uint8_t humidity_purge_override = 0U;
 static uint8_t day_mode = 1U;
+static int16_t terrarium_target_c10 = TERRARIUM_DEFAULT_TARGET_C10;
+static uint8_t sensor_fault_mask = 0U;
+static volatile uint8_t servo_external_control = 0U;   /* set by the demo */
+static uint8_t fan_auto_pwm[FAN_COUNT];
+static uint8_t fan_override_active[FAN_COUNT];
+static uint8_t fan_override_pwm[FAN_COUNT];
+static uint32_t fan_override_tick[FAN_COUNT];
 static uint32_t sht41_retry_tick = 0U;
 static uint32_t telemetry_last_tick = 0U;
 static const char * const fan_names[FAN_COUNT] = {
@@ -118,15 +142,11 @@ static int16_t Temperature_Controller_NTCToTemperature(uint16_t adc_raw)
 {
     double voltage_mv, resistance, temperature_k, temperature_c;
 
-    /* For this divider, ADC near 0 means NTC short/hot; full-scale means open/cold. */
-    if (adc_raw == 0U) return 1250;
-    if (adc_raw >= TEMPERATURE_ADC_MAX_VALUE) return -400;
-
     voltage_mv = ((double)adc_raw * TEMPERATURE_ADC_VREF_MV) /
                  (double)TEMPERATURE_ADC_MAX_VALUE;
     resistance = (TEMPERATURE_NTC_PULLUP_OHM * voltage_mv) /
                  (TEMPERATURE_ADC_VREF_MV - voltage_mv);
-    if (resistance <= 0.0) return -400;
+    if (resistance <= 0.0) return TEMPERATURE_FAULT_OPEN_C10;
 
     temperature_k = 1.0 / ((1.0 / TEMPERATURE_NTC_T0_K) +
                    (log(resistance / TEMPERATURE_NTC_R25_OHM) /
@@ -135,6 +155,30 @@ static int16_t Temperature_Controller_NTCToTemperature(uint16_t adc_raw)
     if (temperature_c > 125.0) temperature_c = 125.0;
     if (temperature_c < -40.0) temperature_c = -40.0;
     return (int16_t)lround(temperature_c * 10.0);
+}
+
+/*
+ * Convert one NTC reading. Returns 1 for a working sensor. For a shorted
+ * input (ADC near 0) or an open input (ADC near full scale) it returns 0 and
+ * stores a saturated value (+125.0 C / -40.0 C) in *out; the caller must
+ * treat that as a sensor FAULT, not as a real temperature.
+ */
+static uint8_t Temperature_Controller_ReadNTC(uint16_t adc_raw, int16_t *out)
+{
+    if (adc_raw <= NTC_ADC_SHORT_MAX)
+    {
+        *out = TEMPERATURE_FAULT_SHORT_C10;
+        return 0U;
+    }
+
+    if (adc_raw >= NTC_ADC_OPEN_MIN)
+    {
+        *out = TEMPERATURE_FAULT_OPEN_C10;
+        return 0U;
+    }
+
+    *out = Temperature_Controller_NTCToTemperature(adc_raw);
+    return 1U;
 }
 
 static uint8_t Temperature_Controller_ClampPercent(int32_t value)
@@ -166,23 +210,6 @@ static uint8_t Temperature_Controller_LinearCooling(int16_t measured_c10,
     if (ambient_cap > 100) ambient_cap = 100;
     if (raw_percent > ambient_cap) raw_percent = ambient_cap;
     return Temperature_Controller_ClampPercent(raw_percent);
-}
-
-static uint8_t Temperature_Controller_GetDayMode(void)
-{
-    RTC_TimeTypeDef time;
-    RTC_DateTypeDef date;
-    if (HAL_RTC_GetTime(&hrtc, &time, RTC_FORMAT_BIN) != HAL_OK) return day_mode;
-    /* Required by STM32 RTC shadow-register sequence after reading time. */
-    if (HAL_RTC_GetDate(&hrtc, &date, RTC_FORMAT_BIN) != HAL_OK) return day_mode;
-    (void)date;
-    return ((time.Hours >= TERRARIUM_DAY_START_HOUR) &&
-            (time.Hours < TERRARIUM_NIGHT_START_HOUR)) ? 1U : 0U;
-}
-
-static int16_t Temperature_Controller_GetTerrariumTargetC10(void)
-{
-    return (day_mode != 0U) ? TERRARIUM_DAY_TARGET_C10 : TERRARIUM_NIGHT_TARGET_C10;
 }
 
 void Temperature_Controller_SetFanPWM(Fan_Channel_t fan, uint8_t pwm_percent)
@@ -227,6 +254,99 @@ void Temperature_Controller_SetDefaultFanPWM(void)
     Temperature_Controller_SetFanPWM(FAN_TERRARIUM, FAN_TERRARIUM_MIN_PERCENT);
 }
 
+/*
+ * Servo command issued by the AUTOMATIC control. It is ignored while an
+ * external owner (the demo) has taken over the servos; direct callers of
+ * Temperature_Controller_SetServoAngle() are not affected.
+ */
+static void Temperature_Controller_AutoServo(Temperature_Servo_t servo, uint8_t angle_deg)
+{
+    if (servo_external_control != 0U)
+    {
+        return;
+    }
+
+    Temperature_Controller_SetServoAngle(servo, angle_deg);
+}
+
+/*
+ * Combine the automatic demand with a manual override and write the fan.
+ * Thermal protection: when the automatic control wants
+ * FAN_OVERRIDE_GUARD_PERCENT or more, it always wins.
+ */
+static void Temperature_Controller_ApplyFanResolved(Fan_Channel_t fan)
+{
+    uint8_t pwm = fan_auto_pwm[fan];
+
+    if (fan_override_active[fan] != 0U)
+    {
+        if ((uint32_t)(HAL_GetTick() - fan_override_tick[fan]) >= FAN_OVERRIDE_TIMEOUT_MS)
+        {
+            fan_override_active[fan] = 0U;
+            Debug_Printf("[Temperature] Fan %s override expired\r\n", fan_names[fan]);
+        }
+        else if (fan_auto_pwm[fan] < FAN_OVERRIDE_GUARD_PERCENT)
+        {
+            pwm = fan_override_pwm[fan];
+        }
+    }
+
+    Temperature_Controller_SetFanPWM(fan, pwm);
+}
+
+void Temperature_Controller_SetFanOverride(Fan_Channel_t fan, uint8_t pwm_percent)
+{
+    if (fan >= FAN_COUNT) return;
+    if (pwm_percent > 100U) pwm_percent = 100U;
+
+    fan_override_pwm[fan] = pwm_percent;
+    fan_override_tick[fan] = HAL_GetTick();
+    fan_override_active[fan] = 1U;
+
+    Temperature_Controller_ApplyFanResolved(fan);
+}
+
+void Temperature_Controller_ClearFanOverride(Fan_Channel_t fan)
+{
+    if (fan >= FAN_COUNT) return;
+
+    fan_override_active[fan] = 0U;
+    Temperature_Controller_ApplyFanResolved(fan);
+}
+
+uint8_t Temperature_Controller_IsFanOverrideActive(Fan_Channel_t fan)
+{
+    return (fan < FAN_COUNT) ? fan_override_active[fan] : 0U;
+}
+
+void Temperature_Controller_SetTerrariumSchedule(uint8_t day, int16_t target_c10)
+{
+    uint8_t new_day = (day != 0U) ? 1U : 0U;
+
+    if (target_c10 < -400) target_c10 = -400;
+    if (target_c10 > 1000) target_c10 = 1000;
+
+    if ((new_day != day_mode) || (target_c10 != terrarium_target_c10))
+    {
+        day_mode = new_day;
+        terrarium_target_c10 = target_c10;
+
+        Debug_Printf("[Temperature] Terrarium %s period, target=%d.%d C\r\n",
+                     (day_mode != 0U) ? "DAY" : "NIGHT",
+                     (int)(target_c10 / 10), abs((int)(target_c10 % 10)));
+    }
+}
+
+int16_t Temperature_Controller_GetTerrariumTarget(void)
+{
+    return terrarium_target_c10;
+}
+
+uint8_t Temperature_Controller_GetSensorFaultMask(void)
+{
+    return sensor_fault_mask;
+}
+
 void Temperature_Controller_SetServoAngle(Temperature_Servo_t servo, uint8_t angle_deg)
 {
     uint32_t channel, arr, pulse_us, compare;
@@ -249,6 +369,16 @@ void Temperature_Controller_SetServoAngle(Temperature_Servo_t servo, uint8_t ang
 uint8_t Temperature_Controller_GetServoAngle(Temperature_Servo_t servo)
 {
     return (servo < TEMPERATURE_SERVO_COUNT) ? servo_angle[servo] : 0U;
+}
+
+void Temperature_Controller_SetServoOverride(uint8_t active)
+{
+    servo_external_control = (active != 0U) ? 1U : 0U;
+}
+
+uint8_t Temperature_Controller_IsServoOverrideActive(void)
+{
+    return servo_external_control;
 }
 
 void Temperature_Controller_SetHumidityPurgeOverride(uint8_t active)
@@ -309,76 +439,97 @@ HAL_StatusTypeDef Temperature_Controller_SHT41_Read(int16_t *temperature_out,
 
 static void Temperature_Controller_ApplyAutomaticControl(void)
 {
-    int16_t ambient = temperature_x10[TEMPERATURE_SENSOR_AMBIENT];
+    const FlashConfigData_t *cfg = Flash_Config_GetData();
+    int16_t ambient = ((sensor_fault_mask & (1U << TEMPERATURE_SENSOR_AMBIENT)) != 0U)
+                          ? (int16_t)AMBIENT_FALLBACK_C10
+                          : temperature_x10[TEMPERATURE_SENSOR_AMBIENT];
     int16_t lamp1 = temperature_x10[TEMPERATURE_SENSOR_LAMP1];
     int16_t lamp2 = temperature_x10[TEMPERATURE_SENSOR_LAMP2];
     int16_t pcb = temperature_x10[TEMPERATURE_SENSOR_PCB];
-    int16_t terrarium_target;
-    uint8_t pwm;
+    int16_t pcb_start  = (cfg != NULL) ? cfg->temperature.pcb_target_c10   : FAN_START_DEFAULT_C10;
+    int16_t lamp1_start = (cfg != NULL) ? cfg->temperature.lamp1_target_c10 : FAN_START_DEFAULT_C10;
+    int16_t lamp2_start = (cfg != NULL) ? cfg->temperature.lamp2_target_c10 : FAN_START_DEFAULT_C10;
+    uint8_t i;
 
-    /* Fixed initial tuning: 0% at 40 C and 100% at 60 C. */
-    pwm = Temperature_Controller_LinearCooling(pcb, PCB_FAN_START_C10, PCB_FAN_FULL_C10, ambient);
-    Temperature_Controller_SetFanPWM(FAN_PCB, pwm);
-    pwm = Temperature_Controller_LinearCooling(lamp1, LAMP_FAN_START_C10,
-                                               (int16_t)(LAMP_FAN_START_C10 + LAMP_FAN_FULL_DELTA_C10), ambient);
-    Temperature_Controller_SetFanPWM(FAN_LAMP1, pwm);
-    pwm = Temperature_Controller_LinearCooling(lamp2, LAMP_FAN_START_C10,
-                                               (int16_t)(LAMP_FAN_START_C10 + LAMP_FAN_FULL_DELTA_C10), ambient);
-    Temperature_Controller_SetFanPWM(FAN_LAMP2, pwm);
+    /*
+     * Fan demand per component. A failed NTC gives no usable temperature, so
+     * fail safe with full cooling instead of treating it as "cold".
+     */
+    fan_auto_pwm[FAN_PCB] =
+        ((sensor_fault_mask & (1U << TEMPERATURE_SENSOR_PCB)) != 0U) ? 100U :
+        Temperature_Controller_LinearCooling(pcb, pcb_start,
+            (int16_t)(pcb_start + FAN_FULL_DELTA_C10), ambient);
+
+    fan_auto_pwm[FAN_LAMP1] =
+        ((sensor_fault_mask & (1U << TEMPERATURE_SENSOR_LAMP1)) != 0U) ? 100U :
+        Temperature_Controller_LinearCooling(lamp1, lamp1_start,
+            (int16_t)(lamp1_start + FAN_FULL_DELTA_C10), ambient);
+
+    fan_auto_pwm[FAN_LAMP2] =
+        ((sensor_fault_mask & (1U << TEMPERATURE_SENSOR_LAMP2)) != 0U) ? 100U :
+        Temperature_Controller_LinearCooling(lamp2, lamp2_start,
+            (int16_t)(lamp2_start + FAN_FULL_DELTA_C10), ambient);
 
     /* Servo1 stays closed: the two lamp ventilation paths are in series. */
-    Temperature_Controller_SetServoAngle(TEMPERATURE_SERVO_LAMP1, SERVO_CLOSED_ANGLE_DEG);
+    Temperature_Controller_AutoServo(TEMPERATURE_SERVO_LAMP1, SERVO_CLOSED_ANGLE_DEG);
 
     if (sht41_sample_valid == 0U)
     {
         /* No valid terrarium reading: fail safe by stopping heat input. */
         terrarium_heat_request = 0U;
-        Temperature_Controller_SetServoAngle(TEMPERATURE_SERVO_LAMP2, SERVO_CLOSED_ANGLE_DEG);
-        Temperature_Controller_SetFanPWM(FAN_TERRARIUM, FAN_TERRARIUM_MIN_PERCENT);
-        return;
+        Temperature_Controller_AutoServo(TEMPERATURE_SERVO_LAMP2, SERVO_CLOSED_ANGLE_DEG);
+        fan_auto_pwm[FAN_TERRARIUM] = FAN_TERRARIUM_MIN_PERCENT;
     }
-
-    terrarium_target = Temperature_Controller_GetTerrariumTargetC10();
-    /* 1 C total hysteresis band around the selected target. */
-    if (terrarium_temperature_x10 <= (int16_t)(terrarium_target - TERRARIUM_HYSTERESIS_C10 / 2))
-        terrarium_heat_request = 1U;
-    else if (terrarium_temperature_x10 >= (int16_t)(terrarium_target + TERRARIUM_HYSTERESIS_C10 / 2))
-        terrarium_heat_request = 0U;
-
-    if (humidity_purge_override != 0U)
+    else
     {
-        /* Purge mode takes priority: stop adding lamp heat and exhaust at 100%. */
-        terrarium_heat_request = 0U;
-        Temperature_Controller_SetServoAngle(TEMPERATURE_SERVO_LAMP2, SERVO_CLOSED_ANGLE_DEG);
-        Temperature_Controller_SetFanPWM(FAN_TERRARIUM, 100U);
-        return;
-    }
+        /* Target for the current day/night period (set by the scheduler). */
+        int16_t terrarium_target = terrarium_target_c10;
 
-    Temperature_Controller_SetServoAngle(TEMPERATURE_SERVO_LAMP2,
-        (terrarium_heat_request != 0U) ? SERVO_OPEN_ANGLE_DEG : SERVO_CLOSED_ANGLE_DEG);
+        /* 1 C total hysteresis band around the selected target. */
+        if (terrarium_temperature_x10 <= (int16_t)(terrarium_target - TERRARIUM_HYSTERESIS_C10 / 2))
+            terrarium_heat_request = 1U;
+        else if (terrarium_temperature_x10 >= (int16_t)(terrarium_target + TERRARIUM_HYSTERESIS_C10 / 2))
+            terrarium_heat_request = 0U;
 
-    {
-        int32_t excess_c10 = (int32_t)terrarium_temperature_x10 - (int32_t)terrarium_target;
-        int32_t raw_percent;
-        int32_t ambient_delta_c10 = (int32_t)terrarium_temperature_x10 - (int32_t)ambient;
-        int32_t ambient_cap;
-
-        if (excess_c10 <= 0) raw_percent = FAN_TERRARIUM_MIN_PERCENT;
-        else if (excess_c10 >= TERRARIUM_FAN_FULL_DELTA_C10) raw_percent = 100;
-        else raw_percent = FAN_TERRARIUM_MIN_PERCENT +
-            (excess_c10 * (100 - FAN_TERRARIUM_MIN_PERCENT)) / TERRARIUM_FAN_FULL_DELTA_C10;
-
-        /* Keep minimum ventilation, but don't aggressively exhaust when ambient is hotter. */
-        if (ambient_delta_c10 <= 0) ambient_cap = FAN_TERRARIUM_MIN_PERCENT;
+        if (humidity_purge_override != 0U)
+        {
+            /* Purge mode takes priority: stop adding lamp heat and exhaust at 100%. */
+            terrarium_heat_request = 0U;
+            Temperature_Controller_AutoServo(TEMPERATURE_SERVO_LAMP2, SERVO_CLOSED_ANGLE_DEG);
+            fan_auto_pwm[FAN_TERRARIUM] = 100U;
+        }
         else
         {
-            ambient_cap = FAN_TERRARIUM_MIN_PERCENT +
-                (ambient_delta_c10 * TERRARIUM_FAN_CAP_PER_C_PERCENT) / 10;
-            if (ambient_cap > 100) ambient_cap = 100;
+            int32_t excess_c10 = (int32_t)terrarium_temperature_x10 - (int32_t)terrarium_target;
+            int32_t raw_percent;
+            int32_t ambient_delta_c10 = (int32_t)terrarium_temperature_x10 - (int32_t)ambient;
+            int32_t ambient_cap;
+
+            Temperature_Controller_AutoServo(TEMPERATURE_SERVO_LAMP2,
+                (terrarium_heat_request != 0U) ? SERVO_OPEN_ANGLE_DEG : SERVO_CLOSED_ANGLE_DEG);
+
+            if (excess_c10 <= 0) raw_percent = FAN_TERRARIUM_MIN_PERCENT;
+            else if (excess_c10 >= TERRARIUM_FAN_FULL_DELTA_C10) raw_percent = 100;
+            else raw_percent = FAN_TERRARIUM_MIN_PERCENT +
+                (excess_c10 * (100 - FAN_TERRARIUM_MIN_PERCENT)) / TERRARIUM_FAN_FULL_DELTA_C10;
+
+            /* Keep minimum ventilation, but don't aggressively exhaust when ambient is hotter. */
+            if (ambient_delta_c10 <= 0) ambient_cap = FAN_TERRARIUM_MIN_PERCENT;
+            else
+            {
+                ambient_cap = FAN_TERRARIUM_MIN_PERCENT +
+                    (ambient_delta_c10 * TERRARIUM_FAN_CAP_PER_C_PERCENT) / 10;
+                if (ambient_cap > 100) ambient_cap = 100;
+            }
+            if (raw_percent > ambient_cap) raw_percent = ambient_cap;
+            if (raw_percent < FAN_TERRARIUM_MIN_PERCENT) raw_percent = FAN_TERRARIUM_MIN_PERCENT;
+            fan_auto_pwm[FAN_TERRARIUM] = Temperature_Controller_ClampPercent(raw_percent);
         }
-        if (raw_percent > ambient_cap) raw_percent = ambient_cap;
-        if (raw_percent < FAN_TERRARIUM_MIN_PERCENT) raw_percent = FAN_TERRARIUM_MIN_PERCENT;
-        Temperature_Controller_SetFanPWM(FAN_TERRARIUM, Temperature_Controller_ClampPercent(raw_percent));
+    }
+
+    for (i = 0U; i < FAN_COUNT; i++)
+    {
+        Temperature_Controller_ApplyFanResolved((Fan_Channel_t)i);
     }
 }
 
@@ -405,14 +556,21 @@ void Temperature_Controller_Init(void)
 
     Temperature_Controller_SetServoAngle(TEMPERATURE_SERVO_LAMP1, SERVO_CLOSED_ANGLE_DEG);
     Temperature_Controller_SetServoAngle(TEMPERATURE_SERVO_LAMP2, SERVO_CLOSED_ANGLE_DEG);
-    day_mode = Temperature_Controller_GetDayMode();
+    /* Start in the day period; the scheduler applies the real period as soon
+       as the RTC holds a valid time. */
+    day_mode = 1U;
+    terrarium_target_c10 = (config != NULL)
+        ? config->temperature.terrarium_day_target_c10
+        : (int16_t)TERRARIUM_DEFAULT_TARGET_C10;
+    sensor_fault_mask = 0U;
     terrarium_heat_request = 0U;
     humidity_purge_override = 0U;
     sht41_sample_valid = 0U;
     sht41_retry_tick = HAL_GetTick();
     telemetry_last_tick = HAL_GetTick();
     (void)Temperature_Controller_SHT41_Init();
-    Debug_Printf("[Temperature] Automatic control enabled; day=%u, day target=20.0 C, night target=18.0 C\r\n", (unsigned int)day_mode);
+    Debug_Printf("[Temperature] Automatic control enabled; terrarium target=%d.%d C until the scheduler sets the day/night period\r\n",
+                 (int)(terrarium_target_c10 / 10), abs((int)(terrarium_target_c10 % 10)));
 }
 
 void Temperature_Controller_Update(void)
@@ -422,16 +580,36 @@ void Temperature_Controller_Update(void)
     uint16_t sht_humidity;
     uint32_t now = HAL_GetTick();
 
-    temperature_x10[TEMPERATURE_SENSOR_LAMP1] = Temperature_Controller_NTCToTemperature(ADC_Controller_GetValue(ADC_CH_LAMP1_NTC));
-    temperature_x10[TEMPERATURE_SENSOR_LAMP2] = Temperature_Controller_NTCToTemperature(ADC_Controller_GetValue(ADC_CH_LAMP2_NTC));
-    temperature_x10[TEMPERATURE_SENSOR_PCB] = Temperature_Controller_NTCToTemperature(ADC_Controller_GetValue(ADC_CH_PCB_NTC));
     {
-        uint16_t ambient_raw = ADC_Controller_GetValue(ADC_CH_SPARE);
-        /* Treat a disconnected/shorted spare input as unknown and use 25 C fallback. */
-        if ((ambient_raw <= 5U) || (ambient_raw >= 4090U))
-            temperature_x10[TEMPERATURE_SENSOR_AMBIENT] = 250;
-        else
-            temperature_x10[TEMPERATURE_SENSOR_AMBIENT] = Temperature_Controller_NTCToTemperature(ambient_raw);
+        uint8_t new_mask = 0U;
+
+        if (Temperature_Controller_ReadNTC(ADC_Controller_GetValue(ADC_CH_LAMP1_NTC),
+                &temperature_x10[TEMPERATURE_SENSOR_LAMP1]) == 0U)
+            new_mask |= (1U << TEMPERATURE_SENSOR_LAMP1);
+
+        if (Temperature_Controller_ReadNTC(ADC_Controller_GetValue(ADC_CH_LAMP2_NTC),
+                &temperature_x10[TEMPERATURE_SENSOR_LAMP2]) == 0U)
+            new_mask |= (1U << TEMPERATURE_SENSOR_LAMP2);
+
+        if (Temperature_Controller_ReadNTC(ADC_Controller_GetValue(ADC_CH_PCB_NTC),
+                &temperature_x10[TEMPERATURE_SENSOR_PCB]) == 0U)
+            new_mask |= (1U << TEMPERATURE_SENSOR_PCB);
+
+        /*
+         * Ambient: a missing sensor is reported as -40.0 C (clearly invalid)
+         * instead of a made-up 25.0 C. The control logic substitutes 25 C
+         * internally (AMBIENT_FALLBACK_C10) so cooling decisions stay sane.
+         */
+        if (Temperature_Controller_ReadNTC(ADC_Controller_GetValue(ADC_CH_SPARE),
+                &temperature_x10[TEMPERATURE_SENSOR_AMBIENT]) == 0U)
+            new_mask |= (1U << TEMPERATURE_SENSOR_AMBIENT);
+
+        if (new_mask != sensor_fault_mask)
+        {
+            sensor_fault_mask = new_mask;
+            Debug_Printf("[Temperature] NTC fault mask=0x%02X (bit0=Lamp1 bit1=Lamp2 bit2=PCB bit3=Ambient)\r\n",
+                         (unsigned int)sensor_fault_mask);
+        }
     }
 
     if (sht41_ready != 0U)
@@ -457,7 +635,6 @@ void Temperature_Controller_Update(void)
         (void)Temperature_Controller_SHT41_Init();
     }
 
-    day_mode = Temperature_Controller_GetDayMode();
     Temperature_Controller_ApplyAutomaticControl();
 
     if ((uint32_t)(now - telemetry_last_tick) >= TEMPERATURE_TELEMETRY_INTERVAL_MS)
@@ -469,7 +646,7 @@ void Temperature_Controller_Update(void)
         int16_t terr = terrarium_temperature_x10;
         telemetry_last_tick = now;
         {
-            int16_t target = Temperature_Controller_GetTerrariumTargetC10();
+            int16_t target = terrarium_target_c10;
             Debug_Printf("[TEMP_DATA] LAMP1=%d.%d,LAMP2=%d.%d,PCB=%d.%d,AMBIENT=%d.%d,TERRARIUM=%d.%d,HUMIDITY=%u.%u,SHT41=%u,FPCB=%u,FL1=%u,FL2=%u,FT=%u,SV1=%u,SV2=%u,DAY=%u,TT=%d.%d,HEAT=%u,HOVR=%u\r\n",
                 (int)(l1 / 10), abs((int)(l1 % 10)),
                 (int)(l2 / 10), abs((int)(l2 % 10)),
@@ -511,6 +688,7 @@ void Temperature_Controller_GetStatus(Temperature_Controller_Status_t *status)
     status->sht41_ok = (sht41_ready && sht41_sample_valid) ? 1U : 0U;
     status->day_mode = day_mode;
     status->humidity_purge_override = humidity_purge_override;
+    status->sensor_fault_mask = sensor_fault_mask;
     for (i = 0U; i < FAN_COUNT; i++) status->fan_pwm[i] = fan_pwm[i];
     for (i = 0U; i < TEMPERATURE_SERVO_COUNT; i++) status->servo_angle_deg[i] = servo_angle[i];
 }

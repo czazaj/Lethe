@@ -21,7 +21,7 @@ typedef enum
     ADC_CH_24V_C,
     ADC_CH_24V_D,
     ADC_CH_24V_E,
-    ADC_CH_12V_F,
+    ADC_CH_24V_F,
     ADC_CH_SPARE
 
 } ADC_Channel_t;

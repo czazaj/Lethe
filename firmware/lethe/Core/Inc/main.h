@@ -185,6 +185,7 @@ void Error_Handler(void);
 #define WATER_SENS2_GPIO_Port GPIOE
 
 /* USER CODE BEGIN Private defines */
+extern uint8_t LETHE_DEBUG_MODE; /* defined in main.c */
 
 /* USER CODE END Private defines */
 

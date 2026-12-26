@@ -17,7 +17,7 @@ typedef enum
     VOLTAGE_RAIL_24V_C,
     VOLTAGE_RAIL_24V_D,
     VOLTAGE_RAIL_24V_E,
-    VOLTAGE_RAIL_12V_F,
+    VOLTAGE_RAIL_24V_F,      /* water pump rail (was 12V_F) */
 
     VOLTAGE_RAIL_COUNT
 } Voltage_Rail_t;
@@ -27,9 +27,10 @@ typedef enum
  * OUTPUT CONNECTORS
  * ============================================================ */
 
-/* ============================================================
- * OUTPUT CONNECTORS
- * ============================================================ */
+/*
+ * The order of this enum is also the index order of the connector GPIO
+ * table in Voltage_controller.c and of the CONNECTOR SET command.
+ */
 
 typedef enum
 {
@@ -187,12 +188,27 @@ uint8_t Voltage_Controller_IsStarting(void);
 
 
 /*
- * Copy the complete live status of one rail.
+ * Return the remembered fault flag of one rail (0 or 1).
+ * Voltage_Controller_HasRailFault() is the same function under the
+ * name that was originally declared in this header.
  */
-void Voltage_Controller_GetStatus(
-    Voltage_RailStatus_t *status
-);
+uint8_t Voltage_Controller_GetRailFault(
+    Voltage_Rail_t rail);
 
+/*
+ * Clear the remembered fault of one rail without re-enabling it.
+ */
+void Voltage_Controller_ClearRailFault(
+    Voltage_Rail_t rail);
+
+/*
+ * Switch every rail and connector OFF (230 V stays OFF as always).
+ */
+void Voltage_Controller_AllOutputsOff(void);
+
+/*
+ * Copy the complete live status of all rails.
+ */
 void Voltage_Controller_GetStatus(
     Voltage_RailStatus_t *status
 );
@@ -203,7 +219,6 @@ void Voltage_Controller_GetStatus(
 
 #define VOLTAGE_RAIL_3V3_COUNT      1U
 #define VOLTAGE_RAIL_5V_COUNT       1U
-#define VOLTAGE_RAIL_24V_COUNT      5U
-#define VOLTAGE_RAIL_12V_COUNT      1U
+#define VOLTAGE_RAIL_24V_COUNT      6U   /* 24V_A .. 24V_F */
 
 #endif /* VOLTAGE_CONTROLLER_H */

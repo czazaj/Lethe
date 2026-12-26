@@ -22,7 +22,7 @@ extern "C" {
 #define LETHE_MAX_WATER_EVENTS      3U
 
 #define FRAM_CONFIG_MAGIC           0x4C455448UL
-#define FRAM_CONFIG_VERSION         3U
+#define FRAM_CONFIG_VERSION         4U
 
 #define FRAM_DEFAULT_CONFIG_ADDRESS 0x0000U
 #define FRAM_USER_CONFIG_ADDRESS    0x0200U
@@ -88,6 +88,10 @@ typedef struct
     int16_t lamp2_target_c10;
     int16_t pcb_target_c10;
     int16_t terrarium_target_c10;
+    uint16_t day_start_minute;
+    uint16_t night_start_minute;
+    int16_t terrarium_day_target_c10;
+    int16_t terrarium_night_target_c10;
 } FlashConfig_Temperature_t;
 
 typedef struct
@@ -128,6 +132,9 @@ uint8_t Flash_Config_IsValid(const FlashConfigData_t *config);
 
 FlashConfigData_t *Flash_Config_GetData(void);
 const FlashConfigData_t *Flash_Config_GetDefaultData(void);
+
+/* 0 = FRAM unreadable, 1 = saved record loaded, 2 = defaults restored. */
+uint8_t Flash_Config_GetLoadSource(void);
 
 const char *Flash_Config_GetStoredMessage(void);
 const char *Flash_Config_GetDefaultStoredMessage(void);

@@ -24,5 +24,7 @@ HAL_StatusTypeDef RTC_Lethe_GetTime(
 uint32_t RTC_Lethe_GetUnixLikeSeconds(void);
 
 uint16_t RTC_Lethe_MinutesOfDay(void);
+uint32_t RTC_Lethe_SecondsOfDay(void);
+uint8_t RTC_Lethe_IsTimeValid(void);
 
 #endif

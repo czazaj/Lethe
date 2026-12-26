@@ -28,8 +28,12 @@
 #define MONITOR_24V_LOW_MV           1818U
 #define MONITOR_24V_HIGH_MV          2545U
 
-#define MONITOR_12V_LOW_MV           1304U
-#define MONITOR_12V_HIGH_MV          1826U
+/*
+ * Rail F is a 24 V rail (water pump). It uses the same ADC-side window as the
+ * other 24 V rails, which assumes the same 100k / 10k divider on its ADC input
+ * (see VOLTAGE_DIVIDER_24V). Verify this on the board: at 24 V the rail F ADC
+ * pin must read about 2.18 V.
+ */
 
 /* ========================================================================= */
 /* Divider configuration                                                     */
@@ -38,8 +42,7 @@
 typedef enum
 {
     VOLTAGE_DIVIDER_3V3_5V = 0,
-    VOLTAGE_DIVIDER_24V,
-    VOLTAGE_DIVIDER_12V
+    VOLTAGE_DIVIDER_24V
 
 } Voltage_DividerType;
 
@@ -79,7 +82,7 @@ typedef struct
  * 24V_C   -> PB14
  * 24V_D   -> PB15
  * 24V_E   -> PD8  (disabled)
- * 12V_F   -> PD9  (disabled)
+ * 24V_F   -> PD9  (water pump rail)
  */
 
 static const Voltage_GPIO_t rail_outputs[VOLTAGE_RAIL_COUNT] =
@@ -91,30 +94,34 @@ static const Voltage_GPIO_t rail_outputs[VOLTAGE_RAIL_COUNT] =
     { GPIOB, GPIO_PIN_14 },   /* 24V_C */
     { GPIOB, GPIO_PIN_15 },   /* 24V_D */
     { GPIOD, GPIO_PIN_8  },   /* 24V_E */
-    { GPIOD, GPIO_PIN_9  }    /* 12V_F */
+    { GPIOD, GPIO_PIN_9  }    /* 24V_F */
 };
 
 /*
  * Peripheral connector outputs.
  *
+ * 24V_CON_A -> PA12
+ * 24V_CON_B -> PB6
  * 3V3_CON_A -> PD1
  * 3V3_CON_B -> PD2
  * 5V_CON_A  -> PD3
  * 5V_CON_B  -> PD4
- * 24V_CON_A -> PA12
- * 24V_CON_B -> PB6
  * 230V_CON  -> PC10 (must remain disabled)
+ *
+ * IMPORTANT: the order of this table MUST match Voltage_Connector_t in
+ * Voltage_controller.h. (It previously started with the 3V3 connectors,
+ * so e.g. VOLTAGE_CONNECTOR_5V_A switched the 24 V connector.)
  */
 
 static const Voltage_GPIO_t connector_outputs[VOLTAGE_CONNECTOR_COUNT] =
 {
-    { GPIOD, GPIO_PIN_1  },   /* 3V3_CON_A */
-    { GPIOD, GPIO_PIN_2  },   /* 3V3_CON_B */
-    { GPIOD, GPIO_PIN_3  },   /* 5V_CON_A */
-    { GPIOD, GPIO_PIN_4  },   /* 5V_CON_B */
-    { GPIOA, GPIO_PIN_12 },   /* 24V_CON_A */
-    { GPIOB, GPIO_PIN_6  },   /* 24V_CON_B */
-    { GPIOC, GPIO_PIN_10 }    /* 230V_CON */
+    { GPIOA, GPIO_PIN_12 },   /* VOLTAGE_CONNECTOR_24V_A -> 24V_CON_A */
+    { GPIOB, GPIO_PIN_6  },   /* VOLTAGE_CONNECTOR_24V_B -> 24V_CON_B */
+    { GPIOD, GPIO_PIN_1  },   /* VOLTAGE_CONNECTOR_3V3_A -> 3V3_CON_A */
+    { GPIOD, GPIO_PIN_2  },   /* VOLTAGE_CONNECTOR_3V3_B -> 3V3_CON_B */
+    { GPIOD, GPIO_PIN_3  },   /* VOLTAGE_CONNECTOR_5V_A  -> 5V_CON_A  */
+    { GPIOD, GPIO_PIN_4  },   /* VOLTAGE_CONNECTOR_5V_B  -> 5V_CON_B  */
+    { GPIOC, GPIO_PIN_10 }    /* VOLTAGE_CONNECTOR_230V  -> 230V_CON  */
 };
 
 /* ========================================================================= */
@@ -162,20 +169,6 @@ static uint16_t Voltage_Controller_ADCToMillivolts(
 
             break;
 
-        case VOLTAGE_DIVIDER_12V:
-
-            /*
-             * Divider: 100k / 18k
-             * VIN = VADC * 118 / 18
-             */
-            voltage_mv =
-                ((uint32_t)adc_value *
-                 ADC_REFERENCE_MV *
-                 118U) /
-                (ADC_MAX_VALUE * 18U);
-
-            break;
-
         default:
 
             voltage_mv = 0U;
@@ -217,16 +210,11 @@ static uint8_t Voltage_Controller_VoltageIsGood(
         case VOLTAGE_RAIL_24V_C:
         case VOLTAGE_RAIL_24V_D:
         case VOLTAGE_RAIL_24V_E:
+        case VOLTAGE_RAIL_24V_F:
 
             return
                 (monitor_voltage_mv >= MONITOR_24V_LOW_MV &&
                  monitor_voltage_mv <= MONITOR_24V_HIGH_MV);
-
-        case VOLTAGE_RAIL_12V_F:
-
-            return
-                (monitor_voltage_mv >= MONITOR_12V_LOW_MV &&
-                 monitor_voltage_mv <= MONITOR_12V_HIGH_MV);
 
         default:
 
@@ -269,21 +257,6 @@ HAL_StatusTypeDef Voltage_Controller_SetRail(
         return enable ? HAL_ERROR : HAL_OK;
     }
 
-    /*
-     * 12V_F is currently disabled.
-     * The physical rail is 12 V, despite the PCB connector naming.
-     */
-    if (rail == VOLTAGE_RAIL_12V_F)
-    {
-        HAL_GPIO_WritePin(
-            GPIOD,
-            GPIO_PIN_9,
-            GPIO_PIN_RESET
-        );
-
-        return enable ? HAL_ERROR : HAL_OK;
-    }
-
     requested_state = enable ? GPIO_PIN_SET : GPIO_PIN_RESET;
 
     previous_state = HAL_GPIO_ReadPin(
@@ -315,7 +288,7 @@ HAL_StatusTypeDef Voltage_Controller_SetRail(
 /*
  * Clear a remembered rail fault and explicitly re-enable the rail.
  *
- * The unused 24V_E and 12V_F rails remain disabled.
+ * The unused 24V_E rail remains disabled.
  * Returns HAL_OK on success, HAL_ERROR otherwise.
  */
 HAL_StatusTypeDef Voltage_Controller_ReEnableRail(
@@ -332,11 +305,10 @@ HAL_StatusTypeDef Voltage_Controller_ReEnableRail(
     }
 
     /*
-     * These rails are intentionally disabled in the current design.
-     * Do not clear their fault state or attempt to enable them.
+     * This rail is intentionally disabled in the current design.
+     * Do not clear its fault state or attempt to enable it.
      */
-    if ((rail == VOLTAGE_RAIL_24V_E) ||
-        (rail == VOLTAGE_RAIL_12V_F))
+    if (rail == VOLTAGE_RAIL_24V_E)
     {
         Debug_Printf(
             "[Voltage] ERROR: rail %u is disabled by configuration\r\n",
@@ -527,15 +499,18 @@ void Voltage_Controller_Init(void)
     );
 
     /*
-     * Keep the unused rails disabled.
+     * Rail F (water pump) is a normal 24 V rail.
+     */
+    (void)Voltage_Controller_SetRail(
+        VOLTAGE_RAIL_24V_F,
+        1U
+    );
+
+    /*
+     * Keep the unused rail disabled.
      */
     (void)Voltage_Controller_SetRail(
         VOLTAGE_RAIL_24V_E,
-        0U
-    );
-
-    (void)Voltage_Controller_SetRail(
-        VOLTAGE_RAIL_12V_F,
         0U
     );
 
@@ -589,50 +564,12 @@ void Voltage_Controller_Update(void)
     now = HAL_GetTick();
 
     /*
-     * During startup, allow the voltage rails to stabilize.
-     *
-     * In debug mode, keep the selected test rails enabled.
+     * Start-up grace period: rails are measured and reported, but faults are
+     * not evaluated until the rails have had time to stabilize.
      */
-    if (startup_active != 0U)
+    if ((startup_active != 0U) &&
+        ((now - startup_time) >= VOLTAGE_STARTUP_DELAY_MS))
     {
-        if ((now - startup_time) < VOLTAGE_STARTUP_DELAY_MS)
-        {
-            if (LETHE_DEBUG_MODE != 0U)
-            {
-                (void)Voltage_Controller_SetRail(
-                    VOLTAGE_RAIL_24V_A,
-                    1U
-                );
-
-                (void)Voltage_Controller_SetRail(
-                    VOLTAGE_RAIL_3V3,
-                    1U
-                );
-
-                (void)Voltage_Controller_SetRail(
-                    VOLTAGE_RAIL_5V,
-                    1U
-                );
-
-                (void)Voltage_Controller_SetRail(
-                    VOLTAGE_RAIL_24V_B,
-                    1U
-                );
-
-                (void)Voltage_Controller_SetRail(
-                    VOLTAGE_RAIL_24V_C,
-                    1U
-                );
-
-                (void)Voltage_Controller_SetRail(
-                    VOLTAGE_RAIL_24V_D,
-                    1U
-                );
-            }
-
-            return;
-        }
-
         startup_active = 0U;
 
         Debug_Printf(
@@ -665,8 +602,8 @@ void Voltage_Controller_Update(void)
     measured_adc[VOLTAGE_RAIL_24V_E] =
         ADC_Controller_GetValue(ADC_CH_24V_E);
 
-    measured_adc[VOLTAGE_RAIL_12V_F] =
-        ADC_Controller_GetValue(ADC_CH_12V_F);
+    measured_adc[VOLTAGE_RAIL_24V_F] =
+        ADC_Controller_GetValue(ADC_CH_24V_F);
 
     /* --------------------------------------------------------------------- */
     /* Convert ADC values to rail voltages                                   */
@@ -714,15 +651,20 @@ void Voltage_Controller_Update(void)
             VOLTAGE_DIVIDER_24V
         );
 
-    measured_voltage[VOLTAGE_RAIL_12V_F] =
+    measured_voltage[VOLTAGE_RAIL_24V_F] =
         Voltage_Controller_ADCToMillivolts(
-            measured_adc[VOLTAGE_RAIL_12V_F],
-            VOLTAGE_DIVIDER_12V
+            measured_adc[VOLTAGE_RAIL_24V_F],
+            VOLTAGE_DIVIDER_24V
         );
 
     /* --------------------------------------------------------------------- */
     /* Fault detection                                                       */
     /* --------------------------------------------------------------------- */
+
+    if (startup_active != 0U)
+    {
+        return;
+    }
 
     for (i = 0U; i < VOLTAGE_RAIL_COUNT; i++)
     {
@@ -738,8 +680,7 @@ void Voltage_Controller_Update(void)
         /*
          * Unused rails are deliberately not faulted.
          */
-        if ((i == VOLTAGE_RAIL_24V_E) ||
-            (i == VOLTAGE_RAIL_12V_F))
+        if (i == VOLTAGE_RAIL_24V_E)
         {
             fault_timer_active[i] = 0U;
             continue;
@@ -788,7 +729,9 @@ void Voltage_Controller_Update(void)
              *     Switch off the faulty rail.
              *
              * Debug mode:
-             *     Record the fault but keep the test rails enabled.
+             *     Record the fault but leave the rail as it is. Rails are
+             *     no longer forced back ON every cycle, so a manual
+             *     RAIL SET <n> 0 stays in effect.
              */
             if (LETHE_DEBUG_MODE == 0U)
             {
@@ -800,44 +743,6 @@ void Voltage_Controller_Update(void)
 
             fault_timer_active[i] = 0U;
         }
-    }
-
-    /*
-     * Debug mode keeps the intended test rails enabled.
-     *
-     * Faults are still recorded in rail_fault[].
-     */
-    if (LETHE_DEBUG_MODE != 0U)
-    {
-        (void)Voltage_Controller_SetRail(
-            VOLTAGE_RAIL_24V_A,
-            1U
-        );
-
-        (void)Voltage_Controller_SetRail(
-            VOLTAGE_RAIL_3V3,
-            1U
-        );
-
-        (void)Voltage_Controller_SetRail(
-            VOLTAGE_RAIL_5V,
-            1U
-        );
-
-        (void)Voltage_Controller_SetRail(
-            VOLTAGE_RAIL_24V_B,
-            1U
-        );
-
-        (void)Voltage_Controller_SetRail(
-            VOLTAGE_RAIL_24V_C,
-            1U
-        );
-
-        (void)Voltage_Controller_SetRail(
-            VOLTAGE_RAIL_24V_D,
-            1U
-        );
     }
 }
 
@@ -882,8 +787,7 @@ uint8_t Voltage_Controller_IsHealthy(Voltage_Rail_t rail)
      * Unused rails are not considered healthy simply because they are
      * disabled.
      */
-    if ((rail == VOLTAGE_RAIL_24V_E) ||
-        (rail == VOLTAGE_RAIL_12V_F))
+    if (rail == VOLTAGE_RAIL_24V_E)
     {
         return 0U;
     }
@@ -940,6 +844,11 @@ uint8_t Voltage_Controller_GetRailFault(Voltage_Rail_t rail)
     return rail_fault[rail];
 }
 
+uint8_t Voltage_Controller_HasRailFault(Voltage_Rail_t rail)
+{
+    return Voltage_Controller_GetRailFault(rail);
+}
+
 void Voltage_Controller_ClearRailFault(Voltage_Rail_t rail)
 {
     if (rail >= VOLTAGE_RAIL_COUNT)
@@ -980,3 +889,4 @@ void Voltage_Controller_GetStatus(Voltage_RailStatus_t *status)
             Voltage_Controller_IsHealthy((Voltage_Rail_t)i);
     }
 }
+

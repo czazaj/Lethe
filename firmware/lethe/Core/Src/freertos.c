@@ -6,49 +6,63 @@
 #include "main.h"
 #include "cmsis_os.h"
 #include "f3rtos.h"
-#include "ESP32.h"
+#include "esp32.h"
 #include "Voltage_controller.h"
 #include "LED_controller.h"
 #include "Temperature_controller.h"
 #include "Water_controller.h"
 #include "Interface.h"
 #include "Debug.h"
+#include "Scheduler.h"
+#include "Demo.h"
 
+/*
+ * Stack sizes are in BYTES (CMSIS-RTOS2). They were 512..1024, which is too
+ * small for tasks that call Debug_Printf (256-byte line buffer + vsnprintf),
+ * sscanf, snprintf or the math library. Check configTOTAL_HEAP_SIZE and
+ * the free-heap value printed at start-up after changing these.
+ */
 static const osThreadAttr_t esp32Task_attributes = {
     .name = "ESP32Task",
-    .stack_size = 1024U,
+    .stack_size = 3072U,
     .priority = osPriorityNormal
 };
 
 static const osThreadAttr_t voltageTask_attributes = {
     .name = "VoltageTask",
-    .stack_size = 1024U,
+    .stack_size = 1536U,
     .priority = osPriorityNormal
 };
 
 static const osThreadAttr_t interfaceTask_attributes = {
     .name = "InterfaceTask",
-    .stack_size = 512U,
+    .stack_size = 1024U,
     .priority = osPriorityNormal
 };
 
 static const osThreadAttr_t ledTask_attributes = {
     .name = "LEDTask",
-    .stack_size = 1024U,
+    .stack_size = 2048U,   /* Demo_Update() runs here and calls Debug_Printf */
     .priority = osPriorityNormal
 };
 
 static const osThreadAttr_t temperatureTask_attributes = {
     .name = "TemperatureTask",
-    .stack_size = 1024U,
+    .stack_size = 2048U,
     .priority = osPriorityNormal
 };
 
 static const osThreadAttr_t waterTask_attributes = {
     .name = "WaterTask",
-    .stack_size = 512U,
+    .stack_size = 1024U,
     .priority = osPriorityNormal
 };
+static const osThreadAttr_t schedulerTask_attributes = {
+    .name = "SchedulerTask",
+    .stack_size = 2048U,
+    .priority = osPriorityNormal
+};
+
 static void StartESP32Task(void *argument)
 {
     (void)argument;
@@ -71,7 +85,8 @@ static void StartLEDTask(void *argument)
 {
     (void)argument;
     Debug_Printf("[RTOS] LED task started\r\n");
-    for (;;) { LED_Update(); osDelay(10U); }
+    Demo_Init();
+    for (;;) { Demo_Update(); LED_Update(); osDelay(10U); }
 }
 static void StartTemperatureTask(void *argument)
 {
@@ -92,6 +107,14 @@ static void StartWaterTask(void *argument)
     for (;;) { Water_Controller_Update(); osDelay(500U); }
 }
 
+static void StartSchedulerTask(void *argument)
+{
+    (void)argument;
+    Debug_Printf("[RTOS] scheduler task started\r\n");
+    Scheduler_Init();
+    for (;;) { Scheduler_Update(); osDelay(1000U); }
+}
+
 static void RTOS_PrintHeapInfo(const char *label)
 {
     Debug_Printf(
@@ -104,6 +127,9 @@ static void RTOS_PrintHeapInfo(const char *label)
 
 void Lethe_FreeRTOS_Init(void)
 {
+    /* Creates the debug UART mutex (it was never created before). */
+    Debug_Init();
+
     Debug_Printf("[RTOS] Creating ESP32 task...\r\n");
     if (osThreadNew(StartESP32Task, NULL, &esp32Task_attributes) == NULL)
     {
@@ -151,5 +177,15 @@ void Lethe_FreeRTOS_Init(void)
     }
     Debug_Printf("[RTOS] Water task created\r\n");
 
+    Debug_Printf("[RTOS] Creating scheduler task...\r\n");
+    if (osThreadNew(StartSchedulerTask, NULL, &schedulerTask_attributes) == NULL)
+    {
+        Debug_Printf("[RTOS][ERROR] Scheduler task creation failed\r\n");
+        Error_Handler();
+    }
+    Debug_Printf("[RTOS] Scheduler task created\r\n");
+
     Debug_Printf("[RTOS] All application tasks created\r\n");
+    RTOS_PrintHeapInfo("after task creation");
 }
+
