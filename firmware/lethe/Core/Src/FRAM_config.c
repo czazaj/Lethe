@@ -638,6 +638,32 @@ static HAL_StatusTypeDef ReadRecord(
     return HAL_OK;
 }
 
+/*
+ * At cold boot the switched FRAM supply may not be up yet. Retry before the
+ * caller treats a record as missing and overwrites it with defaults.
+ */
+static HAL_StatusTypeDef ReadRecordRetry(
+    uint16_t address,
+    uint32_t expected_type,
+    FRAM_ConfigRecord_t *record)
+{
+    HAL_StatusTypeDef result = HAL_ERROR;
+
+    for (uint8_t attempt = 0U; attempt < 10U; attempt++)
+    {
+        result = ReadRecord(address, expected_type, record);
+
+        if (result == HAL_OK)
+        {
+            break;
+        }
+
+        HAL_Delay(20U);
+    }
+
+    return result;
+}
+
 
 static HAL_StatusTypeDef WriteRecord(
     uint16_t address,
@@ -768,7 +794,7 @@ static HAL_StatusTypeDef EnsureDefaultRecord(void)
 
     FRAM_Debug("[FRAM] Checking factory defaults record");
 
-    if (ReadRecord(
+    if (ReadRecordRetry(
             FRAM_DEFAULT_CONFIG_ADDRESS,
             FRAM_RECORD_TYPE_DEFAULT,
             &record) == HAL_OK)
@@ -916,7 +942,7 @@ HAL_StatusTypeDef Flash_Config_Load(FlashConfigData_t *config)
 
     FRAM_Debug("[FRAM] Checking user configuration record");
 
-    if (ReadRecord(
+    if (ReadRecordRetry(
             FRAM_USER_CONFIG_ADDRESS,
             FRAM_RECORD_TYPE_USER,
             &user_record) == HAL_OK)
