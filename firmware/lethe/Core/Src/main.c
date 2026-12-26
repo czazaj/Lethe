@@ -25,16 +25,7 @@
 #include "Debug.h"
 #include "f3rtos.h"
 #include "RTC.h"
-/*
- * Local UI is currently disabled.
- *
- * Do NOT include:
- *   Menu.h
- *   SH1106.h
- *   u8g2.h
- *
- * The physical OLED/buttons/encoder are not being used.
- */
+
 
 /* USER CODE END Includes */
 
