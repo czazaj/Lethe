@@ -9,6 +9,7 @@
 HAL_StatusTypeDef ESP32_Init(UART_HandleTypeDef *huart);
 void ESP32_Update(void);
 void ESP32_SendText(const char *text);
+void ESP32_UART_ErrorCallback(UART_HandleTypeDef *huart);
 void ESP32_UART_RxCpltCallback(UART_HandleTypeDef *huart);
 
 #endif

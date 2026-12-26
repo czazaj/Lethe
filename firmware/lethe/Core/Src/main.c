@@ -115,6 +115,10 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) {
 	ESP32_UART_RxCpltCallback(huart);
 }
 
+void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart) {
+	ESP32_UART_ErrorCallback(huart);
+}
+
 /* USER CODE END 0 */
 
 /**

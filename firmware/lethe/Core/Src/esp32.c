@@ -59,6 +59,22 @@ HAL_StatusTypeDef ESP32_Init(UART_HandleTypeDef *huart)
     return HAL_OK;
 }
 
+/*
+ * A framing, noise or overrun error aborts interrupt reception. Re-arm it, or
+ * the link to the ESP32 stays dead until the next reset.
+ */
+void ESP32_UART_ErrorCallback(UART_HandleTypeDef *huart)
+{
+    if ((esp32_uart == NULL) || (huart != esp32_uart))
+    {
+        return;
+    }
+
+    __HAL_UART_CLEAR_OREFLAG(huart); /* also clears FE and NE on STM32F4 */
+    esp32_dropping_line = 1U;        /* discard the damaged line */
+    (void)HAL_UART_Receive_IT(esp32_uart, &esp32_rx_byte, 1U);
+}
+
 /* Called from HAL_UART_RxCpltCallback. Keep interrupt work minimal. */
 void ESP32_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 {
