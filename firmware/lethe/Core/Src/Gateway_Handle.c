@@ -766,12 +766,6 @@ static void HandleRail(const char *command)
         }
 #endif
 
-        if ((enabled == 0U) && (rail == VOLTAGE_RAIL_24V_F))
-        {
-            ReplyError("RAIL_HARDWIRED");
-            return;
-        }
-
         if (Voltage_Controller_SetRail(
                 (Voltage_Rail_t)rail,
                 (uint8_t)enabled) != HAL_OK)

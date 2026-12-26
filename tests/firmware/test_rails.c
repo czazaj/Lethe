@@ -1,4 +1,4 @@
-/* Host test for rails E (disconnected) and F (bridged). */
+/* Host test for rails E (disconnected) and F (normal 24 V rail). */
 #include <assert.h>
 #include <stdio.h>
 #include "Voltage_controller.h"
@@ -36,12 +36,14 @@ int main(void)
     uint16_t mv = Voltage_Controller_GetVoltage(VOLTAGE_RAIL_24V_F);
     assert(mv > 23900U && mv < 24100U);
 
-    assert(Voltage_Controller_SetRail(VOLTAGE_RAIL_24V_F, 0U) == HAL_ERROR);
+    assert(Voltage_Controller_SetRail(VOLTAGE_RAIL_24V_F, 0U) == HAL_OK && f_pin == 0);
+    assert(Voltage_Controller_SetRail(VOLTAGE_RAIL_24V_F, 1U) == HAL_OK && f_pin == 1);
+    f_offs = 0;
     assert(Voltage_Controller_SetRail(VOLTAGE_RAIL_24V_E, 1U) == HAL_ERROR);
 
     adc[ADC_CH_24V_F] = 0; run();
     assert(Voltage_Controller_GetRailFault(VOLTAGE_RAIL_24V_F));
-    assert(f_pin == 1 && f_offs == 0);
+    assert(f_pin == 0 && f_offs == 1); /* switched off like 24V_B */
 
     puts("RAIL TESTS PASSED");
     return 0;
